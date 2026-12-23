@@ -313,40 +313,45 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @forelse($testimonials as $t)
-                <div class="bg-glass-card hover-glass-card p-8 rounded-2xl flex flex-col justify-between relative group">
-                    <div>
-                        <!-- Rating Stars -->
-                        <div class="flex items-center gap-1 text-brand-gold mb-6">
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-5 h-5 {{ $i <= $t->rating ? 'fill-current text-brand-gold' : 'text-slate-600 fill-none stroke-current' }}" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
-                                </svg>
-                            @endfor
-                        </div>
-                        <p class="text-slate-300 text-sm italic leading-relaxed mb-8">
-                            "{{ $t->content }}"
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-4 border-t border-brand-blue-light/10 pt-4">
-                        <div class="w-10 h-10 rounded-full bg-brand-gold/10 border border-brand-gold/30 flex items-center justify-center font-bold text-brand-gold text-sm uppercase">
-                            {{ substr($t->name, 0, 2) }}
-                        </div>
-                        <div>
-                            <h4 class="text-white text-sm font-semibold">{{ $t->name }}</h4>
-                            <span class="text-[10px] text-slate-500 uppercase tracking-wider block">
-                                {{ $t->role }}{{ $t->company ? ' • ' . $t->company : '' }}
-                            </span>
-                        </div>
+        @if($testimonials->count() > 8)
+            @php
+                $row1Testimonials = $testimonials->values()->filter(fn ($item, $idx) => $idx % 2 === 0);
+                $row2Testimonials = $testimonials->values()->filter(fn ($item, $idx) => $idx % 2 === 1);
+            @endphp
+            <div class="space-y-4">
+                <!-- Row 1: Scrolls Left -->
+                <div class="testimonials-marquee-row">
+                    <div class="testimonials-track-left">
+                        @for($pass = 0; $pass < 2; $pass++)
+                            @foreach($row1Testimonials as $t)
+                                @include('partials.testimonial-card', ['testimonial' => $t, 'isMarquee' => true])
+                            @endforeach
+                        @endfor
                     </div>
                 </div>
-            @empty
-                <div class="col-span-1 md:col-span-3 text-center py-12 text-slate-500">
-                    No approved testimonials yet. Be the first to share your experience!
+
+                <!-- Row 2: Scrolls Right -->
+                <div class="testimonials-marquee-row">
+                    <div class="testimonials-track-right">
+                        @for($pass = 0; $pass < 2; $pass++)
+                            @foreach($row2Testimonials as $t)
+                                @include('partials.testimonial-card', ['testimonial' => $t, 'isMarquee' => true])
+                            @endforeach
+                        @endfor
+                    </div>
                 </div>
-            @endforelse
-        </div>
+            </div>
+        @else
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
+                @forelse($testimonials as $t)
+                    @include('partials.testimonial-card', ['testimonial' => $t, 'isMarquee' => false])
+                @empty
+                    <div class="col-span-1 sm:col-span-2 lg:col-span-4 text-center py-12 text-slate-500">
+                        No approved testimonials yet. Be the first to share your experience!
+                    </div>
+                @endforelse
+            </div>
+        @endif
 
         <!-- Feedback Submission Portal -->
         <div class="mt-16 text-center">
@@ -416,11 +421,100 @@
             </div>
         </div>
 
+        <!-- Testimonial Read-More Modal -->
+        <div id="testimonial-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="tm-modal-name">
+            <div id="testimonial-modal-dialog" class="bg-slate-900 [html[data-theme='light']_&]:bg-white border border-brand-blue-light/30 [html[data-theme='light']_&]:border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="tm-modal-stars" class="flex items-center gap-0.5 text-brand-gold"></div>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 [html[data-theme='light']_&]:bg-emerald-50 [html[data-theme='light']_&]:text-emerald-700 [html[data-theme='light']_&]:border-emerald-200">
+                            VERIFIED
+                        </span>
+                    </div>
+                    <button type="button" id="tm-modal-close-x" class="p-1.5 rounded-lg text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer" aria-label="Close review modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <p id="tm-modal-content" class="text-slate-200 [html[data-theme='light']_&]:text-slate-700 text-sm leading-relaxed my-5"></p>
+
+                <div class="flex items-center justify-between gap-4 border-t border-brand-blue-light/15 [html[data-theme='light']_&]:border-slate-100 pt-4">
+                    <div class="min-w-0">
+                        <h4 id="tm-modal-name" class="text-white [html[data-theme='light']_&]:text-slate-900 text-sm font-semibold truncate"></h4>
+                        <span id="tm-modal-role" class="text-[11px] text-slate-400 uppercase tracking-wider block truncate"></span>
+                    </div>
+                    <button type="button" id="tm-modal-close-btn" class="px-4 py-1.5 rounded-lg text-xs font-semibold border border-brand-blue-light/40 [html[data-theme='light']_&]:border-slate-200 text-slate-200 [html[data-theme='light']_&]:text-slate-700 hover:border-brand-gold hover:text-brand-gold transition-colors cursor-pointer shrink-0">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Testimonial Read-More Modal
+        const tmModal = document.getElementById('testimonial-modal');
+        const tmDialog = document.getElementById('testimonial-modal-dialog');
+        const tmStars = document.getElementById('tm-modal-stars');
+        const tmContent = document.getElementById('tm-modal-content');
+        const tmName = document.getElementById('tm-modal-name');
+        const tmRole = document.getElementById('tm-modal-role');
+        const tmCloseX = document.getElementById('tm-modal-close-x');
+        const tmCloseBtn = document.getElementById('tm-modal-close-btn');
+
+        function openTestimonialModal(card) {
+            if (!tmModal) return;
+            const rating = parseInt(card.getAttribute('data-rating') || '5', 10);
+            tmName.textContent = card.getAttribute('data-name') || '';
+            tmRole.textContent = card.getAttribute('data-role') || '';
+            tmContent.textContent = '"' + (card.getAttribute('data-content') || '') + '"';
+
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                const cls = i <= rating ? 'fill-current text-brand-gold' : 'text-slate-600 fill-none stroke-current';
+                starsHtml += `<svg class="w-4 h-4 ${cls}" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>`;
+            }
+            tmStars.innerHTML = starsHtml;
+
+            tmModal.classList.remove('hidden');
+            tmModal.classList.add('flex');
+        }
+
+        function closeTestimonialModal() {
+            if (!tmModal) return;
+            tmModal.classList.add('hidden');
+            tmModal.classList.remove('flex');
+        }
+
+        document.querySelectorAll('[data-testimonial-card]').forEach(card => {
+            card.addEventListener('click', () => openTestimonialModal(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openTestimonialModal(card);
+                }
+            });
+        });
+
+        if (tmCloseX) tmCloseX.addEventListener('click', closeTestimonialModal);
+        if (tmCloseBtn) tmCloseBtn.addEventListener('click', closeTestimonialModal);
+        if (tmModal) {
+            tmModal.addEventListener('click', (e) => {
+                if (tmDialog && !tmDialog.contains(e.target)) {
+                    closeTestimonialModal();
+                }
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && tmModal && !tmModal.classList.contains('hidden')) {
+                closeTestimonialModal();
+            }
+        });
         // Hero Background Slideshow
         const heroSlides = document.querySelectorAll('.hero-slide');
         let currentHeroSlide = 0;
@@ -431,7 +525,7 @@
                 currentHeroSlide = (currentHeroSlide + 1) % heroSlides.length;
                 heroSlides[currentHeroSlide].classList.remove('opacity-0');
                 heroSlides[currentHeroSlide].classList.add('opacity-100');
-            }, 6000);
+            }, 4000);
         }
 
         const toggleBtn = document.getElementById('btn-toggle-review');
@@ -481,28 +575,127 @@
     <div class="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         
         <!-- Schematic / Illustration representation -->
-        <div class="relative w-full aspect-video rounded-xl bg-slate-900 border border-brand-blue-light/20 flex flex-col justify-center p-8 relative overflow-hidden group">
+        <div class="relative w-full min-h-[260px] sm:aspect-video rounded-xl bg-slate-900 border border-brand-blue-light/20 flex flex-col justify-between p-5 sm:p-8 overflow-hidden group">
             <div class="absolute inset-0 bg-dot-grid"></div>
-            <!-- Drawing dynamic lines -->
-            <div class="w-full h-1/2 border border-brand-gold/10 border-dashed rounded relative flex items-center justify-center p-4">
-                <span class="text-xs font-mono text-brand-gold/30 tracking-widest absolute top-2 left-2">BLOCK SCHEMATIC</span>
-                <div class="flex gap-4 items-center">
-                    <div class="px-3 py-2 bg-slate-950 border border-brand-gold/40 rounded text-center text-xs font-mono text-slate-300">SENSORS</div>
-                    <div class="text-brand-gold">&mdash;&mdash;&rsaquo;</div>
-                    <div class="px-3 py-2 bg-brand-blue-dark border border-brand-gold rounded text-center text-xs font-mono text-white font-bold relative">
-                        PLC CPU
-                        <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-gold opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-gold"></span>
-                        </span>
-                    </div>
-                    <div class="text-brand-gold">&mdash;&mdash;&rsaquo;</div>
-                    <div class="px-3 py-2 bg-slate-950 border border-brand-gold/40 rounded text-center text-xs font-mono text-slate-300">ACTUATORS</div>
-                </div>
+
+            <!-- Inner Dashed Schematic Frame -->
+            <div class="relative w-full flex-1 border border-brand-gold/20 border-dashed rounded-lg flex flex-col items-center justify-center px-3 pt-7 pb-3 sm:px-5 sm:pt-8 sm:pb-4 bg-white/40 [html:not([data-theme='light'])_&]:bg-slate-950/30">
+                <span class="text-[10px] sm:text-xs font-mono text-brand-gold/60 tracking-widest absolute top-2.5 left-3 select-none">BLOCK SCHEMATIC</span>
+
+                <!-- Live Closed-Loop PLC & SCADA SVG Diagram -->
+                <svg viewBox="0 0 600 182" class="w-full h-auto max-w-[560px] overflow-visible select-none" role="img" aria-label="Closed-loop industrial automation schematic: Sensors to PLC Logic to Actuators with feedback loop">
+                    <defs>
+                        <filter id="scada-amber-glow" x="-40%" y="-40%" width="180%" height="180%">
+                            <feGaussianBlur stdDeviation="2.5" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                        <filter id="scada-card-shadow" x="-15%" y="-15%" width="130%" height="140%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#d97706" flood-opacity="0.22" />
+                        </filter>
+                    </defs>
+
+                    <!-- Closed-Loop Feedback Return Trace (ACTUATORS -> SENSORS) -->
+                    <path d="M 508 112 L 508 142 Q 508 154 496 154 L 104 154 Q 92 154 92 142 L 92 117"
+                          fill="none" class="scada-feedback-base" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.65" />
+                    <path d="M 508 112 L 508 142 Q 508 154 496 154 L 104 154 Q 92 154 92 142 L 92 117"
+                          fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"
+                          stroke-dasharray="22 540" class="anim-feedback-pulse" filter="url(#scada-amber-glow)" />
+                    <!-- Feedback Return Arrowhead into SENSORS -->
+                    <path d="M 88.5 120 L 92 114 L 95.5 120" fill="none" class="scada-feedback-base" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+                    <text x="300" y="170" text-anchor="middle" class="fill-slate-400 font-mono text-[8.5px] tracking-[0.22em]">CLOSED-LOOP TELEMETRY FEEDBACK</text>
+
+                    <!-- Trace 1: SENSORS -> PLC / LOGIC -->
+                    <line x1="166" y1="75" x2="221" y2="75" class="scada-trace-base" stroke-width="1.5" />
+                    <line x1="166" y1="75" x2="221" y2="75" stroke="#d97706" stroke-width="1.75" class="anim-trace-1-glow" />
+                    <path d="M 217 71 L 223 75 L 217 79" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <g class="anim-trace-1" filter="url(#scada-amber-glow)">
+                        <circle cx="170" cy="75" r="4.5" fill="#f59e0b" opacity="0.35" />
+                        <circle cx="170" cy="75" r="2.6" fill="#d97706" />
+                    </g>
+
+                    <!-- Trace 2: PLC / LOGIC -> ACTUATORS -->
+                    <line x1="374" y1="75" x2="429" y2="75" class="scada-trace-base" stroke-width="1.5" />
+                    <line x1="374" y1="75" x2="429" y2="75" stroke="#d97706" stroke-width="1.75" class="anim-trace-2-glow" />
+                    <path d="M 425 71 L 431 75 L 425 79" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <g class="anim-trace-2" filter="url(#scada-amber-glow)">
+                        <circle cx="378" cy="75" r="4.5" fill="#f59e0b" opacity="0.35" />
+                        <circle cx="378" cy="75" r="2.6" fill="#d97706" />
+                    </g>
+
+                    <!-- Node 1: SENSORS -->
+                    <g>
+                        <rect x="18" y="38" width="148" height="74" rx="8" class="scada-node-box" stroke-width="1.25" />
+                        <!-- Sensor Radar / Proximity Icon -->
+                        <g transform="translate(30, 47)">
+                            <circle cx="7" cy="9" r="2.2" fill="#d97706" />
+                            <circle cx="7" cy="9" r="5" fill="none" stroke="#f59e0b" stroke-width="1.1" class="anim-sensor-ping" />
+                            <path d="M 11.5 5.5 A 6 6 0 0 1 11.5 12.5" fill="none" class="scada-icon-stroke anim-sensor-wave" stroke-width="1.3" stroke-linecap="round" />
+                            <path d="M 14.5 3.5 A 9.5 9.5 0 0 1 14.5 14.5" fill="none" class="scada-icon-stroke anim-sensor-wave" stroke-width="1.2" stroke-linecap="round" />
+                        </g>
+                        <!-- Sensor Status LED -->
+                        <circle cx="152" cy="50" r="3" fill="#10b981" class="anim-sensor-led" />
+                        <!-- Labels -->
+                        <text x="92" y="82" text-anchor="middle" class="scada-node-text font-mono font-semibold text-[12.5px] tracking-wider">SENSORS</text>
+                        <text x="92" y="98" text-anchor="middle" class="fill-slate-400 font-mono text-[8.5px] tracking-widest">FIELD INPUT</text>
+                    </g>
+
+                    <!-- Node 2: PLC / LOGIC (Center) -->
+                    <g>
+                        <!-- Active Processing Glow Overlay -->
+                        <rect x="226" y="32" width="148" height="86" rx="9" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0" class="anim-plc-glow" filter="url(#scada-card-shadow)" />
+                        <!-- Main PLC Card -->
+                        <rect x="226" y="32" width="148" height="86" rx="9" class="scada-node-plc" stroke-width="1.75" />
+                        <!-- Crisp High-Contrast Label -->
+                        <text x="300" y="67" text-anchor="middle" class="scada-node-text font-mono font-bold text-[13px] tracking-wider">PLC / LOGIC</text>
+                        <!-- Animated Ladder-Logic / Processing Progress Bars -->
+                        <g transform="translate(256, 80)">
+                            <rect x="0" y="0" width="88" height="4" rx="2" fill="#e2e8f0" class="[html:not([data-theme='light'])_&]:fill-slate-800" />
+                            <rect x="0" y="0" width="88" height="4" rx="2" fill="#d97706" class="anim-plc-bar-1" />
+
+                            <rect x="0" y="8" width="64" height="3.5" rx="1.75" fill="#e2e8f0" class="[html:not([data-theme='light'])_&]:fill-slate-800" />
+                            <rect x="0" y="8" width="64" height="3.5" rx="1.75" fill="#f59e0b" class="anim-plc-bar-2" />
+
+                            <rect x="0" y="15.5" width="76" height="3.5" rx="1.75" fill="#e2e8f0" class="[html:not([data-theme='light'])_&]:fill-slate-800" />
+                            <rect x="0" y="15.5" width="76" height="3.5" rx="1.75" fill="#d97706" class="anim-plc-bar-3" />
+                        </g>
+                        <!-- Top-right Orange Processing LED & Expanding Halo -->
+                        <circle cx="370" cy="36" r="4.5" fill="none" stroke="#f59e0b" stroke-width="1.5" class="anim-plc-halo" />
+                        <circle cx="370" cy="36" r="4.2" fill="#d97706" class="anim-plc-led" />
+                    </g>
+
+                    <!-- Node 3: ACTUATORS -->
+                    <g>
+                        <!-- Active Trigger Glow Overlay -->
+                        <rect x="434" y="38" width="148" height="74" rx="8" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0" class="anim-actuator-glow" filter="url(#scada-card-shadow)" />
+                        <!-- Main Actuator Card -->
+                        <rect x="434" y="38" width="148" height="74" rx="8" class="scada-node-box" stroke-width="1.25" />
+                        <!-- Mechanical Gear Icon -->
+                        <g transform="translate(445, 45)">
+                            <g class="anim-actuator-gear">
+                                <circle cx="9" cy="9" r="4.2" fill="none" class="scada-icon-stroke" stroke-width="1.4" />
+                                <circle cx="9" cy="9" r="1.4" fill="#d97706" />
+                                <path d="M9 2.2 V4.2 M9 13.8 V15.8 M2.2 9 H4.2 M13.8 9 H15.8 M4.2 4.2 L5.6 5.6 M12.4 12.4 L13.8 13.8 M13.8 4.2 L12.4 5.6 M5.6 12.4 L4.2 13.8"
+                                      class="scada-icon-stroke" stroke-width="1.4" stroke-linecap="round" />
+                            </g>
+                        </g>
+                        <!-- Actuator Confirmation LED -->
+                        <circle cx="568" cy="50" r="3" fill="#10b981" class="anim-actuator-led" />
+                        <!-- Labels -->
+                        <text x="508" y="82" text-anchor="middle" class="scada-node-text font-mono font-semibold text-[12.5px] tracking-wider">ACTUATORS</text>
+                        <text x="508" y="98" text-anchor="middle" class="fill-slate-400 font-mono text-[8.5px] tracking-widest">DRIVE OUTPUT</text>
+                    </g>
+                </svg>
             </div>
-            <div class="mt-6 flex justify-between items-center text-xs font-mono text-slate-500">
+
+            <div class="relative mt-4 sm:mt-5 flex justify-between items-center text-[10px] sm:text-xs font-mono text-slate-500">
                 <span>BT INDUSTRIAL AUTOMATION &copy; 2026</span>
-                <span>STATUS: ACTIVE</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span>STATUS: ACTIVE</span>
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 anim-status-dot"></span>
+                </span>
             </div>
         </div>
 
