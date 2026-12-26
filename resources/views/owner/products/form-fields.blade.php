@@ -4,85 +4,169 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 
-<div class="space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Category selection -->
-        <div>
-            <label for="category_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Category</label>
-            <select id="category_id" name="category_id" required 
-                    class="appearance-none rounded-xl block w-full px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300">
-                <option value="" disabled {{ !isset($product) ? 'selected' : '' }}>Select a Category</option>
-                @foreach($categories as $cat)
-                    <option value="{{ $cat->id }}" {{ old('category_id', isset($product) ? $product->category_id : '') == $cat->id ? 'selected' : '' }}>
-                        {{ $cat->name }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+@php
+    $isEdit = isset($product);
+    $services = $isEdit ? $product->resolvedServicesIncluded() : \App\Models\Product::DEFAULT_SERVICES;
+    $existingVariants = $isEdit ? $product->variants->map(fn ($v) => [
+        'label' => $v->label,
+        'variant_sku' => $v->variant_sku,
+        'price' => $v->price,
+        'stock_status' => $v->stock_status,
+    ])->values()->all() : [];
 
-        <!-- Product Name -->
-        <div>
-            <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Product Name</label>
-            <input id="name" name="name" type="text" required 
-                   value="{{ old('name', isset($product) ? $product->name : '') }}"
-                   class="appearance-none rounded-xl block w-full px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300"
-                   placeholder="e.g. Siemens SIMATIC S7-1200 PLC">
-        </div>
-    </div>
+    $existingFeatures = ($isEdit && is_array($product->performance_features))
+        ? $product->performance_features
+        : [];
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Price -->
-        <div>
-            <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Price (LKR)</label>
-            <input id="price" name="price" type="number" step="0.01" min="0" required 
-                   value="{{ old('price', isset($product) ? $product->price : '') }}"
-                   class="appearance-none rounded-xl block w-full px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300"
-                   placeholder="e.g. 68500.00">
-        </div>
+    $existingProtectionsText = ($isEdit && is_array($product->protections))
+        ? implode("\n", $product->protections)
+        : '';
+@endphp
 
-        <!-- Primary Product Image -->
-        <div>
-            <label for="image" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Primary Product Image</label>
-            <input id="image" name="image" type="file" accept="image/*"
-                   class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-brand-blue-light/30 border border-brand-blue-light/80 text-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300">
-            <input type="hidden" name="cropped_primary_image" id="cropped_primary_image">
-            <span class="text-[10px] text-slate-500">Optional. Upload a high-quality primary photo. You will be prompted to crop and preview.</span>
-            
-            <div id="cropped-preview-container" class="hidden mt-3 flex items-center gap-3 bg-slate-900/60 p-3 rounded-lg border border-brand-gold/40">
-                <img id="cropped-preview-thumbnail" src="" alt="Cropped Preview" class="w-12 h-12 object-cover rounded border border-brand-gold/20">
-                <div class="flex flex-col">
-                    <span class="text-xs font-semibold text-brand-gold">Cropped Image Loaded</span>
-                    <span class="text-[10px] text-slate-400">Will be saved upon form submission</span>
-                </div>
+<div class="space-y-8">
+    <!-- 1. Basic Info Grid -->
+    <div class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Category selection -->
+            <div>
+                <label for="category_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Category *</label>
+                <select id="category_id" name="category_id" required
+                        class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300">
+                    <option value="" disabled {{ !$isEdit ? 'selected' : '' }}>Select a Category</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ old('category_id', $isEdit ? $product->category_id : '') == $cat->id ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
-            @if(isset($product) && $product->primary_image_url)
-                <div id="current-image-preview-box" class="mt-3 flex items-center gap-3 bg-slate-900/60 p-3 rounded-lg border border-brand-blue-light/40">
-                    <img src="{{ $product->primary_image_url }}" alt="Preview" class="w-12 h-12 object-contain rounded">
-                    <span class="text-xs text-slate-400">Current Image: {{ basename($product->image ?? $product->primary_image_url) }}</span>
+            <!-- Brand / Manufacturer -->
+            <div>
+                <label for="brand" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Brand / Manufacturer</label>
+                <input id="brand" name="brand" type="text"
+                       value="{{ old('brand', $isEdit ? $product->brand : '') }}"
+                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                       placeholder="e.g. Siemens, AStar, Omron">
+            </div>
+
+            <!-- Product Name -->
+            <div>
+                <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Product Name *</label>
+                <input id="name" name="name" type="text" required
+                       value="{{ old('name', $isEdit ? $product->name : '') }}"
+                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                       placeholder="e.g. AS180 Industrial Duty VFD">
+            </div>
+
+            <!-- SKU / Model Code -->
+            <div>
+                <label for="sku" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">SKU / Model Code</label>
+                <input id="sku" name="sku" type="text"
+                       value="{{ old('sku', $isEdit ? $product->sku : '') }}"
+                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white font-mono focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                       placeholder="e.g. AS180-0.75G-3">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+            <!-- Base Price -->
+            <div>
+                <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Base Price (LKR)</label>
+                <input id="price" name="price" type="number" step="0.01" min="0"
+                       value="{{ old('price', $isEdit ? $product->price : '') }}"
+                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                       placeholder="e.g. 79500.00">
+                <span class="text-[10px] text-slate-500 mt-1 block">Auto-filled from lowest variant if left blank.</span>
+            </div>
+
+            <!-- Stock Status -->
+            <div>
+                <label for="stock_status" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Stock Status *</label>
+                <select id="stock_status" name="stock_status" required
+                        class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300">
+                    @foreach(\App\Models\Product::STOCK_STATUSES as $st)
+                        <option value="{{ $st }}" {{ old('stock_status', $isEdit ? ($product->stock_status ?? 'In Stock') : 'In Stock') === $st ? 'selected' : '' }}>
+                            {{ $st }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Primary Product Image -->
+            <div>
+                <label for="image" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Primary Product Image</label>
+                <input id="image" name="image" type="file" accept="image/*"
+                       class="rounded-xl block w-full px-3 py-2 bg-slate-900 border border-[#1e293b] text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-400 file:font-semibold hover:file:bg-slate-700 cursor-pointer">
+                <input type="hidden" name="cropped_primary_image" id="cropped_primary_image">
+                <span class="text-[10px] text-slate-500 mt-1 block">JPG, PNG, WebP up to 2MB (crop preview).</span>
+
+                <div id="cropped-preview-container" class="hidden mt-2 flex items-center gap-3 bg-slate-900/60 p-2.5 rounded-lg border border-brand-gold/40">
+                    <img id="cropped-preview-thumbnail" src="" alt="Cropped Preview" class="w-10 h-10 object-cover rounded border border-brand-gold/20">
+                    <span class="text-[11px] font-semibold text-brand-gold">Cropped Image Ready</span>
                 </div>
-            @endif
+
+                @if($isEdit && $product->primary_image_url)
+                    <div id="current-image-preview-box" class="mt-2 flex items-center gap-2.5 bg-slate-900/60 p-2 rounded-lg border border-[#1e293b]">
+                        <img src="{{ $product->primary_image_url }}" alt="Preview" class="w-9 h-9 object-contain rounded">
+                        <span class="text-[11px] text-slate-400 truncate">{{ basename($product->image ?? $product->primary_image_url) }}</span>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Datasheet / Manual PDF Upload -->
+            <div>
+                <label for="datasheet_pdf" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Datasheet PDF Upload</label>
+                <input id="datasheet_pdf" name="datasheet_pdf" type="file" accept=".pdf,application/pdf"
+                       class="rounded-xl block w-full px-3 py-2 bg-slate-900 border border-[#1e293b] text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-400 file:font-semibold hover:file:bg-slate-700 cursor-pointer">
+                <span class="text-[10px] text-slate-500 mt-1 block">Technical datasheet PDF (Max 5MB) or paste URL below.</span>
+
+                <input id="datasheet_url" name="datasheet_url" type="url"
+                       value="{{ old('datasheet_url', ($isEdit && \Illuminate\Support\Str::startsWith($product->datasheet_path ?? '', ['http://', 'https://'])) ? $product->datasheet_path : '') }}"
+                       placeholder="Or external PDF URL (https://...)"
+                       class="mt-2 rounded-lg block w-full px-3 py-1.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+
+                @if($isEdit && $product->datasheet_url)
+                    <div class="mt-2 flex items-center justify-between gap-2 bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-[#1e293b] text-[11px]">
+                        <a href="{{ $product->datasheet_url }}" target="_blank" class="text-amber-400 hover:underline truncate">View Current PDF</a>
+                        <label class="inline-flex items-center gap-1 text-rose-400 cursor-pointer shrink-0">
+                            <input type="checkbox" name="remove_datasheet" value="1" class="rounded bg-slate-800 border-slate-600 text-rose-500">
+                            Remove
+                        </label>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <!-- Featured Switch -->
+        <div class="flex items-center pt-1">
+            <input id="is_featured" name="is_featured" type="checkbox" value="1"
+                   {{ old('is_featured', $isEdit && $product->is_featured) ? 'checked' : '' }}
+                   class="h-4 w-4 text-amber-500 focus:ring-amber-500 border-slate-600 bg-slate-900 rounded cursor-pointer">
+            <label for="is_featured" class="ml-2 block text-sm text-slate-300 cursor-pointer">
+                Featured Component (Showcase on the homepage)
+            </label>
         </div>
     </div>
 
-    <!-- Gallery Images Row -->
-    <div class="space-y-3">
+    <!-- 2. Gallery Images Row -->
+    <div class="pt-6 border-t border-[#1e293b] space-y-3">
         <div>
             <label for="gallery" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Product Gallery Images</label>
             <input id="gallery" name="gallery[]" type="file" accept="image/*" multiple
-                   class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-brand-blue-light/30 border border-brand-blue-light/80 text-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300">
-            <span class="text-[10px] text-slate-500">Optional. Upload multiple additional gallery photos (JPG, PNG, WebP up to 2MB each).</span>
+                   class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-400 file:font-semibold hover:file:bg-slate-700 cursor-pointer">
+            <span class="text-[10px] text-slate-500">Optional. Upload multiple gallery photos (JPG, PNG, WebP up to 2MB each).</span>
         </div>
 
-        @if(isset($product) && $product->galleryImages->count() > 0)
+        @if($isEdit && $product->galleryImages->count() > 0)
             <div class="mt-4">
                 <span class="text-xs font-semibold text-slate-400 block mb-2">Current Gallery:</span>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900/60 p-4 rounded-xl border border-brand-blue-light/40">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900/60 p-4 rounded-xl border border-[#1e293b]">
                     @foreach($product->galleryImages as $galleryImage)
-                        <div id="gallery-image-{{ $galleryImage->id }}" class="relative group aspect-square bg-brand-blue-dark rounded-lg overflow-hidden border border-brand-blue-light/30 transition-all duration-300">
-                            <img src="{{ asset('storage/' . $galleryImage->image_path) }}" alt="Gallery Image" class="w-full h-full object-contain p-1">
-                            <button type="button" onclick="deleteGalleryImage({{ $galleryImage->id }})" 
-                                    class="absolute top-1.5 right-1.5 p-1 bg-red-950/80 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white rounded-lg shadow transition-colors duration-200">
+                        <div id="gallery-image-{{ $galleryImage->id }}" class="relative group aspect-square bg-[#0a101d] rounded-lg overflow-hidden border border-[#1e293b] transition-all duration-300">
+                            <img src="{{ $galleryImage->url }}" alt="Gallery Image" class="w-full h-full object-contain p-1">
+                            <button type="button" onclick="deleteGalleryImage({{ $galleryImage->id }})"
+                                    class="absolute top-1.5 right-1.5 p-1 bg-red-950/80 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white rounded-lg shadow transition-colors duration-200 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
@@ -94,53 +178,270 @@
         @endif
     </div>
 
-    <!-- Description -->
-    <div>
-        <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Description</label>
-        <textarea id="description" name="description" rows="4" required
-                  class="appearance-none rounded-xl block w-full px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300"
-                  placeholder="Detailed explanation of the product features, connectivity, and hardware... Control details...">{{ old('description', isset($product) ? $product->description : '') }}</textarea>
-    </div>
-
-    <!-- Featured Switch -->
-    <div class="flex items-center">
-        <input id="is_featured" name="is_featured" type="checkbox" value="1"
-               {{ old('is_featured', isset($product) && $product->is_featured) ? 'checked' : '' }}
-               class="h-4 w-4 text-brand-gold focus:ring-brand-gold border-brand-blue-light/80 bg-brand-blue-light/30 rounded">
-        <label for="is_featured" class="ml-2 block text-sm text-slate-300">
-            Featured Component (Showcase on the homepage)
-        </label>
-    </div>
-
-    <!-- Technical Specifications Dynamic Builder -->
-    <div class="pt-6 border-t border-brand-blue-light/20">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Technical Specifications</label>
-        <div id="specs-container" class="space-y-3">
-            <!-- Dynamic rows will be inserted here -->
+    <!-- 3. Product Variants Section (KW / HP Options) -->
+    <div class="pt-6 border-t border-[#1e293b]">
+        <div class="flex items-center justify-between gap-4 mb-3">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Product Variants (KW / HP Options)</label>
+                <p class="text-[11px] text-slate-500 mt-0.5">Optional. Add power rating or capacity options with their own pricing (e.g., 0.75kW / 1HP).</p>
+            </div>
+            <button type="button" onclick="addVariantRow()"
+                    class="px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/40 hover:border-amber-400 text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold transition-all cursor-pointer shrink-0">
+                + Add Variant
+            </button>
         </div>
-        <button type="button" onclick="addSpecRow()" 
-                class="mt-3 text-xs bg-slate-900 border border-brand-gold/30 hover:border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-slate-950 font-bold px-4 py-2 rounded-xl transition-all duration-300">
+
+        <div class="bg-[#0a101d]/80 border border-[#1e293b] rounded-xl overflow-hidden">
+            <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 bg-slate-900/70 border-b border-[#1e293b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div class="col-span-4">Variant Option (KW / HP)</div>
+                <div class="col-span-3">Variant SKU (Optional)</div>
+                <div class="col-span-2">Price (LKR)</div>
+                <div class="col-span-2">Stock Status</div>
+                <div class="col-span-1 text-right">Actions</div>
+            </div>
+            <div id="variants-container" class="divide-y divide-[#1e293b]">
+                <!-- Dynamic variant rows injected here -->
+            </div>
+            <div id="variants-empty-hint" class="px-4 py-4 text-center text-xs text-slate-500">
+                No variants added. Single base price will be used (click <strong>+ Add Variant</strong> to add KW/HP options).
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Description & Documentation (Tabbed UI) -->
+    <div class="pt-6 border-t border-[#1e293b]">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-3">Description and Documentation</label>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap items-center gap-6 border-b border-[#1e293b] mb-5">
+            <button type="button" data-doc-tab="intro"
+                    class="doc-tab-btn pb-3 text-sm font-semibold border-b-2 border-amber-500 text-amber-400 transition-colors cursor-pointer">
+                Introduction
+            </button>
+            <button type="button" data-doc-tab="features"
+                    class="doc-tab-btn pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors cursor-pointer">
+                Features and Protection
+            </button>
+            <button type="button" data-doc-tab="services"
+                    class="doc-tab-btn pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-colors cursor-pointer">
+                Services Included
+            </button>
+        </div>
+
+        <!-- Tab 1: Introduction -->
+        <div id="doc-panel-intro" class="doc-tab-panel space-y-4">
+            <div class="bg-[#0a101d] border border-[#1e293b] rounded-xl overflow-hidden">
+                <!-- Rich Text Formatting Toolbar -->
+                <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900/70 border-b border-[#1e293b]">
+                    <button type="button" onclick="formatIntro('bold')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bold">B</button>
+                    <button type="button" onclick="formatIntro('italic')" class="px-2.5 py-1 rounded text-xs italic font-serif text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Italic">I</button>
+                    <button type="button" onclick="formatIntro('formatBlock', 'h3')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Heading">H2</button>
+                    <button type="button" onclick="formatIntro('insertUnorderedList')" class="px-2.5 py-1 rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bullet List">• List</button>
+                    <button type="button" onclick="insertIntroLink()" class="px-2.5 py-1 rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Insert Link">Link</button>
+                </div>
+                <div id="intro-editor" contenteditable="true"
+                     class="min-h-[140px] p-4 text-sm text-slate-200 focus:outline-none prose prose-invert max-w-none leading-relaxed">{!! old('introduction', $isEdit ? $product->introduction : '') !!}</div>
+                <textarea id="introduction-input" name="introduction" class="hidden">{{ old('introduction', $isEdit ? $product->introduction : '') }}</textarea>
+            </div>
+
+            <div>
+                <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Short Catalog Summary (Optional)</label>
+                <textarea id="description" name="description" rows="2"
+                          class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                          placeholder="Brief summary shown on catalog cards (auto-generated from Introduction if left blank)">{{ old('description', $isEdit ? $product->description : '') }}</textarea>
+            </div>
+        </div>
+
+        <!-- Tab 2: Features & Protection -->
+        <div id="doc-panel-features" class="doc-tab-panel hidden space-y-6">
+            <div>
+                <div class="flex items-center justify-between gap-4 mb-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Performance Features</label>
+                        <p class="text-[11px] text-slate-500">Add key performance highlights (e.g. Energy-Saving Mode, Rapid Dynamic Response)</p>
+                    </div>
+                    <button type="button" onclick="addFeatureRow()"
+                            class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/40 hover:border-amber-400 text-amber-400 text-xs font-bold cursor-pointer">
+                        + Add Feature
+                    </button>
+                </div>
+                <div id="features-container" class="space-y-3"></div>
+            </div>
+
+            <div>
+                <label for="protections_text" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Converter and Motor Protection (One item per line)</label>
+                <textarea id="protections_text" name="protections_text" rows="4"
+                          class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all"
+                          placeholder="Output current limit&#10;Converter overload protection&#10;Radiator over-temperature protection">{{ old('protections_text', $existingProtectionsText) }}</textarea>
+            </div>
+        </div>
+
+        <!-- Tab 3: Services Included -->
+        <div id="doc-panel-services" class="doc-tab-panel hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-slate-900/70 border border-[#1e293b] cursor-pointer hover:border-amber-500/40 transition-colors">
+                    <input type="checkbox" name="service_phone" value="1"
+                           {{ old('service_phone', $services['phone_support'] ?? true) ? 'checked' : '' }}
+                           class="mt-0.5 h-4 w-4 rounded text-amber-500 bg-slate-800 border-slate-600 focus:ring-amber-500">
+                    <div>
+                        <span class="text-sm font-semibold text-white block">Phone Support</span>
+                        <span class="text-xs text-slate-400">Unlimited Sri Lanka Based Phone Support</span>
+                    </div>
+                </label>
+
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-slate-900/70 border border-[#1e293b] cursor-pointer hover:border-amber-500/40 transition-colors">
+                    <input type="checkbox" name="service_engineer" value="1"
+                           {{ old('service_engineer', $services['engineer_support'] ?? true) ? 'checked' : '' }}
+                           class="mt-0.5 h-4 w-4 rounded text-amber-500 bg-slate-800 border-slate-600 focus:ring-amber-500">
+                    <div>
+                        <span class="text-sm font-semibold text-white block">Engineer Support</span>
+                        <span class="text-xs text-slate-400">Access To Our Team Of Engineers</span>
+                    </div>
+                </label>
+
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-slate-900/70 border border-[#1e293b] cursor-pointer hover:border-amber-500/40 transition-colors">
+                    <input type="checkbox" name="service_warranty" value="1"
+                           {{ old('service_warranty', $services['warranty_claims'] ?? true) ? 'checked' : '' }}
+                           class="mt-0.5 h-4 w-4 rounded text-amber-500 bg-slate-800 border-slate-600 focus:ring-amber-500">
+                    <div>
+                        <span class="text-sm font-semibold text-white block">Warranty Claims</span>
+                        <span class="text-xs text-slate-400">Hassle Free Warranty Claims</span>
+                    </div>
+                </label>
+            </div>
+
+            <div>
+                <label for="service_custom_notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Optional Custom Service Notes</label>
+                <input id="service_custom_notes" name="service_custom_notes" type="text"
+                       value="{{ old('service_custom_notes', $services['custom_notes'] ?? '') }}"
+                       placeholder="e.g. Free on-site commissioning for 15kW+ units in Western Province"
+                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-sm">
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Technical Specifications Dynamic Builder -->
+    <div class="pt-6 border-t border-[#1e293b]">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Technical Specifications</label>
+        <div id="specs-container" class="space-y-3"></div>
+        <button type="button" onclick="addSpecRow()"
+                class="mt-3 text-xs bg-slate-900 border border-brand-gold/30 hover:border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-slate-950 font-bold px-4 py-2 rounded-xl transition-all duration-300 cursor-pointer">
             + Add Specification Row
         </button>
     </div>
 </div>
 
 <script>
+    function escapeAttr(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function updateVariantsEmptyHint() {
+        const container = document.getElementById('variants-container');
+        const hint = document.getElementById('variants-empty-hint');
+        if (!container || !hint) return;
+        hint.style.display = container.children.length > 0 ? 'none' : 'block';
+    }
+
+    function addVariantRow(label = '', sku = '', price = '', stockStatus = 'In Stock') {
+        const container = document.getElementById('variants-container');
+        const rowId = 'var-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const statuses = ['In Stock', 'Pre-Order', 'Out of Stock'];
+        const optionsHtml = statuses.map(s => `<option value="${s}" ${s === stockStatus ? 'selected' : ''}>${s}</option>`).join('');
+
+        const html = `
+            <div id="${rowId}" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 items-center">
+                <div class="md:col-span-4">
+                    <input type="text" name="variant_labels[]" value="${escapeAttr(label)}" placeholder="e.g. 0.75kW / 1HP"
+                           class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="md:col-span-3">
+                    <input type="text" name="variant_skus[]" value="${escapeAttr(sku)}" placeholder="Optional SKU"
+                           class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="md:col-span-2">
+                    <input type="number" step="0.01" min="0" name="variant_prices[]" value="${escapeAttr(price)}" placeholder="79500"
+                           class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="md:col-span-2">
+                    <select name="variant_statuses[]" class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        ${optionsHtml}
+                    </select>
+                </div>
+                <div class="md:col-span-1 flex justify-end">
+                    <button type="button" onclick="document.getElementById('${rowId}').remove(); updateVariantsEmptyHint();"
+                            class="text-rose-400 hover:text-rose-300 p-2 cursor-pointer" title="Remove Variant">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+        const rowEl = document.getElementById(rowId);
+        const sel = rowEl ? rowEl.querySelector('select') : null;
+        if (sel && window.enhanceAdminSelect) {
+            window.enhanceAdminSelect(sel);
+        }
+        updateVariantsEmptyHint();
+    }
+
+    function addFeatureRow(title = '', desc = '') {
+        const container = document.getElementById('features-container');
+        const rowId = 'pf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const html = `
+            <div id="${rowId}" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-900/50 border border-[#1e293b] rounded-xl p-3 items-start">
+                <div class="md:col-span-4">
+                    <input type="text" name="pf_titles[]" value="${escapeAttr(title)}" placeholder="Feature Title (e.g. Energy-Saving Mode)"
+                           class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="md:col-span-7">
+                    <input type="text" name="pf_descriptions[]" value="${escapeAttr(desc)}" placeholder="Brief description of this feature..."
+                           class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="md:col-span-1 flex justify-end">
+                    <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-rose-400 hover:text-rose-300 p-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
     function addSpecRow(key = '', value = '') {
         const container = document.getElementById('specs-container');
         const rowId = 'row-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
         const html = `
             <div id="${rowId}" class="flex items-center gap-3">
-                <input type="text" name="spec_keys[]" value="${key}" placeholder="Specification Label (e.g. Manufacturer)" required
-                       class="appearance-none rounded-xl block w-1/2 px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300">
-                <input type="text" name="spec_values[]" value="${value}" placeholder="Specification Value (e.g. Siemens)" required
-                       class="appearance-none rounded-xl block w-1/2 px-4 py-3 bg-brand-blue-light/30 border border-brand-blue-light/80 placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-brand-gold focus:border-brand-gold sm:text-sm transition-all duration-300">
-                <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-red-500 hover:text-red-400 p-2 shrink-0">
+                <input type="text" name="spec_keys[]" value="${escapeAttr(key)}" placeholder="Specification Label (e.g. Manufacturer)"
+                       class="rounded-xl block w-1/2 px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all">
+                <input type="text" name="spec_values[]" value="${escapeAttr(value)}" placeholder="Specification Value (e.g. Siemens)"
+                       class="rounded-xl block w-1/2 px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all">
+                <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-rose-400 hover:text-rose-300 p-2 shrink-0 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </div>
         `;
         container.insertAdjacentHTML('beforeend', html);
+    }
+
+    function formatIntro(cmd, val = null) {
+        const editor = document.getElementById('intro-editor');
+        if (!editor) return;
+        editor.focus();
+        document.execCommand(cmd, false, val);
+        document.getElementById('introduction-input').value = editor.innerHTML;
+    }
+
+    function insertIntroLink() {
+        const url = prompt('Enter URL (https://...)');
+        if (url) {
+            formatIntro('createLink', url);
+        }
     }
 
     function deleteGalleryImage(id) {
@@ -165,20 +466,62 @@
                 alert('Failed to delete image. Please try again.');
             }
         })
-        .catch(err => {
-            console.error(err);
-            alert('An error occurred while deleting the image.');
-        });
+        .catch(() => alert('An error occurred while deleting the image.'));
     }
 
-    // Initialize with existing specifications if in Edit mode
     document.addEventListener('DOMContentLoaded', function() {
-        @if(isset($product) && $product->specifications)
+        // Tab switching for Description & Documentation
+        const tabBtns = document.querySelectorAll('.doc-tab-btn');
+        const tabPanels = document.querySelectorAll('.doc-tab-panel');
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const target = this.getAttribute('data-doc-tab');
+                tabBtns.forEach(b => {
+                    b.classList.remove('border-amber-500', 'text-amber-400');
+                    b.classList.add('border-transparent', 'text-slate-400');
+                });
+                this.classList.add('border-amber-500', 'text-amber-400');
+                this.classList.remove('border-transparent', 'text-slate-400');
+
+                tabPanels.forEach(p => p.classList.add('hidden'));
+                const activePanel = document.getElementById(`doc-panel-${target}`);
+                if (activePanel) activePanel.classList.remove('hidden');
+            });
+        });
+
+        // Sync rich introduction editor
+        const introEditor = document.getElementById('intro-editor');
+        const introHidden = document.getElementById('introduction-input');
+        if (introEditor && introHidden) {
+            introEditor.addEventListener('input', () => {
+                introHidden.value = introEditor.innerHTML;
+            });
+            if (introEditor.form || introHidden.closest('form')) {
+                introHidden.closest('form').addEventListener('submit', () => {
+                    introHidden.value = introEditor.innerHTML;
+                });
+            }
+        }
+
+        // Seed initial Variants
+        const initialVariants = @json($existingVariants);
+        initialVariants.forEach(v => addVariantRow(v.label, v.variant_sku || '', v.price, v.stock_status));
+        updateVariantsEmptyHint();
+
+        // Seed initial Performance Features
+        const initialFeatures = @json($existingFeatures);
+        if (initialFeatures.length > 0) {
+            initialFeatures.forEach(f => addFeatureRow(f.title || '', f.description || ''));
+        } else {
+            addFeatureRow();
+        }
+
+        // Seed initial Specifications
+        @if($isEdit && $product->specifications)
             @foreach($product->specifications as $key => $val)
-                addSpecRow('{!! addslashes($key) !!}', '{!! addslashes($val) !!}');
+                addSpecRow(@json($key), @json($val));
             @endforeach
         @else
-            // Add a single blank row by default for user convenience
             addSpecRow();
         @endif
     });
@@ -187,7 +530,6 @@
 <!-- Crop Modal HTML -->
 <div id="crop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
     <div class="bg-brand-blue-dark border border-brand-blue-light/50 w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <!-- Modal Header -->
         <div class="p-5 border-b border-brand-blue-light/25 flex justify-between items-center bg-slate-900/40">
             <div>
                 <h3 class="text-base font-serif font-bold text-white">Adjust Product Photo</h3>
@@ -198,15 +540,12 @@
             </button>
         </div>
 
-        <!-- Modal Body -->
         <div class="p-6 overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-5 gap-6">
-            <!-- Left: Cropper Area (Col-span 3) -->
             <div class="md:col-span-3 flex flex-col justify-between space-y-4">
                 <div class="relative bg-slate-950 rounded-xl overflow-hidden border border-brand-blue-light/25 flex items-center justify-center min-h-[300px] max-h-[400px]">
                     <img id="crop-image-element" style="max-height: 380px; display: block; max-width: 100%;">
                 </div>
-                
-                <!-- Cropper controls -->
+
                 <div class="flex flex-wrap items-center justify-center gap-2 bg-slate-900/60 p-2.5 rounded-xl border border-brand-blue-light/20">
                     <button type="button" id="crop-zoom-in" class="p-2 bg-slate-950 border border-brand-blue-light/60 hover:border-brand-gold hover:text-brand-gold text-slate-300 rounded-lg transition-all" title="Zoom In">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
@@ -226,13 +565,10 @@
                 </div>
             </div>
 
-            <!-- Right: Preview Area (Col-span 2) -->
             <div class="md:col-span-2 flex flex-col justify-start items-center">
                 <span class="text-xs font-semibold text-slate-400 mb-3 self-start uppercase tracking-wider">Live Customer Preview:</span>
-                
-                <!-- Mock Catalog Card -->
+
                 <div class="w-full max-w-[240px] bg-brand-blue-dark border border-brand-blue-light/30 rounded-xl overflow-hidden flex flex-col justify-between shadow-xl">
-                    <!-- Image container matching the full-bleed card style! -->
                     <div class="h-36 bg-slate-950 relative overflow-hidden">
                         <img id="preview-card-img" class="w-full h-full object-cover" src="{{ asset('logo-monogram.png') }}" alt="Preview">
                         <div class="absolute top-2 left-2 bg-brand-gold/10 border border-brand-gold/25 px-2 py-0.5 rounded text-[8px] text-brand-gold font-bold uppercase tracking-wider z-20">
@@ -240,7 +576,6 @@
                         </div>
                     </div>
 
-                    <!-- Info container -->
                     <div class="p-4 flex flex-col justify-between flex-grow bg-slate-900/40">
                         <div>
                             <span id="preview-card-category" class="text-[8px] text-slate-500 uppercase tracking-widest font-semibold block mb-1">Select Category</span>
@@ -261,7 +596,6 @@
             </div>
         </div>
 
-        <!-- Modal Footer -->
         <div class="p-5 border-t border-brand-blue-light/25 bg-slate-900/40 flex justify-end gap-2.5">
             <button type="button" id="crop-cancel-btn" class="px-4 py-2 border border-brand-blue-light text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all duration-300">
                 Cancel
@@ -285,21 +619,17 @@
         const previewCardCategory = document.getElementById('preview-card-category');
         const previewCardPrice = document.getElementById('preview-card-price');
 
-        // Elements inputs to mirror text
         const nameInput = document.getElementById('name');
         const categorySelect = document.getElementById('category_id');
         const priceInput = document.getElementById('price');
 
-        // Functions to sync card text
         function syncCardText() {
             previewCardTitle.innerText = nameInput.value.trim() !== '' ? nameInput.value : 'Product Name';
-            
             if (categorySelect.selectedIndex >= 0 && categorySelect.value !== '') {
                 previewCardCategory.innerText = categorySelect.options[categorySelect.selectedIndex].text.toUpperCase();
             } else {
                 previewCardCategory.innerText = 'SELECT CATEGORY';
             }
-
             const priceVal = parseFloat(priceInput.value);
             if (!isNaN(priceVal) && priceVal >= 0) {
                 previewCardPrice.innerText = 'LKR ' + priceVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -308,31 +638,21 @@
             }
         }
 
-        // Event listeners to update text preview in real-time
         nameInput.addEventListener('input', syncCardText);
         categorySelect.addEventListener('change', syncCardText);
         priceInput.addEventListener('input', syncCardText);
 
-        // When a file is chosen
         imageInput.addEventListener('change', function(e) {
             const files = e.target.files;
             if (files && files.length > 0) {
-                const file = files[0];
                 const reader = new FileReader();
                 reader.onload = function(event) {
                     cropImageElement.src = event.target.result;
                     cropModal.classList.remove('hidden');
                     cropModal.classList.add('flex');
-                    
-                    // Sync card details text
                     syncCardText();
 
-                    // Destroy old cropper if exists
-                    if (cropperInstance) {
-                        cropperInstance.destroy();
-                    }
-
-                    // Initialize new cropper
+                    if (cropperInstance) cropperInstance.destroy();
                     cropperInstance = new Cropper(cropImageElement, {
                         aspectRatio: 4 / 3,
                         viewMode: 1,
@@ -345,28 +665,21 @@
                         cropBoxMovable: true,
                         cropBoxResizable: true,
                         toggleDragModeOnDblclick: false,
-                        crop(event) {
-                            // Update live card preview
-                            const canvas = cropperInstance.getCroppedCanvas({
-                                width: 240,
-                                height: 180
-                            });
-                            if (canvas) {
-                                previewCardImg.src = canvas.toDataURL('image/jpeg');
-                            }
+                        crop() {
+                            const canvas = cropperInstance.getCroppedCanvas({ width: 240, height: 180 });
+                            if (canvas) previewCardImg.src = canvas.toDataURL('image/jpeg');
                         }
                     });
                 };
-                reader.readAsDataURL(file);
+                reader.readAsDataURL(files[0]);
             }
         });
 
-        // Cropper controls triggers
         document.getElementById('crop-zoom-in').addEventListener('click', () => cropperInstance && cropperInstance.zoom(0.1));
         document.getElementById('crop-zoom-out').addEventListener('click', () => cropperInstance && cropperInstance.zoom(-0.1));
         document.getElementById('crop-rotate-left').addEventListener('click', () => cropperInstance && cropperInstance.rotate(-90));
         document.getElementById('crop-rotate-right').addEventListener('click', () => cropperInstance && cropperInstance.rotate(90));
-        
+
         document.getElementById('crop-aspect-4-3').addEventListener('click', function() {
             if (cropperInstance) {
                 cropperInstance.setAspectRatio(4 / 3);
@@ -389,7 +702,6 @@
             }
         });
 
-        // Close functions
         function closeCropModal() {
             cropModal.classList.add('hidden');
             cropModal.classList.remove('flex');
@@ -399,43 +711,23 @@
             }
         }
 
-        const cancelButtons = [
-            document.getElementById('crop-cancel-btn'),
-            document.getElementById('crop-cancel-btn-top')
-        ];
-        cancelButtons.forEach(btn => {
+        [document.getElementById('crop-cancel-btn'), document.getElementById('crop-cancel-btn-top')].forEach(btn => {
             btn.addEventListener('click', function() {
-                imageInput.value = ''; // Reset file input
+                imageInput.value = '';
                 closeCropModal();
             });
         });
 
-        // Save crop results
         document.getElementById('crop-save-btn').addEventListener('click', function() {
             if (cropperInstance) {
-                // Get high quality cropped image
-                const canvas = cropperInstance.getCroppedCanvas({
-                    width: 800,
-                    height: 600,
-                    imageSmoothingEnabled: true,
-                    imageSmoothingQuality: 'high'
-                });
-                
+                const canvas = cropperInstance.getCroppedCanvas({ width: 800, height: 600, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
                 if (canvas) {
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-                    
-                    // Set to hidden form input
                     document.getElementById('cropped_primary_image').value = dataUrl;
-
-                    // Update form preview
                     document.getElementById('cropped-preview-thumbnail').src = dataUrl;
                     document.getElementById('cropped-preview-container').classList.remove('hidden');
-
-                    // Hide original image box if exists
                     const currentBox = document.getElementById('current-image-preview-box');
-                    if (currentBox) {
-                        currentBox.classList.add('hidden');
-                    }
+                    if (currentBox) currentBox.classList.add('hidden');
                 }
             }
             closeCropModal();

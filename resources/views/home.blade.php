@@ -273,9 +273,9 @@
 
                         <div class="mt-6 pt-4 border-t border-brand-blue-light/10 flex items-center justify-between">
                             <div class="flex flex-col">
-                                <span class="text-[10px] text-slate-500 font-semibold uppercase">Price</span>
+                                <span class="text-[10px] text-slate-500 font-semibold uppercase">{{ $product->variants->isNotEmpty() ? 'From' : 'Price' }}</span>
                                 <span class="text-brand-gold font-bold text-lg">
-                                    LKR {{ number_format($product->price, 2) }}
+                                    LKR {{ number_format($product->effective_price, 2) }}
                                 </span>
                             </div>
                             <a href="{{ route('products.show', $product->slug) }}" class="px-4 py-2 bg-brand-blue-light/30 hover:bg-brand-gold hover:text-slate-950 text-white text-xs font-bold rounded-lg transition-all duration-300 border border-brand-blue-light/50 hover:border-brand-gold">

@@ -55,11 +55,19 @@
                 </a>
                 
                 <a href="{{ route('owner.products.index') }}" 
-                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.products.*') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ (request()->routeIs('owner.products.*') && !request()->routeIs('owner.products.bulk-import*')) ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
                     </svg>
                     Products
+                </a>
+
+                <a href="{{ route('owner.products.bulk-import') }}"
+                   class="ml-4 flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium rounded-xl border transition-all duration-300 {{ request()->routeIs('owner.products.bulk-import*') ? 'bg-amber-500/15 border-amber-500/40 text-amber-400 font-bold' : 'border-transparent text-slate-400 hover:bg-brand-blue-light/20 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Bulk Import
                 </a>
 
                 <a href="{{ route('owner.categories.index') }}" 
@@ -406,6 +414,8 @@
 
                 renderOptions();
             }
+
+            window.enhanceAdminSelect = enhanceSelect;
 
             document.addEventListener('DOMContentLoaded', function () {
                 document.querySelectorAll('main select').forEach(enhanceSelect);

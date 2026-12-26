@@ -5,7 +5,7 @@
 @section('header_subtitle', 'Add a new industrial component or energy product to the catalog')
 
 @section('content')
-<div class="max-w-4xl bg-brand-blue-dark/20 border border-brand-blue-light/20 p-8 rounded-2xl">
+<div class="max-w-5xl bg-brand-blue-dark/20 border border-brand-blue-light/20 p-6 sm:p-8 rounded-2xl">
     
     @if($errors->any())
         <div class="mb-6 bg-red-950/30 border border-red-800 text-red-200 px-4 py-3.5 rounded-xl text-sm">

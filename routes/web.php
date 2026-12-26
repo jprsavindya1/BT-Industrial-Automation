@@ -8,6 +8,7 @@ use App\Http\Controllers\RepairController;
 use App\Http\Controllers\Owner\AuthController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\ProductController as OwnerProductController;
+use App\Http\Controllers\Owner\ProductBulkImportController as OwnerProductBulkImportController;
 use App\Http\Controllers\Owner\CategoryController as OwnerCategoryController;
 use App\Http\Controllers\Owner\CategoryIconController as OwnerCategoryIconController;
 use App\Http\Controllers\Owner\TestimonialController as OwnerTestimonialController;
@@ -49,6 +50,10 @@ Route::middleware('auth')->group(function () {
 
         // Products Management
         Route::delete('products/gallery-image/{id}', [OwnerProductController::class, 'deleteGalleryImage'])->name('products.gallery-image.destroy');
+        Route::get('products/bulk-import', [OwnerProductBulkImportController::class, 'index'])->name('products.bulk-import');
+        Route::get('products/bulk-import/template', [OwnerProductBulkImportController::class, 'downloadTemplate'])->name('products.bulk-import.template');
+        Route::post('products/bulk-import/preview', [OwnerProductBulkImportController::class, 'preview'])->name('products.bulk-import.preview');
+        Route::post('products/bulk-import/execute', [OwnerProductBulkImportController::class, 'execute'])->name('products.bulk-import.execute');
         Route::resource('products', OwnerProductController::class)->except(['show']);
 
         // Categories Management
