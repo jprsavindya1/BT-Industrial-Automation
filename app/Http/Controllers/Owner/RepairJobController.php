@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\RepairDeviceType;
 use App\Models\RepairJob;
+use App\Models\SiteSetting;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -110,6 +112,14 @@ class RepairJobController extends Controller
             'completed_at' => $isCompleted ? now() : null,
         ]);
 
+        AuditLogger::log(
+            'repair_created',
+            'VFD Repairs',
+            "Created repair ticket {$job->job_id} ({$job->brand_model}) for {$job->client_name}.",
+            $request->user(),
+            $request
+        );
+
         if ($request->wantsJson()) {
             return response()->json(['message' => 'Repair job created.', 'job' => $job], 201);
         }
@@ -155,6 +165,7 @@ class RepairJobController extends Controller
             ? trim((string) $validated['custom_device_type'])
             : null;
 
+        $previousStatus = $job->status;
         $job->update([
             'client_name' => $validated['client_name'],
             'phone' => $validated['phone'],
@@ -170,6 +181,18 @@ class RepairJobController extends Controller
             'completed_at' => $completedAt,
         ]);
 
+        $statusDetail = $previousStatus !== $job->status
+            ? " ({$previousStatus} -> {$job->status})"
+            : " ({$job->status})";
+
+        AuditLogger::log(
+            'repair_updated',
+            'VFD Repairs',
+            "Updated repair ticket {$job->job_id} ({$job->brand_model}){$statusDetail}.",
+            $request->user(),
+            $request
+        );
+
         if ($request->wantsJson()) {
             return response()->json(['message' => 'Repair job updated.', 'job' => $job]);
         }
@@ -177,11 +200,28 @@ class RepairJobController extends Controller
         return back()->with('success', "Repair job {$job->job_id} updated successfully.");
     }
 
+    public function receipt(string $id)
+    {
+        $job = RepairJob::findOrFail($id);
+        $siteContact = SiteSetting::getCompanyContact();
+
+        return view('owner.repairs.receipt', compact('job', 'siteContact'));
+    }
+
     public function destroy(Request $request, $id)
     {
         $job = RepairJob::findOrFail($id);
         $jobCode = $job->job_id;
+        $brandModel = $job->brand_model;
         $job->delete();
+
+        AuditLogger::log(
+            'repair_deleted',
+            'VFD Repairs',
+            "Deleted repair ticket {$jobCode} ({$brandModel}).",
+            $request->user(),
+            $request
+        );
 
         if ($request->wantsJson()) {
             return response()->json(['message' => "Repair job {$jobCode} deleted."]);

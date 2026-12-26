@@ -11,6 +11,7 @@ use App\Models\Inquiry;
 use App\Models\SoftwareDownload;
 use App\Models\BusinessHour;
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Mail;
 
 class ProductController extends Controller
 {
@@ -28,12 +29,16 @@ class ProductController extends Controller
         $query = Product::query()->with(['category', 'galleryImages', 'variants']);
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
                   ->orWhere('sku', 'like', "%{$search}%")
-                  ->orWhere('brand', 'like', "%{$search}%");
+                  ->orWhere('brand', 'like', "%{$search}%")
+                  ->orWhereHas('variants', function ($vq) use ($search) {
+                      $vq->where('label', 'like', "%{$search}%")
+                         ->orWhere('variant_sku', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -45,11 +50,20 @@ class ProductController extends Controller
         }
 
         if ($request->filled('min_price')) {
-            $query->where('price', '>=', $request->input('min_price'));
+            $min = (float) $request->input('min_price');
+            $query->where(function ($q) use ($min) {
+                $q->where('price', '>=', $min)
+                  ->orWhereHas('variants', fn ($vq) => $vq->where('price', '>=', $min));
+            });
         }
 
         if ($request->filled('max_price')) {
-            $query->where('price', '<=', $request->input('max_price'));
+            $max = (float) $request->input('max_price');
+            $query->where(function ($q) use ($max) {
+                $q->where(function ($baseQ) use ($max) {
+                    $baseQ->doesntHave('variants')->where('price', '<=', $max);
+                })->orWhereHas('variants', fn ($vq) => $vq->where('price', '<=', $max));
+            });
         }
 
         if ($request->filled('featured')) {
@@ -92,11 +106,15 @@ class ProductController extends Controller
         }
 
         $products = Product::with(['category', 'galleryImages', 'variants'])
-            ->where(function($q) use ($search) {
+            ->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%")
                   ->orWhere('sku', 'like', "%{$search}%")
-                  ->orWhere('brand', 'like', "%{$search}%");
+                  ->orWhere('brand', 'like', "%{$search}%")
+                  ->orWhereHas('variants', function ($vq) use ($search) {
+                      $vq->where('label', 'like', "%{$search}%")
+                         ->orWhere('variant_sku', 'like', "%{$search}%");
+                  });
             })
             ->take(6)
             ->get()
@@ -123,8 +141,9 @@ class ProductController extends Controller
         $displayPrice = $firstVariant ? (float) $firstVariant->price : $product->effective_price;
         $displaySku = $firstVariant && $firstVariant->variant_sku ? $firstVariant->variant_sku : $product->sku;
 
-        // Build the WhatsApp message (Sri Lanka number)
-        $whatsappNumber = '94703850140';
+        // Build the WhatsApp message using dynamic company WhatsApp number
+        $siteContact = SiteSetting::getCompanyContact();
+        $whatsappNumber = $siteContact['whatsapp'];
         $message = "Hi BT Industrial Automation,\n\nI am interested in the following product:\n";
         $message .= "*Product:* {$product->name}\n";
         if ($product->brand) {
@@ -181,15 +200,112 @@ class ProductController extends Controller
 
     public function storeInquiry(Request $request)
     {
+        // Silent honeypot check against automated bots
+        if ($request->filled('website_url')) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => 'Your inquiry has been submitted successfully! We will contact you soon.']);
+            }
+            return back()->with('success', 'Your inquiry has been submitted successfully! We will contact you soon.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:50',
-            'message' => 'required|string|min:10',
+            'message' => 'required|string|min:10|max:5000',
+            'quote_items' => 'nullable|string|max:10000',
         ]);
 
-        Inquiry::create($validated);
+        $messageBody = trim($validated['message']);
+        if (!empty($validated['quote_items'])) {
+            $decodedItems = json_decode($validated['quote_items'], true);
+            if (is_array($decodedItems) && count($decodedItems) > 0) {
+                $lines = [];
+                foreach ($decodedItems as $item) {
+                    if (!is_array($item) || empty($item['name'])) {
+                        continue;
+                    }
+                    $qty = max(1, (int) ($item['qty'] ?? 1));
+                    $variant = !empty($item['variant_label']) ? " [{$item['variant_label']}]" : '';
+                    $sku = !empty($item['sku']) ? " (SKU: {$item['sku']})" : '';
+                    $lines[] = "- {$qty}x {$item['name']}{$variant}{$sku}";
+                }
+                if (!empty($lines)) {
+                    $messageBody .= "\n\n--- Requested Quote / BOM Items ---\n" . implode("\n", $lines);
+                }
+            }
+        }
+
+        $inquiry = Inquiry::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'message' => $messageBody,
+        ]);
+
+        $notifyEmail = SiteSetting::getCompanyContact()['notification_email'] ?? null;
+        if ($notifyEmail && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL) && config('mail.default') !== 'log') {
+            try {
+                Mail::raw(
+                    "New Customer Inquiry (#{$inquiry->id})\n\nName: {$inquiry->name}\nEmail: {$inquiry->email}\nPhone: " . ($inquiry->phone ?: 'N/A') . "\n\nMessage:\n{$inquiry->message}",
+                    function ($mail) use ($notifyEmail, $inquiry) {
+                        $mail->to($notifyEmail)->subject("New BT Industrial Inquiry from {$inquiry->name}");
+                    }
+                );
+            } catch (\Throwable) {
+                // Keep customer form submission resilient even if SMTP fails
+            }
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'message' => 'Your inquiry has been submitted successfully! We will contact you soon.',
+                'inquiryId' => $inquiry->id,
+            ]);
+        }
 
         return back()->with('success', 'Your inquiry has been submitted successfully! We will contact you soon.');
+    }
+
+    public function policies()
+    {
+        return view('policies');
+    }
+
+    public function sitemap()
+    {
+        $categories = Category::select(['slug', 'updated_at'])->get();
+        $products = Product::select(['slug', 'updated_at'])->latest('updated_at')->get();
+
+        $urls = [
+            ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('vfd-repair'), 'priority' => '0.9', 'changefreq' => 'weekly', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('downloads'), 'priority' => '0.8', 'changefreq' => 'weekly', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('contact'), 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('policies'), 'priority' => '0.5', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
+        ];
+
+        foreach ($categories as $category) {
+            $urls[] = [
+                'loc' => route('products.index', ['category' => $category->slug]),
+                'priority' => '0.8',
+                'changefreq' => 'weekly',
+                'lastmod' => optional($category->updated_at)->toAtomString() ?? now()->toAtomString(),
+            ];
+        }
+
+        foreach ($products as $product) {
+            $urls[] = [
+                'loc' => route('products.show', $product->slug),
+                'priority' => '0.8',
+                'changefreq' => 'weekly',
+                'lastmod' => optional($product->updated_at)->toAtomString() ?? now()->toAtomString(),
+            ];
+        }
+
+        return response()
+            ->view('sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

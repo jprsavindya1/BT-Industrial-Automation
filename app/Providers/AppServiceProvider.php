@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\SiteSetting;
 use App\Services\InventoryService;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -19,6 +20,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Password::defaults(function () {
             return Password::min(10)->mixedCase()->numbers();
+        });
+
+        View::composer(['layouts.app', 'home', 'catalog', 'product-detail', 'downloads', 'contact', 'vfd-repair', 'policies'], function ($view) {
+            if (!Schema::hasTable('site_settings')) {
+                return;
+            }
+            $view->with('siteContact', SiteSetting::getCompanyContact());
         });
 
         View::composer('layouts.owner', function ($view) {

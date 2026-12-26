@@ -59,7 +59,35 @@
         'Out of Stock' => 'bg-rose-400',
         default => 'bg-emerald-400',
     };
+    $availabilityUri = match($initialStock) {
+        'Out of Stock' => 'https://schema.org/OutOfStock',
+        'Pre-Order' => 'https://schema.org/PreOrder',
+        default => 'https://schema.org/InStock',
+    };
+    $productJsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => Str::limit(strip_tags($product->introduction ?: $product->description), 240),
+        'sku' => $initialSku ?: $product->slug,
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => $product->brand ?: 'BT Industrial Automation',
+        ],
+        'image' => array_values(array_filter([$initialImage ?: $product->primary_image_url])),
+        'offers' => [
+            '@type' => 'Offer',
+            'priceCurrency' => 'LKR',
+            'price' => number_format((float) $initialPrice, 2, '.', ''),
+            'availability' => $availabilityUri,
+            'url' => route('products.show', $product->slug),
+        ],
+    ];
 @endphp
+
+@push('head')
+<script type="application/ld+json">{!! json_encode($productJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <div class="py-10 md:py-14 bg-[#0a101d]">
@@ -263,6 +291,14 @@
                             Request Quote / Order
                         </a>
 
+                        <button type="button" id="add-to-quote-list-btn"
+                                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#0a101d] hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-brand-gold font-semibold text-sm rounded-xl transition-all duration-200 cursor-pointer">
+                            <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span>Add to Quote List</span>
+                        </button>
+
                         @if($product->datasheet_url)
                             <a href="{{ $product->datasheet_url }}" target="_blank" rel="noopener"
                                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#0a101d] hover:bg-brand-gold/10 text-brand-gold border border-brand-gold/50 hover:border-brand-gold font-semibold text-sm rounded-xl transition-all duration-200">
@@ -458,8 +494,9 @@
                             <p class="text-xs text-slate-400">Contact our engineering sales desk directly</p>
                         </div>
                     </div>
-                    <a href="tel:+94703850140" class="text-brand-gold font-mono font-bold text-sm hover:underline shrink-0 pl-14 sm:pl-0">
-                        +94 70 385 0140
+                    @php $phoneRaw = ($siteContact ?? \App\Models\SiteSetting::getCompanyContact())['phone']; @endphp
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneRaw) }}" class="text-brand-gold font-mono font-bold text-sm hover:underline shrink-0 pl-14 sm:pl-0">
+                        {{ $phoneRaw }}
                     </a>
                 </div>
 
@@ -489,6 +526,7 @@
 
 <script>
     const productDetailConfig = {
+        id: @json($product->id),
         name: @json($product->name),
         brand: @json($product->brand),
         baseSku: @json($product->sku),
@@ -709,6 +747,42 @@
         if (qtyInput) {
             qtyInput.addEventListener('input', function () { syncSelectionState(false); });
             qtyInput.addEventListener('change', function () { syncSelectionState(false); });
+        }
+
+        const addToQuoteBtn = document.getElementById('add-to-quote-list-btn');
+        if (addToQuoteBtn) {
+            addToQuoteBtn.addEventListener('click', function () {
+                let selectedPrice = productDetailConfig.basePrice;
+                let selectedLabel = null;
+                let selectedSku = productDetailConfig.baseSku;
+                if (variantSelect && productDetailConfig.variants.length > 0) {
+                    const idx = parseInt(variantSelect.value, 10) || 0;
+                    const variant = productDetailConfig.variants[idx];
+                    if (variant) {
+                        selectedPrice = variant.price;
+                        selectedLabel = variant.label;
+                        selectedSku = variant.sku || productDetailConfig.baseSku;
+                    }
+                }
+                const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
+                if (typeof window.btAddToQuoteList === 'function') {
+                    window.btAddToQuoteList({
+                        product_id: productDetailConfig.id,
+                        name: productDetailConfig.name,
+                        sku: selectedSku,
+                        variant_label: selectedLabel,
+                        price: selectedPrice,
+                        url: productDetailConfig.url,
+                        qty: qty
+                    });
+                    const span = addToQuoteBtn.querySelector('span');
+                    if (span) {
+                        const prev = span.textContent;
+                        span.textContent = 'Added to Quote List';
+                        setTimeout(function () { span.textContent = prev; }, 1600);
+                    }
+                }
+            });
         }
 
         syncSelectionState(true);

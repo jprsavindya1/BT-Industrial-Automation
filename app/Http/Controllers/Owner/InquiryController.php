@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 use App\Models\Inquiry;
+use App\Services\AuditLogger;
 
 class InquiryController extends Controller
 {
@@ -34,13 +35,32 @@ class InquiryController extends Controller
         ]);
 
         $status = $inquiry->is_read ? 'marked as read' : 'marked as unread';
+
+        AuditLogger::log(
+            'inquiry_status_updated',
+            'Inquiries',
+            "Inquiry #{$inquiry->id} ({$inquiry->name}) {$status}.",
+            request()->user(),
+            request()
+        );
+
         return back()->with('success', "Inquiry from {$inquiry->name} has been {$status}.");
     }
 
     public function destroy($id)
     {
         $inquiry = Inquiry::findOrFail($id);
+        $senderName = $inquiry->name;
+        $senderEmail = $inquiry->email;
         $inquiry->delete();
+
+        AuditLogger::log(
+            'inquiry_deleted',
+            'Inquiries',
+            "Deleted inquiry from {$senderName} ({$senderEmail}).",
+            request()->user(),
+            request()
+        );
 
         return back()->with('success', 'Inquiry deleted successfully.');
     }

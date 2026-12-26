@@ -9,7 +9,9 @@ use App\Services\AuditLogger;
 use App\Services\SessionDeviceService;
 use App\Services\WebAuthnService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
 
 class SecuritySettingsController extends Controller
@@ -197,5 +199,65 @@ class SecuritySettingsController extends Controller
             'auditActions' => $auditActions,
             'auditModules' => $auditModules,
         ];
+    }
+
+    public function downloadBackup(Request $request)
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user && $user->isOwner(), 403, 'Forbidden. Owner privileges required.');
+
+        $tables = [
+            'categories',
+            'category_icons',
+            'products',
+            'product_gallery_images',
+            'product_variants',
+            'software_downloads',
+            'business_hours',
+            'site_settings',
+            'repair_device_types',
+            'repair_jobs',
+            'testimonials',
+            'inquiries',
+            'audit_logs',
+        ];
+
+        $snapshot = [
+            'generated_at' => now()->toIso8601String(),
+            'timezone' => config('app.timezone'),
+            'database_driver' => DB::getDriverName(),
+            'generated_by' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+            'users' => User::query()->get(['id', 'name', 'email', 'role', 'is_active', 'last_login_at', 'created_at'])->toArray(),
+            'tables' => [],
+        ];
+
+        foreach ($tables as $table) {
+            if (Schema::hasTable($table)) {
+                $snapshot['tables'][$table] = DB::table($table)->get()->toArray();
+            }
+        }
+
+        $filename = 'bt-industrial-backup-' . now()->format('Y-m-d_His') . '.json';
+
+        AuditLogger::log(
+            'database_backup_downloaded',
+            'Security',
+            "Downloaded full read-only database JSON backup ({$filename}).",
+            $user,
+            $request
+        );
+
+        $json = json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen((string) $json),
+        ]);
     }
 }

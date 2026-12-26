@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Disallow: /owner
+Disallow: /owner/
+Disallow: /login
+Disallow: /api/
+
+Sitemap: /sitemap.xml

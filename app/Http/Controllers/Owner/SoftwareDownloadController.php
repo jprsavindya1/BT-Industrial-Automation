@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\SoftwareDownload;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class SoftwareDownloadController extends Controller
@@ -67,7 +68,15 @@ class SoftwareDownloadController extends Controller
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->has('is_active');
 
-        SoftwareDownload::create($validated);
+        $download = SoftwareDownload::create($validated);
+
+        AuditLogger::log(
+            'download_created',
+            'Downloads',
+            "Added software download {$download->title} ({$download->category}).",
+            $request->user(),
+            $request
+        );
 
         return redirect()->route('owner.downloads.index')->with('success', 'Software download item added successfully!');
     }
@@ -112,13 +121,30 @@ class SoftwareDownloadController extends Controller
 
         $download->update($validated);
 
+        AuditLogger::log(
+            'download_updated',
+            'Downloads',
+            "Updated software download {$download->title}.",
+            $request->user(),
+            $request
+        );
+
         return redirect()->route('owner.downloads.index')->with('success', 'Software download item updated successfully!');
     }
 
     public function destroy($id)
     {
         $download = SoftwareDownload::findOrFail($id);
+        $title = $download->title;
         $download->delete();
+
+        AuditLogger::log(
+            'download_deleted',
+            'Downloads',
+            "Deleted software download {$title}.",
+            request()->user(),
+            request()
+        );
 
         return back()->with('success', 'Software download item deleted successfully!');
     }
@@ -128,6 +154,15 @@ class SoftwareDownloadController extends Controller
         $download = SoftwareDownload::findOrFail($id);
         $download->is_active = !$download->is_active;
         $download->save();
+
+        $state = $download->is_active ? 'active' : 'inactive';
+        AuditLogger::log(
+            'download_updated',
+            'Downloads',
+            "Set software download {$download->title} to {$state}.",
+            request()->user(),
+            request()
+        );
 
         return back()->with('success', "Status updated for '{$download->title}'!");
     }

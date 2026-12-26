@@ -17,6 +17,24 @@
         </div>
     @endif
 
+    @if($currentUser->isOwner())
+    <!-- Owner-Only System Snapshot Export -->
+    <div class="bg-[#111827]/90 border border-[#1e293b] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Full System Data Backup (Owner Only)
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Download a read-only JSON archive of products, categories, repair tickets, inquiries, downloads, settings, and audit history.</p>
+        </div>
+        <a href="{{ route('owner.settings.backup') }}"
+           class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-amber-500/40 hover:border-amber-400 text-amber-400 font-bold text-xs transition-all shrink-0">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Download Database Backup (.json)
+        </a>
+    </div>
+    @endif
+
     <!-- Security Settings Tab Navigation -->
     <div class="border-b border-[#1e293b] flex items-center gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
         <a href="{{ route('owner.settings', ['tab' => 'my-security']) }}"

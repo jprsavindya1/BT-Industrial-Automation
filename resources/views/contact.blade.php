@@ -31,7 +31,7 @@
                             </div>
                             <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Office Address</h4>
-                                <p class="text-slate-400 text-sm mt-1 break-words">67, 23rd lane, Dikhenapura Horana, Sri Lanka.</p>
+                                <p class="text-slate-400 text-sm mt-1 break-words">{{ ($siteContact ?? \App\Models\SiteSetting::getCompanyContact())['address'] }}</p>
                             </div>
                         </div>
 
@@ -41,7 +41,7 @@
                             </div>
                             <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Phone Lines</h4>
-                                <p class="text-slate-400 text-sm mt-1">Mobile: +94 70 385 0140</p>
+                                <p class="text-slate-400 text-sm mt-1">Mobile: {{ ($siteContact ?? \App\Models\SiteSetting::getCompanyContact())['phone'] }}</p>
                             </div>
                         </div>
 
@@ -51,7 +51,7 @@
                             </div>
                             <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Email Correspondence</h4>
-                                <p class="text-slate-400 text-sm mt-1 break-all">buddikatharindujp@gmail.com</p>
+                                <p class="text-slate-400 text-sm mt-1 break-all">{{ ($siteContact ?? \App\Models\SiteSetting::getCompanyContact())['email'] }}</p>
                             </div>
                         </div>
                     </div>
@@ -106,7 +106,7 @@
                 <div class="border border-brand-blue-light/20 rounded-2xl overflow-hidden shadow-xl aspect-video relative">
                     <!-- Responsive embedded iframe pointing to the customized Google Map location -->
                     <iframe 
-                        src="https://maps.google.com/maps?q=6.7237315,80.0826187&t=&z=16&ie=UTF8&iwloc=&output=embed" 
+                        src="https://maps.google.com/maps?q={{ urlencode(($siteContact ?? \App\Models\SiteSetting::getCompanyContact())['map_query']) }}&t=&z=16&ie=UTF8&iwloc=&output=embed" 
                         class="absolute inset-0 w-full h-full border-0" 
                         allowfullscreen="" 
                         loading="lazy" 
@@ -136,6 +136,7 @@
 
                     <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
                         @csrf
+                        <input type="text" name="website_url" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <div>
                             <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Full Name *</label>
                             <input type="text" id="name" name="name" placeholder="John Doe" required value="{{ old('name') }}"

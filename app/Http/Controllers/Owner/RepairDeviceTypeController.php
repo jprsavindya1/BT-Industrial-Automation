@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\RepairDeviceType;
 use App\Models\RepairJob;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class RepairDeviceTypeController extends Controller
@@ -75,6 +76,14 @@ class RepairDeviceTypeController extends Controller
         ]);
 
         $type->loadCount('repairJobs');
+
+        AuditLogger::log(
+            'repair_created',
+            'VFD Repairs',
+            "Added repair device type '{$type->name}'.",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'message' => "Device type \"{$type->name}\" added.",
@@ -147,6 +156,14 @@ class RepairDeviceTypeController extends Controller
 
         $type->loadCount('repairJobs');
 
+        AuditLogger::log(
+            'repair_updated',
+            'VFD Repairs',
+            "Updated repair device type '{$type->name}'.",
+            $request->user(),
+            $request
+        );
+
         return response()->json([
             'message' => "Device type \"{$type->name}\" updated.",
             'deviceType' => [
@@ -168,6 +185,14 @@ class RepairDeviceTypeController extends Controller
 
         // Historical repair_jobs keep their string device_type intact without breaking.
         $type->delete();
+
+        AuditLogger::log(
+            'repair_deleted',
+            'VFD Repairs',
+            "Removed repair device type '{$name}'.",
+            request()->user(),
+            request()
+        );
 
         $note = $linkedJobs > 0
             ? "Device type \"{$name}\" removed ({$linkedJobs} existing repair job(s) preserved)."

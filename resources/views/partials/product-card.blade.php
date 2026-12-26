@@ -29,6 +29,8 @@
         @if($product->primary_image_url)
             <img src="{{ $product->primary_image_url }}"
                  alt="{{ $product->name }}"
+                 loading="lazy"
+                 decoding="async"
                  class="w-full h-full object-cover transition-all duration-300 group-hover:scale-105 {{ $isOutOfStock ? 'grayscale opacity-55 group-hover:opacity-75' : '' }}">
         @else
             <div class="w-full h-full flex items-center justify-center relative">

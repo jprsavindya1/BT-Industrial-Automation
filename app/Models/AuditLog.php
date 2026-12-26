@@ -39,27 +39,32 @@ class AuditLog extends Model
     public function badgeMeta(): array
     {
         return match ($this->action) {
-            'login_password', 'login_fingerprint' => [
-                'label' => strtoupper(str_replace('_', ' ', $this->action)),
-                'classes' => 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400',
-            ],
-            'login_failed', 'login_locked_out' => [
-                'label' => strtoupper(str_replace('_', ' ', $this->action)),
-                'classes' => 'bg-rose-500/15 border-rose-500/35 text-rose-400',
-            ],
+            'login_password', 'login_fingerprint', 'login_failed', 'login_locked_out' => match ($this->action) {
+                'login_password', 'login_fingerprint' => [
+                    'label' => strtoupper(str_replace('_', ' ', $this->action)),
+                    'classes' => 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400',
+                ],
+                default => [
+                    'label' => strtoupper(str_replace('_', ' ', $this->action)),
+                    'classes' => 'bg-rose-500/15 border-rose-500/35 text-rose-400',
+                ],
+            },
             'logout', 'sessions_revoked', 'fingerprint_removed' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-slate-700/60 border-slate-600 text-slate-300',
             ],
-            'password_changed', 'fingerprint_added', 'staff_created', 'staff_enabled', 'staff_password_reset' => [
+            'password_changed', 'fingerprint_added', 'staff_created', 'staff_enabled', 'staff_password_reset', 'database_backup_downloaded', 'catalog_exported' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-sky-500/15 border-sky-500/35 text-sky-400',
             ],
-            'staff_disabled', 'product_deleted' => [
+            'staff_disabled', 'product_deleted', 'category_deleted', 'download_deleted', 'inquiry_deleted', 'testimonial_deleted', 'repair_deleted' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-red-500/15 border-red-500/35 text-red-400',
             ],
-            'stock_updated', 'product_created', 'product_updated', 'bulk_import_completed' => [
+            'stock_updated', 'product_created', 'product_updated', 'product_duplicated', 'bulk_import_completed',
+            'repair_created', 'repair_updated', 'category_created', 'category_updated',
+            'download_created', 'download_updated', 'inquiry_status_changed', 'inquiry_status_updated',
+            'testimonial_moderated', 'testimonial_updated', 'business_hours_updated', 'company_settings_updated' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-amber-500/15 border-amber-500/35 text-amber-400',
             ],

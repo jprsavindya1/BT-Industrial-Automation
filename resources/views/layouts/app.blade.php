@@ -28,6 +28,27 @@
     <link rel="icon" type="image/png" href="{{ asset('logo-monogram.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('logo-monogram.png') }}">
 
+    @php
+        $globalContact = $siteContact ?? \App\Models\SiteSetting::getCompanyContact();
+        $localBusinessLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'LocalBusiness',
+            'name' => 'BT Industrial Automation',
+            'url' => url('/'),
+            'logo' => asset('logo-monogram.png'),
+            'telephone' => $globalContact['phone'],
+            'email' => $globalContact['email'],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $globalContact['address'],
+                'addressLocality' => 'Horana',
+                'addressCountry' => 'LK',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($localBusinessLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @stack('head')
+
     <!-- Google Fonts: Inter and Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +92,7 @@
                 <!-- Search Bar inside menu -->
                 <div class="w-full lg:max-w-xs xl:max-w-md relative mt-1 lg:mt-0 lg:mx-auto">
                     <form action="{{ route('products.index') }}" method="GET" class="relative">
-                        <input id="header-search-input" type="text" name="search" placeholder="Search components (PLC, Solar, Sensor)..." 
+                        <input id="header-search-input" type="text" name="search" placeholder="Search model, SKU, variant, brand..." 
                                value="{{ request('search') }}" autocomplete="off"
                                class="w-full bg-[#0A1224]/60 [html[data-theme='light']_&]:bg-white backdrop-blur-sm border border-brand-blue-light/60 rounded-full py-2 pl-5 pr-12 text-sm text-slate-100 [html[data-theme='light']_&]:text-slate-900 placeholder-slate-400 [html[data-theme='light']_&]:placeholder-slate-500 focus:outline-none focus:bg-[#0A1224]/90 [html[data-theme='light']_&]:focus:bg-white focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition-all duration-300">
                         <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-gold transition-colors duration-300">
@@ -129,6 +150,7 @@
                     <li><a href="{{ route('vfd-repair') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> VFD and Inverter Repair</a></li>
                     <li><a href="{{ route('downloads') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Software and Tools Hub</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Contact Engineering Team</a></li>
+                    <li><a href="{{ route('policies') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Warranty and Policies</a></li>
                 </ul>
             </div>
 
@@ -141,28 +163,30 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
-                        <span>67, 23rd lane, Dikhenapura Horana, Sri Lanka.</span>
+                        <span>{{ $globalContact['address'] }}</span>
                     </li>
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-brand-gold shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
                         </svg>
-                        <span>+94 70 385 0140</span>
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $globalContact['phone']) }}" class="hover:text-brand-gold transition-colors">{{ $globalContact['phone'] }}</a>
                     </li>
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-brand-gold shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                         </svg>
-                        <span>buddikatharindujp@gmail.com</span>
+                        <a href="mailto:{{ $globalContact['email'] }}" class="hover:text-brand-gold transition-colors break-all">{{ $globalContact['email'] }}</a>
                     </li>
+                    @if(!empty($globalContact['facebook_url']))
                     <li class="flex items-center gap-3 pt-1">
-                        <a href="https://www.facebook.com/share/1PATJveuuY/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group text-slate-300 hover:text-brand-gold transition-colors duration-300">
+                        <a href="{{ $globalContact['facebook_url'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group text-slate-300 hover:text-brand-gold transition-colors duration-300">
                             <svg class="w-5 h-5 text-brand-gold shrink-0 fill-current group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24">
                                 <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
                             </svg>
-                            <span class="font-medium group-hover:underline">BT Industrial Automation Sri Lanka</span>
+                            <span class="font-medium group-hover:underline">{{ $globalContact['facebook_label'] }}</span>
                         </a>
                     </li>
+                    @endif
                 </ul>
             </div>
 
@@ -170,12 +194,71 @@
 
         <div class="container mx-auto px-4 border-t border-brand-blue-light/20 footer-divider pt-6 mt-6 pb-16 md:pb-0 flex flex-col md:flex-row items-center justify-between text-xs text-center md:text-left gap-2">
             <p>&copy; {{ date('Y') }} BT Industrial Automation. All Rights Reserved.</p>
-            <p class="text-slate-500">Designed with passion for premium engineering.</p>
+            <p class="text-slate-500">Engineered for Sri Lankan industry.</p>
         </div>
     </footer>
 
+    <!-- Floating Quote List Pill (Visible when items added) -->
+    <button type="button" id="floating-quote-pill"
+            onclick="openQuoteDrawer()"
+            class="hidden fixed bottom-6 left-4 sm:left-6 z-40 items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-900/95 hover:bg-slate-800 border border-brand-gold/50 text-white shadow-2xl backdrop-blur-md transition-all duration-300 cursor-pointer">
+        <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        </svg>
+        <span class="text-xs font-bold text-slate-100">Quote List</span>
+        <span id="floating-quote-count" class="px-2 py-0.5 rounded-full bg-brand-gold text-slate-950 text-[11px] font-extrabold font-mono">0</span>
+    </button>
+
+    <!-- Multi-Item Quote / BOM Drawer Modal -->
+    <div id="quote-drawer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-[#111827] border border-[#1e293b] rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#1e293b] flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-serif font-bold text-white">Your Quote / BOM Request List</h3>
+                    <p class="text-xs text-slate-400">Combine multiple components to send one fast quotation request</p>
+                </div>
+                <button type="button" onclick="closeQuoteDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer" aria-label="Close Quote List">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div id="quote-drawer-items" class="p-5 sm:p-6 overflow-y-auto space-y-3 flex-1"></div>
+
+            <!-- Inline Formal Quote Inquiry Form -->
+            <form id="quote-formal-form" class="hidden px-5 sm:px-6 pb-4 pt-2 border-t border-[#1e293b] bg-slate-900/50 space-y-3">
+                <input type="text" name="website_url" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" name="name" placeholder="Full Name *" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <input type="email" name="email" placeholder="Email Address *" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <input type="tel" name="phone" placeholder="Phone / WhatsApp" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <textarea name="message" rows="2" placeholder="Project or delivery notes (min 10 chars)..." required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">Please send an official quotation for the selected BOM items.</textarea>
+                <div id="quote-formal-feedback" class="hidden text-xs rounded-lg px-3 py-2"></div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="toggleFormalQuoteForm(false)" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 cursor-pointer">Cancel</button>
+                    <button type="submit" id="quote-formal-submit-btn" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Send Formal Inquiry</button>
+                </div>
+            </form>
+
+            <div class="px-5 sm:px-6 py-4 border-t border-[#1e293b] bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400">Estimated Total</div>
+                    <div id="quote-drawer-subtotal" class="text-base font-mono font-bold text-brand-gold">LKR 0.00</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="clearQuoteList()" class="px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-400 hover:text-rose-400 cursor-pointer">Clear</button>
+                    <button type="button" onclick="toggleFormalQuoteForm()" class="px-3.5 py-2 rounded-xl border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer">Email / Portal Quote</button>
+                    <a id="quote-whatsapp-send-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-gold hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-lg">
+                        Send via WhatsApp &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating WhatsApp Bubble -->
-    <a href="https://wa.me/94703850140?text=Hi%20BT%20Industrial%20Automation,%20I%20have%20an%20inquiry%20about%20your%20services." 
+    <a href="https://wa.me/{{ $globalContact['whatsapp'] }}?text=Hi%20BT%20Industrial%20Automation,%20I%20have%20an%20inquiry%20about%20your%20services." 
        target="_blank" 
        rel="noopener noreferrer" 
        class="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#20BA56] text-white rounded-full shadow-2xl hover:shadow-[0_0_20px_rgba(37,211,102,0.6)] hover:scale-110 active:scale-95 transition-all duration-300 group"
@@ -308,6 +391,230 @@
                 });
             }
         });
+    </script>
+
+    <!-- Multi-Item Quote List Script -->
+    <script>
+        (function () {
+            const STORAGE_KEY = 'bt_quote_list';
+            const WHATSAPP_NUMBER = @json($globalContact['whatsapp']);
+            const CONTACT_STORE_URL = @json(route('contact.store'));
+            const CSRF_TOKEN = @json(csrf_token());
+
+            function readList() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveList(items) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                } catch (e) {}
+                syncQuoteUI();
+            }
+
+            function formatLkr(num) {
+                return 'LKR ' + Number(num || 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function buildWhatsappHref(items) {
+                if (!items.length) return '#';
+                let total = 0;
+                let lines = items.map((item, idx) => {
+                    const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+                    total += lineTotal;
+                    const variant = item.variant_label ? ` [${item.variant_label}]` : '';
+                    const sku = item.sku ? ` (SKU: ${item.sku})` : '';
+                    return `${idx + 1}. ${item.qty}x ${item.name}${variant}${sku} — ${formatLkr(lineTotal)}`;
+                });
+                const msg = "Hi BT Industrial Automation,\n\nPlease quote us for these components:\n" + lines.join("\n") + "\n\n*Estimated Total:* " + formatLkr(total);
+                return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = String(text ?? '');
+                return div.innerHTML;
+            }
+
+            window.syncQuoteUI = function () {
+                const items = readList();
+                const pill = document.getElementById('floating-quote-pill');
+                const countEl = document.getElementById('floating-quote-count');
+                const listEl = document.getElementById('quote-drawer-items');
+                const subtotalEl = document.getElementById('quote-drawer-subtotal');
+                const waBtn = document.getElementById('quote-whatsapp-send-btn');
+
+                const totalQty = items.reduce((acc, it) => acc + Math.max(1, parseInt(it.qty || 1, 10)), 0);
+                if (countEl) countEl.textContent = String(totalQty);
+                if (pill) {
+                    if (items.length > 0) {
+                        pill.classList.remove('hidden');
+                        pill.classList.add('inline-flex');
+                    } else {
+                        pill.classList.add('hidden');
+                        pill.classList.remove('inline-flex');
+                    }
+                }
+
+                let subtotal = 0;
+                if (listEl) {
+                    if (!items.length) {
+                        listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">Your quote list is empty. Add components from any product page.</div>';
+                    } else {
+                        listEl.innerHTML = items.map((it, idx) => {
+                            const qty = Math.max(1, parseInt(it.qty || 1, 10));
+                            const unit = Number(it.price || 0);
+                            subtotal += unit * qty;
+                            return `<div class="flex items-center justify-between gap-3 bg-slate-900/70 border border-[#1e293b] rounded-xl p-3">
+                                <div class="min-w-0 flex-1">
+                                    <a href="${escapeHtml(it.url || '#')}" class="text-sm font-semibold text-white hover:text-amber-400 truncate block">${escapeHtml(it.name)}</a>
+                                    <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                        ${it.variant_label ? escapeHtml(it.variant_label) + ' &bull; ' : ''}${it.sku ? 'SKU: ' + escapeHtml(it.sku) + ' &bull; ' : ''}${formatLkr(unit)}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="updateQuoteQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:border-amber-500 text-xs font-bold cursor-pointer">-</button>
+                                    <span class="text-xs font-mono font-bold text-white w-6 text-center">${qty}</span>
+                                    <button type="button" onclick="updateQuoteQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:border-amber-500 text-xs font-bold cursor-pointer">+</button>
+                                    <button type="button" onclick="removeQuoteItem(${idx})" class="ml-1 text-slate-500 hover:text-rose-400 text-sm font-bold px-1.5 cursor-pointer" title="Remove">&times;</button>
+                                </div>
+                            </div>`;
+                        }).join('');
+                    }
+                }
+
+                if (subtotalEl) subtotalEl.textContent = formatLkr(subtotal);
+                if (waBtn) {
+                    waBtn.href = buildWhatsappHref(items);
+                    waBtn.classList.toggle('pointer-events-none', !items.length);
+                    waBtn.classList.toggle('opacity-50', !items.length);
+                }
+            };
+
+            window.btAddToQuoteList = function (item) {
+                if (!item || !item.name) return;
+                const items = readList();
+                const key = String(item.product_id || item.name) + '::' + String(item.variant_label || '') + '::' + String(item.sku || '');
+                const existing = items.find(x => x.key === key);
+                if (existing) {
+                    existing.qty = Math.min(999, (parseInt(existing.qty || 1, 10) || 1) + Math.max(1, parseInt(item.qty || 1, 10)));
+                } else {
+                    items.push({
+                        key: key,
+                        product_id: item.product_id,
+                        name: item.name,
+                        sku: item.sku || '',
+                        variant_label: item.variant_label || '',
+                        price: Number(item.price || 0),
+                        url: item.url || window.location.href,
+                        qty: Math.max(1, parseInt(item.qty || 1, 10))
+                    });
+                }
+                saveList(items);
+            };
+
+            window.updateQuoteQty = function (idx, delta) {
+                const items = readList();
+                if (!items[idx]) return;
+                items[idx].qty = Math.max(1, Math.min(999, (parseInt(items[idx].qty || 1, 10) || 1) + delta));
+                saveList(items);
+            };
+
+            window.removeQuoteItem = function (idx) {
+                const items = readList();
+                items.splice(idx, 1);
+                saveList(items);
+            };
+
+            window.clearQuoteList = function () {
+                saveList([]);
+                closeQuoteDrawer();
+            };
+
+            window.openQuoteDrawer = function () {
+                syncQuoteUI();
+                const modal = document.getElementById('quote-drawer-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            };
+
+            window.closeQuoteDrawer = function () {
+                const modal = document.getElementById('quote-drawer-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            };
+
+            window.toggleFormalQuoteForm = function (forceShow) {
+                const form = document.getElementById('quote-formal-form');
+                if (!form) return;
+                if (typeof forceShow === 'boolean') {
+                    form.classList.toggle('hidden', !forceShow);
+                } else {
+                    form.classList.toggle('hidden');
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                syncQuoteUI();
+                const formalForm = document.getElementById('quote-formal-form');
+                if (formalForm) {
+                    formalForm.addEventListener('submit', async function (e) {
+                        e.preventDefault();
+                        const items = readList();
+                        if (!items.length) return;
+                        const btn = document.getElementById('quote-formal-submit-btn');
+                        const fb = document.getElementById('quote-formal-feedback');
+                        if (btn) btn.disabled = true;
+                        try {
+                            const formData = new FormData(formalForm);
+                            formData.append('quote_items', JSON.stringify(items));
+                            const res = await fetch(CONTACT_STORE_URL, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': CSRF_TOKEN,
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                },
+                                body: formData
+                            });
+                            const data = await res.json();
+                            if (fb) {
+                                fb.classList.remove('hidden', 'bg-rose-950/40', 'text-rose-300', 'bg-emerald-950/40', 'text-emerald-300');
+                                if (res.ok) {
+                                    fb.classList.add('bg-emerald-950/40', 'text-emerald-300');
+                                    fb.textContent = data.message || 'Quotation request submitted!';
+                                    saveList([]);
+                                    formalForm.reset();
+                                } else {
+                                    fb.classList.add('bg-rose-950/40', 'text-rose-300');
+                                    fb.textContent = data.message || 'Please check required fields.';
+                                }
+                            }
+                        } catch (err) {
+                            if (fb) {
+                                fb.classList.remove('hidden');
+                                fb.classList.add('bg-rose-950/40', 'text-rose-300');
+                                fb.textContent = 'Network error sending quote inquiry.';
+                            }
+                        } finally {
+                            if (btn) btn.disabled = false;
+                        }
+                    });
+                }
+            });
+        })();
     </script>
 
 </body>

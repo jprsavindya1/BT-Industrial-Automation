@@ -108,6 +108,125 @@ class SpreadsheetXlsxService
     }
 
     /**
+     * Export the full catalog (including multi-variant rows) as a template-compatible .xlsx binary.
+     */
+    public function buildInventoryExportBinary(iterable $products): string
+    {
+        $rows = [self::TEMPLATE_HEADERS];
+
+        $formatFeatures = static function ($features): string {
+            if (!is_array($features)) {
+                return '';
+            }
+            $parts = [];
+            foreach ($features as $item) {
+                if (is_array($item)) {
+                    $title = trim((string) ($item['title'] ?? ''));
+                    $desc = trim((string) ($item['description'] ?? ''));
+                    if ($title !== '' || $desc !== '') {
+                        $parts[] = $title !== '' && $desc !== '' ? "{$title}:{$desc}" : ($title ?: $desc);
+                    }
+                } elseif (is_string($item) && trim($item) !== '') {
+                    $parts[] = trim($item);
+                }
+            }
+            return implode(';', $parts);
+        };
+
+        $formatSpecs = static function ($specs): string {
+            if (!is_array($specs)) {
+                return '';
+            }
+            $parts = [];
+            foreach ($specs as $key => $val) {
+                if (is_array($val)) {
+                    $label = trim((string) ($val['label'] ?? $key));
+                    $value = trim((string) ($val['value'] ?? ''));
+                } else {
+                    $label = trim((string) $key);
+                    $value = trim((string) $val);
+                }
+                if ($label !== '' || $value !== '') {
+                    $parts[] = "{$label}:{$value}";
+                }
+            }
+            return implode(';', $parts);
+        };
+
+        $formatServices = static function ($services): string {
+            if (!is_array($services)) {
+                return 'phone,engineer,warranty';
+            }
+            $flags = [];
+            if (!empty($services['phone_support'])) {
+                $flags[] = 'phone';
+            }
+            if (!empty($services['engineer_support'])) {
+                $flags[] = 'engineer';
+            }
+            if (!empty($services['warranty_claims'])) {
+                $flags[] = 'warranty';
+            }
+            return implode(',', $flags);
+        };
+
+        foreach ($products as $product) {
+            $categoryName = $product->category?->name ?? '';
+            $protectionsStr = is_array($product->protections)
+                ? implode(';', array_filter(array_map('trim', $product->protections)))
+                : '';
+            $galleryStr = $product->galleryImages
+                ? $product->galleryImages->map(fn ($img) => $img->image_path)->filter()->implode(',')
+                : '';
+            $commonTail = [
+                (string) ($product->is_featured ? '1' : '0'),
+                trim((string) ($product->introduction ?: $product->description ?: '')),
+                $formatFeatures($product->performance_features),
+                $protectionsStr,
+                $formatServices($product->resolvedServicesIncluded()),
+                $formatSpecs($product->specifications),
+                (string) ($product->image ?? ''),
+                $galleryStr,
+                (string) ($product->datasheet_path ?? ''),
+            ];
+
+            if ($product->variants && $product->variants->count() > 0) {
+                foreach ($product->variants as $variant) {
+                    $rows[] = array_merge([
+                        (string) ($variant->variant_sku ?: $product->sku ?: ''),
+                        (string) $product->name,
+                        (string) $categoryName,
+                        (string) ($product->brand ?? ''),
+                        (string) ($product->resolved_variant_label),
+                        (string) $variant->label,
+                        (string) ($variant->image_url ?? ''),
+                        number_format((float) $variant->price, 2, '.', ''),
+                        (string) ($variant->stock_status ?: 'In Stock'),
+                        (string) ((int) $variant->stock_qty),
+                        (string) ((int) $variant->low_stock_threshold),
+                    ], $commonTail);
+                }
+            } else {
+                $rows[] = array_merge([
+                    (string) ($product->sku ?? ''),
+                    (string) $product->name,
+                    (string) $categoryName,
+                    (string) ($product->brand ?? ''),
+                    (string) ($product->resolved_variant_label),
+                    '',
+                    '',
+                    number_format((float) $product->price, 2, '.', ''),
+                    (string) ($product->stock_status ?: 'In Stock'),
+                    (string) ((int) $product->stock_qty),
+                    (string) ((int) $product->low_stock_threshold),
+                ], $commonTail);
+            }
+        }
+
+        return $this->createXlsxFromRows($rows);
+    }
+
+    /**
      * Create a valid OOXML .xlsx binary purely in PHP without needing ext-zip.
      */
     public function createXlsxFromRows(array $rows): string

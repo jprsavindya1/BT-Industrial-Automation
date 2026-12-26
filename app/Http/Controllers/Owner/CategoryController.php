@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\CategoryIcon;
+use App\Services\AuditLogger;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -33,7 +34,15 @@ class CategoryController extends Controller
         }
         $validated['slug'] = $slug;
 
-        Category::create($validated);
+        $category = Category::create($validated);
+
+        AuditLogger::log(
+            'category_created',
+            'Categories',
+            "Created category {$category->name}.",
+            $request->user(),
+            $request
+        );
 
         return redirect()->route('owner.categories.index')->with('success', 'Category created successfully.');
     }
@@ -58,13 +67,36 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
+        AuditLogger::log(
+            'category_updated',
+            'Categories',
+            "Updated category {$category->name}.",
+            $request->user(),
+            $request
+        );
+
         return redirect()->route('owner.categories.index')->with('success', 'Category updated successfully.');
     }
 
     public function destroy(string $id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::with(['products.galleryImages', 'products.variants'])->findOrFail($id);
+        $categoryName = $category->name;
+        $productCount = $category->products->count();
+
+        foreach ($category->products as $product) {
+            $product->deleteStoredFiles();
+        }
+
         $category->delete();
+
+        AuditLogger::log(
+            'category_deleted',
+            'Categories',
+            "Deleted category {$categoryName} along with {$productCount} product(s).",
+            request()->user(),
+            request()
+        );
 
         return redirect()->route('owner.categories.index')->with('success', 'Category and its related products deleted successfully.');
     }

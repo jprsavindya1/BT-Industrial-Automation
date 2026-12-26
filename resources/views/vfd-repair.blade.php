@@ -501,6 +501,7 @@
 
                 <form id="repair-request-form" action="{{ route('api.repairs.store') }}" method="POST" class="space-y-4">
                     @csrf
+                    <input type="text" name="website_url" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="client_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Full Name *</label>

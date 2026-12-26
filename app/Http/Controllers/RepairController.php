@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\RepairDeviceType;
 use App\Models\RepairJob;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class RepairController extends Controller
@@ -52,6 +54,17 @@ class RepairController extends Controller
 
     public function store(Request $request)
     {
+        // Silent honeypot protection against automated form spam
+        if ($request->filled('website_url')) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => 'Repair request submitted successfully.',
+                    'jobId' => 'BT-REP-0000',
+                ], 201);
+            }
+            return back()->with('repair_success_id', 'BT-REP-0000');
+        }
+
         $allowedTypes = RepairDeviceType::query()
             ->where('is_active', true)
             ->pluck('name')
@@ -86,6 +99,20 @@ class RepairController extends Controller
             'status' => 'Pending',
             'show_on_website' => false,
         ]);
+
+        $notifyEmail = SiteSetting::getCompanyContact()['notification_email'] ?? null;
+        if ($notifyEmail && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL) && config('mail.default') !== 'log') {
+            try {
+                Mail::raw(
+                    "New Repair Ticket: {$job->job_id}\nClient: {$job->client_name} ({$job->phone})\nDevice: {$job->display_device_type} — {$job->brand_model}\nPower: " . ($job->power_rating ?: 'N/A') . "\n\nFault:\n{$job->fault_description}",
+                    function ($mail) use ($notifyEmail, $job) {
+                        $mail->to($notifyEmail)->subject("New Repair Request {$job->job_id} — {$job->brand_model}");
+                    }
+                );
+            } catch (\Throwable) {
+                // Non-blocking fallback
+            }
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([

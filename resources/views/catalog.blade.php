@@ -21,13 +21,26 @@
                 </p>
             </div>
 
-            <!-- Search Status / Filters Clear -->
-            @if(request('search') || request('category') || request('min_price') || request('max_price') || request('featured') || request('in_stock') || request('pre_order'))
-                <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 text-xs bg-brand-gold/10 hover:bg-brand-gold/20 border border-brand-gold/30 text-brand-gold font-bold px-4 py-2 rounded-full transition-all duration-300">
-                    Clear Active Filters
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </a>
-            @endif
+            <!-- Search Status / Filters Clear + Sort Dropdown -->
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                <div class="flex items-center gap-2">
+                    <label for="catalog-sort-select" class="text-xs text-slate-400 font-semibold whitespace-nowrap">Sort by:</label>
+                    <select id="catalog-sort-select"
+                            onchange="applyCatalogSort(this.value)"
+                            class="bg-[#111827] border border-brand-blue-light/50 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-brand-gold cursor-pointer">
+                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Latest First</option>
+                        <option value="price_low" {{ request('sort') === 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
+                        <option value="price_high" {{ request('sort') === 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
+                    </select>
+                </div>
+
+                @if(request('search') || request('category') || request('min_price') || request('max_price') || request('featured') || request('in_stock') || request('pre_order') || (request('sort') && request('sort') !== 'latest'))
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 text-xs bg-brand-gold/10 hover:bg-brand-gold/20 border border-brand-gold/30 text-brand-gold font-bold px-4 py-2 rounded-full transition-all duration-300">
+                        Clear Active Filters
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </a>
+                @endif
+            </div>
         </div>
 
         @php
@@ -73,8 +86,9 @@
                     <div class="bg-brand-blue-dark/30 border border-brand-blue-light/20 p-6 rounded-xl">
                         <h3 class="text-white font-serif font-bold text-lg mb-4 pb-2 border-b border-brand-blue-light/20">Categories</h3>
                         
-                        <!-- Hidden input for category selection in the form submit -->
+                        <!-- Hidden inputs for category and sort selection in the form submit -->
                         <input type="hidden" id="filter-category" name="category" value="{{ request('category') }}">
+                        <input type="hidden" id="filter-sort" name="sort" value="{{ request('sort', 'latest') }}">
                         
                         <div class="space-y-2">
                             <button type="button" onclick="selectCategory('')" 
@@ -161,6 +175,13 @@
                     function selectCategory(slug) {
                         document.getElementById('filter-category').value = slug;
                         document.getElementById('filter-category').form.submit();
+                    }
+                    function applyCatalogSort(sortVal) {
+                        const sortInput = document.getElementById('filter-sort');
+                        if (sortInput && sortInput.form) {
+                            sortInput.value = sortVal;
+                            sortInput.form.submit();
+                        }
                     }
 
                     document.addEventListener('DOMContentLoaded', function () {

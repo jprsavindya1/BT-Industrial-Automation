@@ -1,14 +1,103 @@
 @extends('layouts.owner')
 
 @section('title', 'Business Hours | BT Industrial Automation')
-@section('header_title', 'Business Hours')
-@section('header_subtitle', 'Configure operating hours and holiday notices displayed on the Contact Us page')
+@section('header_title', 'Business Hours and Contact Settings')
+@section('header_subtitle', 'Configure operating hours, holiday notices, public phone/WhatsApp, address, and email alerts')
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-    <!-- Left Column: Intro Note + Hours List -->
+    <!-- Left Column: Company Contact + Intro Note + Hours List -->
     <div class="lg:col-span-2 space-y-6">
+
+        <!-- Company Contact, WhatsApp & Email Alerts Card -->
+        <div class="bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6">
+            <h4 class="font-serif font-bold text-lg text-white mb-1 border-b border-[#1e293b] pb-3">Company Contact, WhatsApp and Email Settings</h4>
+            <p class="text-xs text-slate-400 mt-2 mb-5">These details automatically update the website footer, Contact Us page, Google Map pin, WhatsApp ordering links, and inquiry email notifications.</p>
+
+            @if($errors->hasAny(['company_phone', 'company_whatsapp', 'company_email', 'company_address', 'company_facebook_url', 'company_facebook_label', 'company_map_query', 'notification_email']))
+                <div class="mb-4 bg-rose-950/40 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-xl text-xs">
+                    <ul class="list-disc pl-4 space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('owner.business-hours.contact') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="company_phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Public Phone *</label>
+                        <input id="company_phone" name="company_phone" type="text" required
+                               value="{{ old('company_phone', $siteContact['phone']) }}"
+                               placeholder="+94 70 385 0140"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="company_whatsapp" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">WhatsApp Number (Country Code) *</label>
+                        <input id="company_whatsapp" name="company_whatsapp" type="text" required
+                               value="{{ old('company_whatsapp', $siteContact['whatsapp']) }}"
+                               placeholder="94703850140"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="company_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Public Contact Email *</label>
+                        <input id="company_email" name="company_email" type="email" required
+                               value="{{ old('company_email', $siteContact['email']) }}"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="notification_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Admin Alert Email (Optional)</label>
+                        <input id="notification_email" name="notification_email" type="email"
+                               value="{{ old('notification_email', $siteContact['notification_email']) }}"
+                               placeholder="Email to notify on new inquiries/repairs"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="company_address" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Office Address *</label>
+                    <input id="company_address" name="company_address" type="text" required
+                           value="{{ old('company_address', $siteContact['address']) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="company_map_query" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Google Map Coordinates</label>
+                        <input id="company_map_query" name="company_map_query" type="text"
+                               value="{{ old('company_map_query', $siteContact['map_query']) }}"
+                               placeholder="6.7263865,80.0680823"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="company_facebook_label" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Facebook Display Name</label>
+                        <input id="company_facebook_label" name="company_facebook_label" type="text"
+                               value="{{ old('company_facebook_label', $siteContact['facebook_label']) }}"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="company_facebook_url" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Facebook URL</label>
+                        <input id="company_facebook_url" name="company_facebook_url" type="url"
+                               value="{{ old('company_facebook_url', $siteContact['facebook_url']) }}"
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                        Save Company Contact Settings
+                    </button>
+                </div>
+            </form>
+        </div>
 
         <!-- Intro Description Form -->
         <div class="bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6">

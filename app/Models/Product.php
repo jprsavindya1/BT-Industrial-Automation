@@ -209,4 +209,30 @@ class Product extends Model
         $raw = is_array($this->services_included) ? $this->services_included : [];
         return array_merge(self::DEFAULT_SERVICES, $raw);
     }
+
+    /**
+     * Delete all locally stored files attached to this product (primary image, datasheet,
+     * gallery images, and variant images). External http(s) URLs are left untouched.
+     */
+    public function deleteStoredFiles(): void
+    {
+        $this->loadMissing(['galleryImages', 'variants']);
+
+        $deleteIfLocal = static function (?string $path): void {
+            if ($path && !Str::startsWith($path, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($path);
+            }
+        };
+
+        $deleteIfLocal($this->image);
+        $deleteIfLocal($this->datasheet_path);
+
+        foreach ($this->galleryImages as $galleryImage) {
+            $deleteIfLocal($galleryImage->image_path);
+        }
+
+        foreach ($this->variants as $variant) {
+            $deleteIfLocal($variant->image_url);
+        }
+    }
 }

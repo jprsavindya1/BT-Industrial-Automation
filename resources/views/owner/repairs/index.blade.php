@@ -117,7 +117,25 @@
                         <p class="text-xs text-slate-300 line-clamp-2 pt-0.5">{{ $job->fault_description }}</p>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    @php
+                        $waDigits = preg_replace('/[^0-9]/', '', (string) $job->phone);
+                        if (str_starts_with($waDigits, '0')) {
+                            $waDigits = '94' . substr($waDigits, 1);
+                        }
+                        $waText = "Hello {$job->client_name}, your repair ticket {$job->job_id} ({$job->brand_model}) status is now: {$job->status}." . ($job->estimated_cost !== null ? ' Estimated cost: LKR ' . number_format((float) $job->estimated_cost, 0) . '.' : '');
+                        $waHref = $waDigits ? 'https://wa.me/' . $waDigits . '?text=' . urlencode($waText) : null;
+                    @endphp
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if($waHref)
+                            <a href="{{ $waHref }}" target="_blank" rel="noopener noreferrer"
+                               class="px-3 py-2 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                                WhatsApp
+                            </a>
+                        @endif
+                        <a href="{{ route('owner.repairs.receipt', $job->id) }}" target="_blank"
+                           class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-slate-300 text-xs font-bold">
+                            Receipt
+                        </a>
                         <button type="button"
                                 onclick="document.getElementById('repair-edit-trigger-{{ $job->id }}')?.click()"
                                 class="flex-1 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-bold text-slate-200 cursor-pointer">
@@ -194,7 +212,29 @@
                                 {{ $job->estimated_cost !== null ? 'LKR ' . number_format((float) $job->estimated_cost, 0) : 'Pending' }}
                             </td>
                             <td class="py-4 px-5 text-right whitespace-nowrap">
+                                @php
+                                    $deskWaDigits = preg_replace('/[^0-9]/', '', (string) $job->phone);
+                                    if (str_starts_with($deskWaDigits, '0')) {
+                                        $deskWaDigits = '94' . substr($deskWaDigits, 1);
+                                    }
+                                    $deskWaText = "Hello {$job->client_name}, your repair ticket {$job->job_id} ({$job->brand_model}) status is now: {$job->status}." . ($job->estimated_cost !== null ? ' Estimated cost: LKR ' . number_format((float) $job->estimated_cost, 0) . '.' : '');
+                                    $deskWaHref = $deskWaDigits ? 'https://wa.me/' . $deskWaDigits . '?text=' . urlencode($deskWaText) : null;
+                                @endphp
                                 <div class="inline-flex items-center gap-3">
+                                    @if($deskWaHref)
+                                        <a href="{{ $deskWaHref }}" target="_blank" rel="noopener noreferrer"
+                                           title="Send Status Update via WhatsApp"
+                                           class="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 transition-colors">
+                                            WhatsApp
+                                        </a>
+                                    @endif
+
+                                    <a href="{{ route('owner.repairs.receipt', $job->id) }}" target="_blank"
+                                       title="Open Printable Job Sheet / Receipt"
+                                       class="text-xs font-medium text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 transition-colors">
+                                        Receipt
+                                    </a>
+
                                     <button type="button"
                                             id="repair-edit-trigger-{{ $job->id }}"
                                             class="btn-edit-repair text-xs font-medium text-slate-300 hover:text-amber-400 inline-flex items-center gap-1 cursor-pointer transition-colors"

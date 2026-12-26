@@ -9,6 +9,7 @@ use App\Models\ProductGalleryImage;
 use App\Models\ProductVariant;
 use App\Services\AuditLogger;
 use App\Services\InventoryService;
+use App\Services\SpreadsheetXlsxService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -339,29 +340,10 @@ class ProductController extends Controller
             return redirect()->route('owner.products.index', [], 303)->with('success', 'Product was already deleted.');
         }
 
-        if ($product->image && !Str::startsWith($product->image, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($product->image);
-        }
-
-        if ($product->datasheet_path && !Str::startsWith($product->datasheet_path, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($product->datasheet_path);
-        }
-
-        foreach ($product->galleryImages as $galleryImage) {
-            if (!Str::startsWith($galleryImage->image_path, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($galleryImage->image_path);
-            }
-        }
-
-        foreach ($product->variants as $variant) {
-            if ($variant->image_url && !Str::startsWith($variant->image_url, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($variant->image_url);
-            }
-        }
-
         $deletedName = $product->name;
         $deletedSku = $product->sku ?: $product->slug;
 
+        $product->deleteStoredFiles();
         $product->delete();
 
         AuditLogger::log(
@@ -373,6 +355,131 @@ class ProductController extends Controller
         );
 
         return redirect()->route('owner.products.index', [], 303)->with('success', 'Product deleted successfully.');
+    }
+
+    public function export(Request $request, SpreadsheetXlsxService $xlsxService)
+    {
+        $products = Product::with(['category', 'galleryImages', 'variants'])
+            ->latest()
+            ->get();
+
+        $binary = $xlsxService->buildInventoryExportBinary($products);
+        $filename = 'bt-industrial-products-' . now()->format('Y-m-d') . '.xlsx';
+
+        AuditLogger::log(
+            'catalog_exported',
+            'Catalog',
+            'Exported ' . $products->count() . ' product(s) to Excel (' . $filename . ').',
+            $request->user(),
+            $request
+        );
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length' => (string) strlen($binary),
+        ]);
+    }
+
+    public function duplicate(Request $request, string $id)
+    {
+        $original = Product::with(['galleryImages', 'variants'])->findOrFail($id);
+
+        $copyLocalAsset = static function (?string $path, string $folder): ?string {
+            if (!$path) {
+                return null;
+            }
+            if (Str::startsWith($path, ['http://', 'https://'])) {
+                return $path;
+            }
+            if (!Storage::disk('public')->exists($path)) {
+                return null;
+            }
+            $ext = pathinfo($path, PATHINFO_EXTENSION);
+            $newPath = trim($folder, '/') . '/copy_' . Str::random(24) . ($ext ? '.' . $ext : '');
+            Storage::disk('public')->copy($path, $newPath);
+            return $newPath;
+        };
+
+        $copy = DB::transaction(function () use ($original, $copyLocalAsset) {
+            $newName = Str::limit($original->name, 240, '') . ' (Copy)';
+            $baseSlug = Str::slug($newName) ?: 'product-copy';
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Product::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+
+            $newSku = null;
+            if ($original->sku) {
+                $candidate = Str::limit($original->sku, 80, '') . '-COPY';
+                $skuCounter = 1;
+                while (Product::where('sku', $candidate)->exists()) {
+                    $candidate = Str::limit($original->sku, 75, '') . '-COPY' . $skuCounter++;
+                }
+                $newSku = $candidate;
+            }
+
+            $duplicatedProduct = Product::create([
+                'category_id' => $original->category_id,
+                'name' => $newName,
+                'slug' => $slug,
+                'sku' => $newSku,
+                'brand' => $original->brand,
+                'variant_label' => $original->variant_label,
+                'description' => $original->description,
+                'introduction' => $original->introduction,
+                'performance_features' => $original->performance_features,
+                'protections' => $original->protections,
+                'services_included' => $original->services_included,
+                'specifications' => $original->specifications,
+                'price' => $original->price,
+                'stock_status' => $original->stock_status,
+                'stock_qty' => $original->stock_qty,
+                'low_stock_threshold' => $original->low_stock_threshold,
+                'auto_out_of_stock' => $original->auto_out_of_stock,
+                'image' => $copyLocalAsset($original->image, 'products'),
+                'datasheet_path' => $copyLocalAsset($original->datasheet_path, 'products/datasheets'),
+                'is_featured' => false,
+            ]);
+
+            foreach ($original->galleryImages as $galleryImage) {
+                $copiedGalleryPath = $copyLocalAsset($galleryImage->image_path, 'products/gallery');
+                if ($copiedGalleryPath) {
+                    $duplicatedProduct->galleryImages()->create([
+                        'image_path' => $copiedGalleryPath,
+                    ]);
+                }
+            }
+
+            foreach ($original->variants as $variant) {
+                $duplicatedProduct->variants()->create([
+                    'label' => $variant->label,
+                    'variant_sku' => $variant->variant_sku ? ($variant->variant_sku . '-COPY') : null,
+                    'image_url' => $copyLocalAsset($variant->image_url, 'products/variants'),
+                    'price' => $variant->price,
+                    'stock_status' => $variant->stock_status,
+                    'stock_qty' => $variant->stock_qty,
+                    'low_stock_threshold' => $variant->low_stock_threshold,
+                    'auto_out_of_stock' => $variant->auto_out_of_stock,
+                    'sort_order' => $variant->sort_order,
+                ]);
+            }
+
+            return $duplicatedProduct;
+        });
+
+        AuditLogger::log(
+            'product_duplicated',
+            'Catalog',
+            "Duplicated product \"{$original->name}\" as \"{$copy->name}\" (ID: {$copy->id}).",
+            $request->user(),
+            $request
+        );
+
+        return redirect()
+            ->route('owner.products.edit', $copy->id)
+            ->with('success', "Product duplicated as \"{$copy->name}\". Update SKU and pricing if needed.");
     }
 
     public function deleteGalleryImage(string $id)

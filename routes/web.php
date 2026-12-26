@@ -35,6 +35,8 @@ Route::get('/api/repairs/completed', [RepairController::class, 'completed'])->na
 Route::get('/api/repairs/track/{jobId}', [RepairController::class, 'track'])->name('api.repairs.track');
 Route::get('/contact', [ProductController::class, 'contact'])->name('contact');
 Route::post('/contact', [ProductController::class, 'storeInquiry'])->name('contact.store')->middleware('throttle:5,1');
+Route::get('/warranty-and-policies', [ProductController::class, 'policies'])->name('policies');
+Route::get('/sitemap.xml', [ProductController::class, 'sitemap'])->name('sitemap');
 
 // Review Submission
 Route::post('/testimonials', [TestimonialController::class, 'store'])->name('testimonials.store')->middleware('throttle:3,1');
@@ -64,6 +66,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::patch('api/products/{id}/stock', [OwnerProductController::class, 'updateStock'])->name('products.stock.update');
         Route::patch('api/variants/{id}/stock', [OwnerProductController::class, 'updateVariantStock'])->name('variants.stock.update');
         Route::delete('products/gallery-image/{id}', [OwnerProductController::class, 'deleteGalleryImage'])->name('products.gallery-image.destroy');
+        Route::get('products/export', [OwnerProductController::class, 'export'])->name('products.export');
+        Route::post('products/{id}/duplicate', [OwnerProductController::class, 'duplicate'])->name('products.duplicate');
         Route::get('products/bulk-import', [OwnerProductBulkImportController::class, 'index'])->name('products.bulk-import');
         Route::get('products/bulk-import/template', [OwnerProductBulkImportController::class, 'downloadTemplate'])->name('products.bulk-import.template');
         Route::post('products/bulk-import/preview', [OwnerProductBulkImportController::class, 'preview'])->name('products.bulk-import.preview');
@@ -92,9 +96,10 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::post('inquiries/{id}/toggle-read', [OwnerInquiryController::class, 'toggleRead'])->name('inquiries.toggle-read');
         Route::delete('inquiries/{id}', [OwnerInquiryController::class, 'destroy'])->name('inquiries.destroy');
 
-        // VFD & Inverter Repairs Management
+        // VFD and Inverter Repairs Management
         Route::get('repairs', [OwnerRepairJobController::class, 'index'])->name('repairs.index');
         Route::post('repairs', [OwnerRepairJobController::class, 'store'])->name('repairs.store');
+        Route::get('repairs/{id}/receipt', [OwnerRepairJobController::class, 'receipt'])->name('repairs.receipt');
         Route::put('repairs/{id}', [OwnerRepairJobController::class, 'update'])->name('repairs.update');
         Route::delete('repairs/{id}', [OwnerRepairJobController::class, 'destroy'])->name('repairs.destroy');
 
@@ -104,8 +109,9 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::put('repair-device-types/{id}', [OwnerRepairDeviceTypeController::class, 'update'])->name('repair-device-types.update');
         Route::delete('repair-device-types/{id}', [OwnerRepairDeviceTypeController::class, 'destroy'])->name('repair-device-types.destroy');
 
-        // Business Hours Management
+        // Business Hours and Company Contact Settings Management
         Route::get('business-hours', [OwnerBusinessHourController::class, 'index'])->name('business-hours.index');
+        Route::put('business-hours/contact', [OwnerBusinessHourController::class, 'updateContact'])->name('business-hours.contact');
         Route::put('business-hours/note', [OwnerBusinessHourController::class, 'updateNote'])->name('business-hours.note');
         Route::post('business-hours', [OwnerBusinessHourController::class, 'store'])->name('business-hours.store');
         Route::put('business-hours/{id}', [OwnerBusinessHourController::class, 'update'])->name('business-hours.update');
@@ -129,6 +135,7 @@ Route::middleware(['auth', 'user.active'])->group(function () {
             Route::post('/settings/staff/{id}/reset-password', [StaffManagementController::class, 'resetPassword'])->name('settings.staff.reset-password');
 
             Route::get('/settings/audit-logs', [AuditLogController::class, 'index'])->name('settings.audit-logs');
+            Route::get('/settings/backup', [SecuritySettingsController::class, 'downloadBackup'])->name('settings.backup');
         });
     });
 });
