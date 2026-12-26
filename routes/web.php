@@ -45,10 +45,16 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Direct Admin API aliases for fast inline stock adjustments
+    Route::patch('/api/admin/products/{id}/stock', [OwnerProductController::class, 'updateStock'])->name('api.admin.products.stock');
+    Route::patch('/api/admin/variants/{id}/stock', [OwnerProductController::class, 'updateVariantStock'])->name('api.admin.variants.stock');
+
     Route::prefix('owner')->name('owner.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         // Products Management
+        Route::patch('api/products/{id}/stock', [OwnerProductController::class, 'updateStock'])->name('products.stock.update');
+        Route::patch('api/variants/{id}/stock', [OwnerProductController::class, 'updateVariantStock'])->name('variants.stock.update');
         Route::delete('products/gallery-image/{id}', [OwnerProductController::class, 'deleteGalleryImage'])->name('products.gallery-image.destroy');
         Route::get('products/bulk-import', [OwnerProductBulkImportController::class, 'index'])->name('products.bulk-import');
         Route::get('products/bulk-import/template', [OwnerProductBulkImportController::class, 'downloadTemplate'])->name('products.bulk-import.template');

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductGalleryImage;
+use App\Models\ProductVariant;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,9 +16,18 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
+    public function __construct(private readonly InventoryService $inventoryService)
+    {
+    }
+
     public function index(Request $request)
     {
         $categories = Category::all();
+        $activeFilter = $request->input('filter', 'all');
+        if (!in_array($activeFilter, ['all', 'low_stock', 'out_of_stock', 'pre_order'], true)) {
+            $activeFilter = 'all';
+        }
+
         $query = Product::query()->with(['category', 'galleryImages', 'variants']);
 
         if ($request->filled('search')) {
@@ -25,7 +36,11 @@ class ProductController extends Controller
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
                     ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('variants', function ($vq) use ($search) {
+                        $vq->where('label', 'like', "%{$search}%")
+                            ->orWhere('variant_sku', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -33,9 +48,35 @@ class ProductController extends Controller
             $query->where('category_id', $request->input('category'));
         }
 
-        $products = $query->latest()->paginate(10)->withQueryString();
+        if ($activeFilter === 'low_stock') {
+            $query->where(function ($q) {
+                $q->where(function ($noVar) {
+                    $noVar->doesntHave('variants')
+                        ->whereColumn('stock_qty', '<=', 'low_stock_threshold');
+                })->orWhereHas('variants', function ($vq) {
+                    $vq->whereColumn('stock_qty', '<=', 'low_stock_threshold');
+                });
+            });
+        } elseif ($activeFilter === 'out_of_stock') {
+            $query->where(function ($q) {
+                $q->where('stock_status', 'Out of Stock')
+                    ->orWhereHas('variants', function ($vq) {
+                        $vq->where('stock_status', 'Out of Stock');
+                    });
+            });
+        } elseif ($activeFilter === 'pre_order') {
+            $query->where(function ($q) {
+                $q->where('stock_status', 'Pre-Order')
+                    ->orWhereHas('variants', function ($vq) {
+                        $vq->where('stock_status', 'Pre-Order');
+                    });
+            });
+        }
 
-        return view('owner.products.index', compact('products', 'categories'));
+        $products = $query->latest()->paginate(10)->withQueryString();
+        $tabCounts = $this->inventoryService->getInventorySummaryCounts();
+
+        return view('owner.products.index', compact('products', 'categories', 'tabCounts', 'activeFilter'));
     }
 
     public function create()
@@ -47,7 +88,8 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateProductRequest($request);
-        $variantsData = $this->extractVariants($request);
+        $autoOutOfStock = $request->boolean('auto_out_of_stock');
+        $variantsData = $this->extractVariants($request, null, $autoOutOfStock);
 
         if ((!isset($validated['price']) || $validated['price'] === null || $validated['price'] === '') && !empty($variantsData)) {
             $validated['price'] = collect($variantsData)->min('price');
@@ -64,6 +106,10 @@ class ProductController extends Controller
 
             foreach ($variantsData as $idx => $variant) {
                 $product->variants()->create(array_merge($variant, ['sort_order' => $idx + 1]));
+            }
+
+            if (!empty($variantsData)) {
+                $this->inventoryService->syncParentVariantSummaryStatus($product);
             }
 
             if ($request->hasFile('gallery')) {
@@ -88,7 +134,8 @@ class ProductController extends Controller
     {
         $product = Product::with('variants')->findOrFail($id);
         $validated = $this->validateProductRequest($request, $product->id);
-        $variantsData = $this->extractVariants($request);
+        $autoOutOfStock = $request->boolean('auto_out_of_stock');
+        $variantsData = $this->extractVariants($request, $product, $autoOutOfStock);
 
         if ((!isset($validated['price']) || $validated['price'] === null || $validated['price'] === '') && !empty($variantsData)) {
             $validated['price'] = collect($variantsData)->min('price');
@@ -108,6 +155,10 @@ class ProductController extends Controller
                 $product->variants()->create(array_merge($variant, ['sort_order' => $idx + 1]));
             }
 
+            if (!empty($variantsData)) {
+                $this->inventoryService->syncParentVariantSummaryStatus($product);
+            }
+
             if ($request->hasFile('gallery')) {
                 foreach ($request->file('gallery') as $imageFile) {
                     $path = $imageFile->store('products/gallery', 'public');
@@ -117,6 +168,104 @@ class ProductController extends Controller
         });
 
         return redirect()->route('owner.products.index')->with('success', 'Product updated successfully.');
+    }
+
+    public function updateStock(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $product = Product::findOrFail($id);
+        $newQty = (int) $validated['stock_qty'];
+        $previousQty = (int) $product->stock_qty;
+        $previousStatus = $product->stock_status ?? 'In Stock';
+
+        $newStatus = $this->inventoryService->resolvePublicStatus(
+            $previousStatus,
+            $newQty,
+            (bool) $product->auto_out_of_stock,
+            $previousStatus,
+            $previousQty
+        );
+
+        $updateData = [
+            'stock_qty' => $newQty,
+            'stock_status' => $newStatus,
+        ];
+        if (array_key_exists('low_stock_threshold', $validated) && $validated['low_stock_threshold'] !== null) {
+            $updateData['low_stock_threshold'] = (int) $validated['low_stock_threshold'];
+        }
+
+        $product->update($updateData);
+        $tabCounts = $this->inventoryService->getInventorySummaryCounts();
+
+        return response()->json([
+            'success' => true,
+            'type' => 'product',
+            'id' => $product->id,
+            'product_id' => $product->id,
+            'stock_qty' => (int) $product->stock_qty,
+            'low_stock_threshold' => (int) $product->low_stock_threshold,
+            'stock_status' => $product->stock_status,
+            'is_low_stock' => $product->stock_qty <= $product->low_stock_threshold,
+            'is_empty' => (int) $product->stock_qty === 0,
+            'alert_count' => $tabCounts['alert_items'],
+            'tab_counts' => $tabCounts,
+        ]);
+    }
+
+    public function updateVariantStock(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $variant = ProductVariant::with('product')->findOrFail($id);
+        $newQty = (int) $validated['stock_qty'];
+        $previousQty = (int) $variant->stock_qty;
+        $previousStatus = $variant->stock_status ?? 'In Stock';
+
+        $newStatus = $this->inventoryService->resolvePublicStatus(
+            $previousStatus,
+            $newQty,
+            (bool) $variant->auto_out_of_stock,
+            $previousStatus,
+            $previousQty
+        );
+
+        $updateData = [
+            'stock_qty' => $newQty,
+            'stock_status' => $newStatus,
+        ];
+        if (array_key_exists('low_stock_threshold', $validated) && $validated['low_stock_threshold'] !== null) {
+            $updateData['low_stock_threshold'] = (int) $validated['low_stock_threshold'];
+        }
+
+        $variant->update($updateData);
+        $this->inventoryService->syncParentVariantSummaryStatus($variant->product);
+
+        $parent = $variant->product->fresh('variants');
+        $tabCounts = $this->inventoryService->getInventorySummaryCounts();
+
+        return response()->json([
+            'success' => true,
+            'type' => 'variant',
+            'id' => $variant->id,
+            'product_id' => $variant->product_id,
+            'stock_qty' => (int) $variant->stock_qty,
+            'low_stock_threshold' => (int) $variant->low_stock_threshold,
+            'stock_status' => $variant->stock_status,
+            'is_low_stock' => $variant->stock_qty <= $variant->low_stock_threshold,
+            'is_empty' => (int) $variant->stock_qty === 0,
+            'parent_stock_status' => $parent->stock_status,
+            'parent_total_stock' => (int) $parent->variants->sum('stock_qty'),
+            'parent_low_alert_count' => $parent->variants->filter(fn ($v) => $v->stock_qty <= $v->low_stock_threshold)->count(),
+            'alert_count' => $tabCounts['alert_items'],
+            'tab_counts' => $tabCounts,
+        ]);
     }
 
     public function destroy(string $id)
@@ -171,6 +320,9 @@ class ProductController extends Controller
             'introduction' => ['nullable', 'string'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'stock_status' => ['required', Rule::in(Product::STOCK_STATUSES)],
+            'stock_qty' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'auto_out_of_stock' => ['nullable', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', 'dimensions:max_width=2000,max_height=2000'],
             'datasheet_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'datasheet_url' => ['nullable', 'url', 'max:500'],
@@ -178,15 +330,22 @@ class ProductController extends Controller
             'gallery.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:2048', 'dimensions:max_width=2000,max_height=2000'],
             'is_featured' => ['nullable', 'boolean'],
             'variant_prices.*' => ['nullable', 'numeric', 'min:0'],
+            'variant_stock_qtys.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'variant_low_stock_thresholds.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
     }
 
-    private function extractVariants(Request $request): array
+    private function extractVariants(Request $request, ?Product $existing = null, bool $parentAutoOutOfStock = true): array
     {
+        $ids = $request->input('variant_ids', []);
         $labels = $request->input('variant_labels', []);
         $skus = $request->input('variant_skus', []);
         $prices = $request->input('variant_prices', []);
         $statuses = $request->input('variant_statuses', []);
+        $qtys = $request->input('variant_stock_qtys', []);
+        $thresholds = $request->input('variant_low_stock_thresholds', []);
+
+        $existingVariantsById = $existing ? $existing->variants->keyBy('id') : collect();
 
         $variants = [];
         foreach ($labels as $idx => $rawLabel) {
@@ -195,16 +354,30 @@ class ProductController extends Controller
             if ($label === '' || $rawPrice === null || $rawPrice === '') {
                 continue;
             }
-            $status = $statuses[$idx] ?? 'In Stock';
-            if (!in_array($status, Product::STOCK_STATUSES, true)) {
-                $status = 'In Stock';
-            }
+
+            $desiredStatus = $statuses[$idx] ?? 'In Stock';
+            $qty = max(0, (int) ($qtys[$idx] ?? 0));
+            $threshold = isset($thresholds[$idx]) && $thresholds[$idx] !== '' ? max(0, (int) $thresholds[$idx]) : 5;
+
+            $prevVariantId = isset($ids[$idx]) && is_numeric($ids[$idx]) ? (int) $ids[$idx] : null;
+            $prevVariant = $prevVariantId ? $existingVariantsById->get($prevVariantId) : null;
+
+            $resolvedStatus = $this->inventoryService->resolvePublicStatus(
+                $desiredStatus,
+                $qty,
+                $parentAutoOutOfStock,
+                $prevVariant?->stock_status,
+                $prevVariant?->stock_qty
+            );
 
             $variants[] = [
                 'label' => $label,
                 'variant_sku' => filled($skus[$idx] ?? null) ? trim((string) $skus[$idx]) : null,
                 'price' => (float) $rawPrice,
-                'stock_status' => $status,
+                'stock_status' => $resolvedStatus,
+                'stock_qty' => $qty,
+                'low_stock_threshold' => $threshold,
+                'auto_out_of_stock' => $parentAutoOutOfStock,
             ];
         }
 
@@ -299,6 +472,20 @@ class ProductController extends Controller
             ? trim((string) $validated['description'])
             : ($introduction ? Str::limit(trim(strip_tags($introduction)), 240) : '');
 
+        $stockQty = max(0, (int) ($validated['stock_qty'] ?? 0));
+        $lowThreshold = isset($validated['low_stock_threshold']) && $validated['low_stock_threshold'] !== null
+            ? max(0, (int) $validated['low_stock_threshold'])
+            : 5;
+        $autoOutOfStock = $request->boolean('auto_out_of_stock');
+
+        $resolvedStatus = $this->inventoryService->resolvePublicStatus(
+            $validated['stock_status'],
+            $stockQty,
+            $autoOutOfStock,
+            $existing?->stock_status,
+            $existing?->stock_qty
+        );
+
         return [
             'category_id' => $validated['category_id'],
             'name' => trim($validated['name']),
@@ -312,7 +499,10 @@ class ProductController extends Controller
             'services_included' => $servicesIncluded,
             'specifications' => $specifications,
             'price' => (float) $validated['price'],
-            'stock_status' => $validated['stock_status'],
+            'stock_status' => $resolvedStatus,
+            'stock_qty' => $stockQty,
+            'low_stock_threshold' => $lowThreshold,
+            'auto_out_of_stock' => $autoOutOfStock,
             'image' => $imagePath,
             'datasheet_path' => $datasheetPath,
             'is_featured' => $request->has('is_featured'),

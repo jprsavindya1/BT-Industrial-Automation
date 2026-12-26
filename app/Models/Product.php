@@ -37,9 +37,18 @@ class Product extends Model
         'specifications',
         'price',
         'stock_status',
+        'stock_qty',
+        'low_stock_threshold',
+        'auto_out_of_stock',
         'image',
         'datasheet_path',
         'is_featured',
+    ];
+
+    protected $hidden = [
+        'stock_qty',
+        'low_stock_threshold',
+        'auto_out_of_stock',
     ];
 
     protected $casts = [
@@ -49,6 +58,9 @@ class Product extends Model
         'services_included' => 'array',
         'is_featured' => 'boolean',
         'price' => 'decimal:2',
+        'stock_qty' => 'integer',
+        'low_stock_threshold' => 'integer',
+        'auto_out_of_stock' => 'boolean',
     ];
 
     public function category(): BelongsTo

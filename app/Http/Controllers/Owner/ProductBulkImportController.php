@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\InventoryService;
 use App\Services\SpreadsheetXlsxService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -13,8 +14,10 @@ use Illuminate\Support\Str;
 
 class ProductBulkImportController extends Controller
 {
-    public function __construct(private readonly SpreadsheetXlsxService $spreadsheetService)
-    {
+    public function __construct(
+        private readonly SpreadsheetXlsxService $spreadsheetService,
+        private readonly InventoryService $inventoryService
+    ) {
     }
 
     public function index()
@@ -78,6 +81,8 @@ class ProductBulkImportController extends Controller
             $variantOption = trim((string) ($row['variant_option'] ?? ''));
             $rawPrice = trim((string) ($row['price_lkr'] ?? ''));
             $stockStatus = trim((string) ($row['stock_status'] ?? 'In Stock'));
+            $rawStockQty = trim((string) ($row['stock_qty'] ?? ''));
+            $rawLowAlert = trim((string) ($row['low_stock_alert'] ?? ''));
             $featured = in_array(strtolower(trim((string) ($row['featured'] ?? ''))), ['1', 'true', 'yes', 'y'], true);
 
             $errors = [];
@@ -105,11 +110,44 @@ class ProductBulkImportController extends Controller
                 $errors[] = 'Invalid price value';
             }
 
+            $stockQty = 0;
+            $stockValid = true;
+            if ($rawStockQty !== '') {
+                if (!preg_match('/^\d+$/', $rawStockQty)) {
+                    $errors[] = 'Invalid stock_qty (must be a non-negative integer)';
+                    $stockValid = false;
+                } else {
+                    $stockQty = (int) $rawStockQty;
+                }
+            }
+
+            $lowStockAlert = 5;
+            if ($rawLowAlert !== '') {
+                if (!preg_match('/^\d+$/', $rawLowAlert)) {
+                    $errors[] = 'Invalid low_stock_alert (must be a non-negative integer)';
+                    $stockValid = false;
+                } else {
+                    $lowStockAlert = (int) $rawLowAlert;
+                }
+            }
+
             if ($stockStatus === '') {
                 $stockStatus = 'In Stock';
             } elseif (!in_array($stockStatus, Product::STOCK_STATUSES, true)) {
                 $warnings[] = "Stock status \"{$stockStatus}\" defaulted to In Stock";
                 $stockStatus = 'In Stock';
+            }
+
+            $resolvedStatus = $this->inventoryService->resolvePublicStatus(
+                $stockStatus,
+                $stockQty,
+                true,
+                null,
+                null
+            );
+
+            if ($stockValid && $stockQty === 0 && $stockStatus === 'In Stock') {
+                $warnings[] = 'stock_qty is 0: public status auto-switched to Out of Stock';
             }
 
             $isDuplicateSku = $sku !== '' && isset($existingSkus[strtolower($sku)]);
@@ -134,6 +172,7 @@ class ProductBulkImportController extends Controller
                 'priceFormatted' => ($cleanPrice !== '' && is_numeric($cleanPrice))
                     ? 'LKR ' . number_format((float) $cleanPrice, 2)
                     : 'Missing Price',
+                'stockDisplay' => $stockValid ? "{$stockQty} (Min: {$lowStockAlert})" : 'Invalid',
                 'status' => $status,
                 'details' => $details,
                 'isDuplicateSku' => $isDuplicateSku,
@@ -153,7 +192,10 @@ class ProductBulkImportController extends Controller
                     'category_id' => $matchedCategory?->id,
                     'brand' => $brand !== '' ? $brand : null,
                     'price' => (float) $cleanPrice,
-                    'stock_status' => $stockStatus,
+                    'stock_status' => $resolvedStatus,
+                    'stock_qty' => $stockQty,
+                    'low_stock_threshold' => $lowStockAlert,
+                    'auto_out_of_stock' => true,
                     'is_featured' => $featured,
                     'introduction' => trim((string) ($row['introduction'] ?? '')) ?: null,
                     'performance_features' => $this->parsePerformanceFeatures((string) ($row['performance_features'] ?? '')),
@@ -180,7 +222,10 @@ class ProductBulkImportController extends Controller
                     'label' => $variantOption,
                     'variant_sku' => $sku !== '' ? $sku : null,
                     'price' => (float) $cleanPrice,
-                    'stock_status' => $stockStatus,
+                    'stock_status' => $resolvedStatus,
+                    'stock_qty' => $stockQty,
+                    'low_stock_threshold' => $lowStockAlert,
+                    'auto_out_of_stock' => true,
                 ];
             }
         }
@@ -281,6 +326,14 @@ class ProductBulkImportController extends Controller
                 $intro = $item['introduction'];
                 $shortDesc = $intro ? Str::limit(trim(strip_tags($intro)), 240) : $item['name'];
 
+                $resolvedStatus = $this->inventoryService->resolvePublicStatus(
+                    $item['stock_status'],
+                    (int) ($item['stock_qty'] ?? 0),
+                    (bool) ($item['auto_out_of_stock'] ?? true),
+                    $existing?->stock_status,
+                    $existing?->stock_qty
+                );
+
                 $productData = [
                     'category_id' => $category->id,
                     'name' => $item['name'],
@@ -294,7 +347,10 @@ class ProductBulkImportController extends Controller
                     'services_included' => $item['services_included'],
                     'specifications' => $item['specifications'] ?: [],
                     'price' => $item['price'],
-                    'stock_status' => $item['stock_status'],
+                    'stock_status' => $resolvedStatus,
+                    'stock_qty' => (int) ($item['stock_qty'] ?? 0),
+                    'low_stock_threshold' => (int) ($item['low_stock_threshold'] ?? 5),
+                    'auto_out_of_stock' => (bool) ($item['auto_out_of_stock'] ?? true),
                     'image' => $item['primary_image_url'] ?: ($existing?->image),
                     'datasheet_path' => $item['datasheet_url'] ?: ($existing?->datasheet_path),
                     'is_featured' => $item['is_featured'],
@@ -306,6 +362,9 @@ class ProductBulkImportController extends Controller
                     foreach ($item['variants'] as $vIdx => $v) {
                         $existing->variants()->create(array_merge($v, ['sort_order' => $vIdx + 1]));
                     }
+                    if (!empty($item['variants'])) {
+                        $this->inventoryService->syncParentVariantSummaryStatus($existing);
+                    }
                     if (!empty($item['gallery_image_urls'])) {
                         foreach ($item['gallery_image_urls'] as $imgUrl) {
                             $existing->galleryImages()->firstOrCreate(['image_path' => $imgUrl]);
@@ -316,6 +375,9 @@ class ProductBulkImportController extends Controller
                     $product = Product::create($productData);
                     foreach ($item['variants'] as $vIdx => $v) {
                         $product->variants()->create(array_merge($v, ['sort_order' => $vIdx + 1]));
+                    }
+                    if (!empty($item['variants'])) {
+                        $this->inventoryService->syncParentVariantSummaryStatus($product);
                     }
                     if (!empty($item['gallery_image_urls'])) {
                         foreach ($item['gallery_image_urls'] as $imgUrl) {

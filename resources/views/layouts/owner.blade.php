@@ -55,11 +55,17 @@
                 </a>
                 
                 <a href="{{ route('owner.products.index') }}" 
-                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ (request()->routeIs('owner.products.*') && !request()->routeIs('owner.products.bulk-import*')) ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                    </svg>
-                    Products
+                   class="flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ (request()->routeIs('owner.products.*') && !request()->routeIs('owner.products.bulk-import*')) ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                        <span>Products</span>
+                    </div>
+                    <span id="sidebar-low-stock-badge"
+                          class="{{ ($headerLowStockCount ?? 0) > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shadow-sm">
+                        {{ $headerLowStockCount ?? 0 }}
+                    </span>
                 </a>
 
                 <a href="{{ route('owner.products.bulk-import') }}"
@@ -182,7 +188,65 @@
                     </h1>
                     <p class="text-slate-400 text-xs mt-1">@yield('header_subtitle', 'Manage catalog products and configuration parameters')</p>
                 </div>
-                <div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Notification Bell for Low Stock Alerts -->
+                    <div class="relative" id="header-low-stock-bell-wrap">
+                        <button type="button"
+                                id="header-low-stock-bell-btn"
+                                onclick="toggleLowStockBellDropdown(event)"
+                                aria-label="Low stock alerts"
+                                class="relative p-2.5 rounded-lg bg-[#111827] border border-[#1e293b] hover:border-amber-500/60 text-slate-300 hover:text-amber-400 transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            <span id="header-low-stock-badge"
+                                  class="{{ ($headerLowStockCount ?? 0) > 0 ? 'flex' : 'hidden' }} absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold ring-2 ring-slate-950">
+                                {{ $headerLowStockCount ?? 0 }}
+                            </span>
+                        </button>
+
+                        <!-- Quick Alerts Dropdown -->
+                        <div id="low-stock-bell-menu"
+                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#0d1526] border border-[#1e293b] rounded-2xl shadow-2xl z-50 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-[#1e293b] bg-slate-900/70 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-white">Low Stock Alerts</span>
+                                <span id="header-bell-summary-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ ($headerLowStockCount ?? 0) > 0 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/35' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' }}">
+                                    {{ ($headerLowStockCount ?? 0) > 0 ? ($headerLowStockCount . ' Alerts') : 'All Stocked' }}
+                                </span>
+                            </div>
+
+                            <div class="max-h-64 overflow-y-auto divide-y divide-[#1e293b]">
+                                @forelse(($headerLowStockAlerts ?? collect()) as $bellAlert)
+                                    <a href="{{ route('owner.products.index', ['filter' => 'low_stock', 'search' => $bellAlert['name']]) }}"
+                                       class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-900/70 transition-colors">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-semibold text-white truncate">{{ $bellAlert['display_name'] }}</div>
+                                            <div class="text-[10px] text-slate-400 font-mono mt-0.5">Min threshold: {{ $bellAlert['low_stock_threshold'] }}</div>
+                                        </div>
+                                        <span class="shrink-0 text-xs font-bold {{ $bellAlert['stock_qty'] === 0 ? 'text-rose-400' : 'text-amber-400' }}">
+                                            {{ $bellAlert['stock_qty'] }} left
+                                        </span>
+                                    </a>
+                                @empty
+                                    <div class="px-4 py-6 text-center text-xs text-slate-400">
+                                        All products and variants are above minimum stock levels.
+                                    </div>
+                                @endforelse
+                            </div>
+
+                            <div class="px-4 py-2.5 border-t border-[#1e293b] bg-slate-900/50 flex items-center justify-between gap-2">
+                                <a href="{{ route('owner.dashboard') }}#low-stock-alerts-panel"
+                                   class="text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">
+                                    Dashboard Panel
+                                </a>
+                                <a href="{{ route('owner.products.index', ['filter' => 'low_stock']) }}"
+                                   class="text-[11px] font-bold text-amber-400 hover:text-amber-300 transition-colors">
+                                    View Low Stock Filter &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
                     @yield('header_actions')
                 </div>
             </div>
@@ -429,6 +493,48 @@
                 }
             }, true);
         })();
+
+        // Low-Stock Header Bell & Global Badge Sync
+        function toggleLowStockBellDropdown(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('low-stock-bell-menu');
+            if (!menu) return;
+            menu.classList.toggle('hidden');
+        }
+
+        window.updateAdminStockAlertBadges = function (count) {
+            const safeCount = Math.max(0, parseInt(count || 0, 10) || 0);
+            const sidebarBadge = document.getElementById('sidebar-low-stock-badge');
+            const headerBadge = document.getElementById('header-low-stock-badge');
+            const bellPill = document.getElementById('header-bell-summary-pill');
+
+            if (sidebarBadge) {
+                sidebarBadge.textContent = String(safeCount);
+                sidebarBadge.classList.toggle('hidden', safeCount <= 0);
+                sidebarBadge.classList.toggle('inline-flex', safeCount > 0);
+            }
+            if (headerBadge) {
+                headerBadge.textContent = String(safeCount);
+                headerBadge.classList.toggle('hidden', safeCount <= 0);
+                headerBadge.classList.toggle('flex', safeCount > 0);
+            }
+            if (bellPill) {
+                bellPill.textContent = safeCount > 0 ? `${safeCount} Alerts` : 'All Stocked';
+                bellPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (
+                    safeCount > 0
+                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/35'
+                        : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                );
+            }
+        };
+
+        document.addEventListener('click', function (e) {
+            const wrap = document.getElementById('header-low-stock-bell-wrap');
+            const menu = document.getElementById('low-stock-bell-menu');
+            if (menu && wrap && !wrap.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>

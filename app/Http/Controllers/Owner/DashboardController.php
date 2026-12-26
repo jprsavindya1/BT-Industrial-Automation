@@ -3,25 +3,34 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Inquiry;
+use App\Models\Product;
+use App\Services\InventoryService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
 class DashboardController extends Controller
 {
+    public function __construct(private readonly InventoryService $inventoryService)
+    {
+    }
+
     public function index()
     {
         $productsCount = Product::count();
         $featuredCount = Product::where('is_featured', true)->count();
         $categoriesCount = Category::count();
-        
-        $latestProducts = Product::latest()->take(5)->with('category')->get();
 
-        $inquiriesCount = \App\Models\Inquiry::count();
-        $unreadInquiriesCount = \App\Models\Inquiry::where('is_read', false)->count();
-        $latestInquiries = \App\Models\Inquiry::latest()->take(5)->get();
+        $latestProducts = Product::latest()->take(5)->with(['category', 'variants'])->get();
+
+        $inquiriesCount = Inquiry::count();
+        $unreadInquiriesCount = Inquiry::where('is_read', false)->count();
+        $latestInquiries = Inquiry::latest()->take(5)->get();
+
+        $lowStockAlerts = $this->inventoryService->getAlertItems();
+        $lowStockAlertCount = $lowStockAlerts->count();
 
         return view('owner.dashboard', compact(
             'productsCount',
@@ -30,7 +39,9 @@ class DashboardController extends Controller
             'latestProducts',
             'inquiriesCount',
             'unreadInquiriesCount',
-            'latestInquiries'
+            'latestInquiries',
+            'lowStockAlerts',
+            'lowStockAlertCount'
         ));
     }
 

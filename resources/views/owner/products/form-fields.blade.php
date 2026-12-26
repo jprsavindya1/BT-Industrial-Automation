@@ -8,11 +8,16 @@
     $isEdit = isset($product);
     $services = $isEdit ? $product->resolvedServicesIncluded() : \App\Models\Product::DEFAULT_SERVICES;
     $existingVariants = $isEdit ? $product->variants->map(fn ($v) => [
+        'id' => $v->id,
         'label' => $v->label,
         'variant_sku' => $v->variant_sku,
         'price' => $v->price,
         'stock_status' => $v->stock_status,
+        'stock_qty' => $v->stock_qty ?? 0,
+        'low_stock_threshold' => $v->low_stock_threshold ?? 5,
     ])->values()->all() : [];
+
+    $initialAutoOutOfStock = (bool) old('auto_out_of_stock', $isEdit ? ($product->auto_out_of_stock ?? true) : true);
 
     $existingFeatures = ($isEdit && is_array($product->performance_features))
         ? $product->performance_features
@@ -69,30 +74,87 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
-            <!-- Base Price -->
-            <div>
-                <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Base Price (LKR)</label>
-                <input id="price" name="price" type="number" step="0.01" min="0"
-                       value="{{ old('price', $isEdit ? $product->price : '') }}"
-                       class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
-                       placeholder="e.g. 79500.00">
-                <span class="text-[10px] text-slate-500 mt-1 block">Auto-filled from lowest variant if left blank.</span>
+        <!-- Inventory & Stock (Basic Info) -->
+        <div class="bg-[#0a101d]/70 border border-[#1e293b] rounded-xl p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e293b] pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-white">Inventory and Stock (Basic Info)</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-400">Admin Controls</span>
+                </div>
+                <span class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Quantities &amp; alert thresholds are strictly hidden from customers
+                </span>
             </div>
 
-            <!-- Stock Status -->
-            <div>
-                <label for="stock_status" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Stock Status *</label>
-                <select id="stock_status" name="stock_status" required
-                        class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300">
-                    @foreach(\App\Models\Product::STOCK_STATUSES as $st)
-                        <option value="{{ $st }}" {{ old('stock_status', $isEdit ? ($product->stock_status ?? 'In Stock') : 'In Stock') === $st ? 'selected' : '' }}>
-                            {{ $st }}
-                        </option>
-                    @endforeach
-                </select>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+                <!-- Base Price -->
+                <div>
+                    <label for="price" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Base Price (LKR)</label>
+                    <input id="price" name="price" type="number" step="0.01" min="0"
+                           value="{{ old('price', $isEdit ? $product->price : '') }}"
+                           class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                           placeholder="e.g. 79500.00">
+                    <span class="text-[10px] text-slate-500 mt-1 block">Auto-filled from lowest variant if left blank.</span>
+                </div>
+
+                <!-- Public Stock Status -->
+                <div>
+                    <label for="stock_status" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Public Stock Status *</label>
+                    <select id="stock_status" name="stock_status" required
+                            class="appearance-none rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300">
+                        @foreach(\App\Models\Product::STOCK_STATUSES as $st)
+                            <option value="{{ $st }}" {{ old('stock_status', $isEdit ? ($product->stock_status ?? 'In Stock') : 'In Stock') === $st ? 'selected' : '' }}>
+                                {{ $st }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <span class="text-[10px] text-slate-500 mt-1 block">Badge shown publicly on storefront.</span>
+                </div>
+
+                <!-- Stock Quantity (Admin Only) -->
+                <div>
+                    <label for="stock_qty" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Stock Quantity (Admin Only)</label>
+                    <div class="relative">
+                        <input id="stock_qty" name="stock_qty" type="number" min="0" step="1"
+                               value="{{ old('stock_qty', $isEdit ? ($product->stock_qty ?? 0) : 0) }}"
+                               class="rounded-xl block w-full pl-4 pr-10 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white font-mono focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                               placeholder="0">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" title="Hidden on public website">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-slate-500 mt-1 block">Hidden on public website</span>
+                </div>
+
+                <!-- Low Stock Alert Threshold -->
+                <div>
+                    <label for="low_stock_threshold" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Low Stock Alert At</label>
+                    <input id="low_stock_threshold" name="low_stock_threshold" type="number" min="0" step="1"
+                           value="{{ old('low_stock_threshold', $isEdit ? ($product->low_stock_threshold ?? 5) : 5) }}"
+                           class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white font-mono focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all duration-300"
+                           placeholder="5">
+                    <span class="text-[10px] text-slate-500 mt-1 block">Alert admin when stock &le; threshold</span>
+                </div>
             </div>
 
+            <!-- Auto Out-of-Stock Toggle -->
+            <div class="pt-3 border-t border-[#1e293b]/80 flex flex-wrap items-center justify-between gap-3">
+                <label for="auto_out_of_stock" class="inline-flex items-center gap-3 cursor-pointer select-none">
+                    <input type="hidden" name="auto_out_of_stock" value="0">
+                    <div class="relative inline-flex items-center">
+                        <input id="auto_out_of_stock" name="auto_out_of_stock" type="checkbox" value="1"
+                               {{ $initialAutoOutOfStock ? 'checked' : '' }}
+                               class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                    </div>
+                    <span class="text-sm text-slate-200 font-medium">Auto-switch public status to Out of Stock when quantity hits 0</span>
+                </label>
+                <span id="base-stock-alert-hint" class="text-[11px] font-semibold"></span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             <!-- Primary Product Image -->
             <div>
                 <label for="image" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Primary Product Image</label>
@@ -192,18 +254,26 @@
         </div>
 
         <div class="bg-[#0a101d]/80 border border-[#1e293b] rounded-xl overflow-hidden">
-            <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 bg-slate-900/70 border-b border-[#1e293b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                <div class="col-span-4">Variant Option (KW / HP)</div>
-                <div class="col-span-3">Variant SKU (Optional)</div>
-                <div class="col-span-2">Price (LKR)</div>
-                <div class="col-span-2">Stock Status</div>
-                <div class="col-span-1 text-right">Actions</div>
-            </div>
-            <div id="variants-container" class="divide-y divide-[#1e293b]">
-                <!-- Dynamic variant rows injected here -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[780px]">
+                    <thead>
+                        <tr class="bg-slate-900/70 border-b border-[#1e293b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            <th class="py-2.5 px-3">Variant Option (KW / HP)</th>
+                            <th class="py-2.5 px-3">Variant SKU</th>
+                            <th class="py-2.5 px-3">Price (LKR)</th>
+                            <th class="py-2.5 px-3">Stock Qty (Admin)</th>
+                            <th class="py-2.5 px-3">Low Alert</th>
+                            <th class="py-2.5 px-3">Public Status</th>
+                            <th class="py-2.5 px-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="variants-container" class="divide-y divide-[#1e293b]">
+                        <!-- Dynamic variant rows injected here -->
+                    </tbody>
+                </table>
             </div>
             <div id="variants-empty-hint" class="px-4 py-4 text-center text-xs text-slate-500">
-                No variants added. Single base price will be used (click <strong>+ Add Variant</strong> to add KW/HP options).
+                No variants added. Single base price and stock quantity will be used (click <strong>+ Add Variant</strong> to add KW/HP options).
             </div>
         </div>
     </div>
@@ -347,38 +417,72 @@
         hint.style.display = container.children.length > 0 ? 'none' : 'block';
     }
 
-    function addVariantRow(label = '', sku = '', price = '', stockStatus = 'In Stock') {
+    function refreshVariantRowHighlight(rowEl) {
+        if (!rowEl) return;
+        const qtyInput = rowEl.querySelector('.variant-qty-input');
+        const threshInput = rowEl.querySelector('.variant-thresh-input');
+        const badge = rowEl.querySelector('.variant-stock-badge');
+        if (!qtyInput || !threshInput || !badge) return;
+
+        const qty = Math.max(0, parseInt(qtyInput.value || '0', 10) || 0);
+        const thresh = Math.max(0, parseInt(threshInput.value || '0', 10) || 0);
+
+        rowEl.classList.remove('bg-amber-500/10', 'border-l-2', 'border-l-amber-500', 'bg-rose-500/10', 'border-l-rose-500');
+        if (qty === 0) {
+            rowEl.classList.add('bg-rose-500/10', 'border-l-2', 'border-l-rose-500');
+            badge.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-400 text-[10px] font-semibold">Empty (0)</span>`;
+        } else if (qty <= thresh) {
+            rowEl.classList.add('bg-amber-500/10', 'border-l-2', 'border-l-amber-500');
+            badge.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-400 text-[10px] font-semibold">Low Stock (${qty})</span>`;
+        } else {
+            badge.innerHTML = `<span class="inline-flex items-center gap-1 text-emerald-400 text-[10px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> OK</span>`;
+        }
+    }
+
+    function addVariantRow(label = '', sku = '', price = '', stockStatus = 'In Stock', stockQty = 0, lowThreshold = 5, variantId = '') {
         const container = document.getElementById('variants-container');
         const rowId = 'var-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
         const statuses = ['In Stock', 'Pre-Order', 'Out of Stock'];
         const optionsHtml = statuses.map(s => `<option value="${s}" ${s === stockStatus ? 'selected' : ''}>${s}</option>`).join('');
 
         const html = `
-            <div id="${rowId}" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 items-center">
-                <div class="md:col-span-4">
+            <tr id="${rowId}" class="transition-colors">
+                <td class="p-3 align-top">
+                    <input type="hidden" name="variant_ids[]" value="${escapeAttr(variantId)}">
                     <input type="text" name="variant_labels[]" value="${escapeAttr(label)}" placeholder="e.g. 0.75kW / 1HP"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                </div>
-                <div class="md:col-span-3">
+                </td>
+                <td class="p-3 align-top">
                     <input type="text" name="variant_skus[]" value="${escapeAttr(sku)}" placeholder="Optional SKU"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                </div>
-                <div class="md:col-span-2">
+                </td>
+                <td class="p-3 align-top">
                     <input type="number" step="0.01" min="0" name="variant_prices[]" value="${escapeAttr(price)}" placeholder="79500"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                </div>
-                <div class="md:col-span-2">
+                </td>
+                <td class="p-3 align-top">
+                    <div class="flex items-center gap-2">
+                        <input type="number" min="0" step="1" name="variant_stock_qtys[]" value="${escapeAttr(stockQty)}"
+                               class="variant-qty-input w-20 bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+                        <span class="variant-stock-badge shrink-0"></span>
+                    </div>
+                </td>
+                <td class="p-3 align-top">
+                    <input type="number" min="0" step="1" name="variant_low_stock_thresholds[]" value="${escapeAttr(lowThreshold)}"
+                           class="variant-thresh-input w-20 bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+                </td>
+                <td class="p-3 align-top min-w-[140px]">
                     <select name="variant_statuses[]" class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
                         ${optionsHtml}
                     </select>
-                </div>
-                <div class="md:col-span-1 flex justify-end">
+                </td>
+                <td class="p-3 align-top text-right">
                     <button type="button" onclick="document.getElementById('${rowId}').remove(); updateVariantsEmptyHint();"
                             class="text-rose-400 hover:text-rose-300 p-2 cursor-pointer" title="Remove Variant">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
-                </div>
-            </div>
+                </td>
+            </tr>
         `;
         container.insertAdjacentHTML('beforeend', html);
         const rowEl = document.getElementById(rowId);
@@ -386,6 +490,12 @@
         if (sel && window.enhanceAdminSelect) {
             window.enhanceAdminSelect(sel);
         }
+        const qtyInput = rowEl ? rowEl.querySelector('.variant-qty-input') : null;
+        const threshInput = rowEl ? rowEl.querySelector('.variant-thresh-input') : null;
+        [qtyInput, threshInput].forEach(el => {
+            if (el) el.addEventListener('input', () => refreshVariantRowHighlight(rowEl));
+        });
+        refreshVariantRowHighlight(rowEl);
         updateVariantsEmptyHint();
     }
 
@@ -505,8 +615,51 @@
 
         // Seed initial Variants
         const initialVariants = @json($existingVariants);
-        initialVariants.forEach(v => addVariantRow(v.label, v.variant_sku || '', v.price, v.stock_status));
+        initialVariants.forEach(v => addVariantRow(
+            v.label,
+            v.variant_sku || '',
+            v.price,
+            v.stock_status,
+            v.stock_qty ?? 0,
+            v.low_stock_threshold ?? 5,
+            v.id || ''
+        ));
         updateVariantsEmptyHint();
+
+        // Live alert indicator for Base Stock Quantity & Auto Out-of-Stock rule
+        const baseQtyInput = document.getElementById('stock_qty');
+        const baseThreshInput = document.getElementById('low_stock_threshold');
+        const baseAlertHint = document.getElementById('base-stock-alert-hint');
+        const autoSwitchInput = document.getElementById('auto_out_of_stock');
+        const baseStatusSelect = document.getElementById('stock_status');
+
+        function syncBaseStockHint() {
+            if (!baseQtyInput || !baseThreshInput || !baseAlertHint) return;
+            const q = Math.max(0, parseInt(baseQtyInput.value || '0', 10) || 0);
+            const t = Math.max(0, parseInt(baseThreshInput.value || '0', 10) || 0);
+            const auto = autoSwitchInput ? autoSwitchInput.checked : true;
+            const st = baseStatusSelect ? baseStatusSelect.value : 'In Stock';
+
+            if (q === 0) {
+                baseAlertHint.className = 'text-[11px] font-semibold text-rose-400';
+                baseAlertHint.textContent = (auto && st !== 'Pre-Order')
+                    ? '0 units: triggers Low Stock Alert and auto-switches Public Status to Out of Stock'
+                    : '0 units: triggers Low Stock Alert';
+            } else if (q <= t) {
+                baseAlertHint.className = 'text-[11px] font-semibold text-amber-400';
+                baseAlertHint.textContent = `Low Stock Warning (${q} units left <= min ${t})`;
+            } else {
+                baseAlertHint.className = 'text-[11px] font-semibold text-emerald-400';
+                baseAlertHint.textContent = `Healthy stock (${q} units > min ${t})`;
+            }
+        }
+        [baseQtyInput, baseThreshInput, autoSwitchInput, baseStatusSelect].forEach(el => {
+            if (el) {
+                el.addEventListener('input', syncBaseStockHint);
+                el.addEventListener('change', syncBaseStockHint);
+            }
+        });
+        syncBaseStockHint();
 
         // Seed initial Performance Features
         const initialFeatures = @json($existingFeatures);

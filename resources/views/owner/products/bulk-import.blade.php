@@ -57,7 +57,7 @@
                 Download Excel Template (.xlsx)
             </a>
             <span class="text-xs text-slate-400">
-                Includes 16 standard columns + multi-variant VFD and single-product PLC sample rows.
+                Includes 18 standard columns (including <code class="text-amber-400">stock_qty</code> and <code class="text-amber-400">low_stock_alert</code>) + multi-variant VFD and PLC samples.
             </span>
         </div>
 
@@ -132,6 +132,7 @@
                         <th class="py-3.5 px-6">PRODUCT NAME</th>
                         <th class="py-3.5 px-6">CATEGORY</th>
                         <th class="py-3.5 px-6">PRICE</th>
+                        <th class="py-3.5 px-6">STOCK (MIN)</th>
                         <th class="py-3.5 px-6">STATUS</th>
                         <th class="py-3.5 px-6">DETAILS / ACTIONS</th>
                     </tr>
@@ -294,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-900 border border-[#1e293b] text-slate-300">${escapeHtml(r.category)}</span>
                         </td>
                         <td class="py-3.5 px-6 ${priceCls}">${escapeHtml(r.priceFormatted)}</td>
+                        <td class="py-3.5 px-6 font-mono text-xs text-slate-300">${escapeHtml(r.stockDisplay || '0 (Min: 5)')}</td>
                         <td class="py-3.5 px-6">${badgeHtml}</td>
                         <td class="py-3.5 px-6 text-xs ${detailsCls}">${escapeHtml(r.details)}</td>
                     </tr>

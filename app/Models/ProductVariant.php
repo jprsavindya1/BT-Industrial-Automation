@@ -13,11 +13,23 @@ class ProductVariant extends Model
         'variant_sku',
         'price',
         'stock_status',
+        'stock_qty',
+        'low_stock_threshold',
+        'auto_out_of_stock',
         'sort_order',
+    ];
+
+    protected $hidden = [
+        'stock_qty',
+        'low_stock_threshold',
+        'auto_out_of_stock',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'stock_qty' => 'integer',
+        'low_stock_threshold' => 'integer',
+        'auto_out_of_stock' => 'boolean',
         'sort_order' => 'integer',
     ];
 
