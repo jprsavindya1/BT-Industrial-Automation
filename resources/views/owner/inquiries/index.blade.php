@@ -92,7 +92,10 @@
                             </form>
 
                             <!-- Delete Form -->
-                            <form action="{{ route('owner.inquiries.destroy', $inq->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this inquiry?');">
+                            <form action="{{ route('owner.inquiries.destroy', $inq->id) }}" method="POST"
+                                  data-confirm="Are you sure you want to permanently delete this customer inquiry?"
+                                  data-confirm-title="Delete Inquiry"
+                                  data-confirm-item="{{ $inq->name }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="inline-flex items-center gap-1.5 text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer">

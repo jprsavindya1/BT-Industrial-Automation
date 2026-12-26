@@ -152,7 +152,9 @@
                                     </button>
 
                                     <form action="{{ route('owner.repairs.destroy', $job->id) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Delete repair job {{ $job->job_id }}? This action cannot be undone.');">
+                                          data-confirm="Are you sure you want to delete this repair job ticket? This action cannot be undone."
+                                          data-confirm-title="Delete Repair Job"
+                                          data-confirm-item="{{ $job->job_id }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-medium text-slate-400 hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer transition-colors">
@@ -686,7 +688,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const warn = dt.repair_jobs_count > 0
                 ? `Delete "${dt.name}"? ${dt.repair_jobs_count} existing repair job(s) will keep their historical device type label.`
                 : `Delete device type "${dt.name}"?`;
-            if (!confirm(warn)) return;
+            const ok = await window.adminConfirm({
+                title: 'Delete Device Type',
+                message: warn,
+                item: dt.name,
+                confirmText: 'Delete Type',
+            });
+            if (!ok) return;
 
             const res = await fetch(`${dtBaseUrl}/${id}`, {
                 method: 'DELETE',

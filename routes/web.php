@@ -61,15 +61,18 @@ Route::middleware('auth')->group(function () {
         Route::post('products/bulk-import/preview', [OwnerProductBulkImportController::class, 'preview'])->name('products.bulk-import.preview');
         Route::post('products/bulk-import/execute', [OwnerProductBulkImportController::class, 'execute'])->name('products.bulk-import.execute');
         Route::resource('products', OwnerProductController::class)->except(['show']);
+        Route::get('products/{product}', fn () => redirect()->route('owner.products.index'))->whereNumber('product');
 
         // Categories Management
         Route::resource('categories', OwnerCategoryController::class)->except(['show', 'create']);
+        Route::get('categories/{category}', fn () => redirect()->route('owner.categories.index'))->whereNumber('category');
         Route::post('category-icons', [OwnerCategoryIconController::class, 'store'])->name('category-icons.store');
         Route::delete('category-icons/{id}', [OwnerCategoryIconController::class, 'destroy'])->name('category-icons.destroy');
 
         // Software Downloads Management
         Route::post('downloads/{id}/toggle-active', [OwnerSoftwareDownloadController::class, 'toggleActive'])->name('downloads.toggle-active');
         Route::resource('downloads', OwnerSoftwareDownloadController::class)->except(['show']);
+        Route::get('downloads/{download}', fn () => redirect()->route('owner.downloads.index'))->whereNumber('download');
 
         // Testimonials Management
         Route::get('testimonials', [OwnerTestimonialController::class, 'index'])->name('testimonials.index');

@@ -536,5 +536,189 @@
             }
         });
     </script>
+
+    <!-- Custom Admin Confirmation & Notification Modal -->
+    <div id="admin-confirm-modal"
+         class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 transition-opacity duration-200 opacity-0"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="admin-confirm-title">
+        <div id="admin-confirm-panel"
+             class="w-full max-w-md bg-[#111827] border border-[#1e293b] rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200">
+            <!-- Top Accent Bar -->
+            <div id="admin-confirm-accent" class="h-1 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-rose-500"></div>
+
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div id="admin-confirm-icon-wrap"
+                         class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="admin-confirm-title" class="text-lg font-serif font-bold text-white leading-snug">
+                            Confirm Action
+                        </h3>
+                        <p id="admin-confirm-message" class="text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+                        <div id="admin-confirm-item-wrap" class="hidden mt-3 px-3 py-2 rounded-xl bg-[#0a101d] border border-[#1e293b] text-xs font-semibold text-amber-400 truncate"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-900/60 border-t border-[#1e293b] flex items-center justify-end gap-3">
+                <button type="button" id="admin-confirm-cancel"
+                        class="px-4 py-2 rounded-xl bg-[#0a101d] border border-[#1e293b] hover:border-slate-600 text-slate-300 hover:text-white text-xs font-bold transition-all cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" id="admin-confirm-ok"
+                        class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-950/40 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Admin Toast Notification -->
+    <div id="admin-toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('admin-confirm-modal');
+            const panel = document.getElementById('admin-confirm-panel');
+            const titleEl = document.getElementById('admin-confirm-title');
+            const msgEl = document.getElementById('admin-confirm-message');
+            const itemWrap = document.getElementById('admin-confirm-item-wrap');
+            const okBtn = document.getElementById('admin-confirm-ok');
+            const cancelBtn = document.getElementById('admin-confirm-cancel');
+            const iconWrap = document.getElementById('admin-confirm-icon-wrap');
+            const accent = document.getElementById('admin-confirm-accent');
+
+            let activeResolver = null;
+
+            function closeDialog(result) {
+                if (!modal) return;
+                const resolver = activeResolver;
+                activeResolver = null;
+                if (!resolver) return;
+                okBtn.disabled = true;
+                modal.classList.add('opacity-0');
+                if (panel) panel.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    okBtn.disabled = false;
+                    resolver(result);
+                }, 120);
+            }
+
+            window.adminConfirm = function (options) {
+                const opts = typeof options === 'string' ? { message: options } : (options || {});
+                const title = opts.title || 'Confirm Deletion';
+                const message = opts.message || 'Are you sure you want to continue?';
+                const itemLabel = opts.item || '';
+                const confirmText = opts.confirmText || 'Delete';
+                const cancelText = opts.cancelText || 'Cancel';
+                const variant = opts.variant || 'danger';
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                okBtn.textContent = confirmText;
+                cancelBtn.textContent = cancelText;
+
+                if (itemLabel) {
+                    itemWrap.textContent = itemLabel;
+                    itemWrap.classList.remove('hidden');
+                } else {
+                    itemWrap.classList.add('hidden');
+                }
+
+                if (variant === 'warning') {
+                    accent.className = 'h-1 w-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500';
+                    iconWrap.className = 'w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0';
+                    okBtn.className = 'px-5 py-2 rounded-xl bg-brand-gold hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-lg shadow-amber-950/30 transition-all cursor-pointer inline-flex items-center gap-1.5';
+                } else {
+                    accent.className = 'h-1 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-rose-500';
+                    iconWrap.className = 'w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center shrink-0';
+                    okBtn.className = 'px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-950/40 transition-all cursor-pointer inline-flex items-center gap-1.5';
+                }
+
+                okBtn.disabled = false;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    if (panel) panel.classList.remove('scale-95');
+                });
+                cancelBtn.focus();
+
+                return new Promise((resolve) => {
+                    activeResolver = resolve;
+                });
+            };
+
+            window.adminNotify = function (message, type = 'info') {
+                const container = document.getElementById('admin-toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                const isErr = type === 'error';
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-2xl text-xs font-semibold transition-all duration-200 ${
+                    isErr
+                        ? 'bg-[#1a1016] border-rose-500/45 text-rose-200'
+                        : 'bg-[#111827] border-amber-500/45 text-amber-200'
+                }`;
+                const dot = document.createElement('span');
+                dot.className = `w-2 h-2 rounded-full ${isErr ? 'bg-rose-400' : 'bg-amber-400'} shrink-0`;
+                const textSpan = document.createElement('span');
+                textSpan.className = 'flex-1';
+                textSpan.textContent = String(message ?? '');
+                toast.appendChild(dot);
+                toast.appendChild(textSpan);
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 220);
+                }, 4000);
+            };
+
+            okBtn?.addEventListener('click', () => closeDialog(true));
+            cancelBtn?.addEventListener('click', () => closeDialog(false));
+            modal?.addEventListener('click', (e) => {
+                if (e.target === modal) closeDialog(false);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeDialog(false);
+                }
+            });
+
+            // Intercept any <form data-confirm="..."> submission cleanly with double-submit protection
+            document.addEventListener('submit', async function (e) {
+                const form = e.target;
+                if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+                e.preventDefault();
+
+                if (form.dataset.submitting === 'true' || activeResolver) {
+                    return;
+                }
+
+                const confirmed = await window.adminConfirm({
+                    title: form.getAttribute('data-confirm-title') || 'Confirm Deletion',
+                    message: form.getAttribute('data-confirm'),
+                    item: form.getAttribute('data-confirm-item') || '',
+                    confirmText: form.getAttribute('data-confirm-btn') || 'Delete',
+                });
+                if (confirmed) {
+                    form.dataset.submitting = 'true';
+                    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-50', 'pointer-events-none');
+                    }
+                    form.submit();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

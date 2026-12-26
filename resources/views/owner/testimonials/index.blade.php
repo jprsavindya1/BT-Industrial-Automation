@@ -90,7 +90,9 @@
                                     </form>
 
                                     <!-- Delete Form -->
-                                    <form action="{{ route('owner.testimonials.destroy', $t->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to permanently delete this testimonial?')">
+                                    <form action="{{ route('owner.testimonials.destroy', $t->id) }}" method="POST" class="inline"
+                                          data-confirm="Are you sure you want to permanently delete this customer testimonial?"
+                                          data-confirm-title="Delete Testimonial">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/30 transition-all duration-300">

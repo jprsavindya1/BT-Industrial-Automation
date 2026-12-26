@@ -242,7 +242,10 @@
                                            class="inline-flex items-center gap-1 text-xs bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-slate-300 hover:text-amber-400 font-bold px-3 py-1.5 rounded-lg transition-all">
                                             Edit
                                         </a>
-                                        <form action="{{ route('owner.products.destroy', $prod->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                        <form action="{{ route('owner.products.destroy', $prod->id) }}" method="POST"
+                                              data-confirm="Are you sure you want to permanently delete this product and its variants?"
+                                              data-confirm-title="Delete Product"
+                                              data-confirm-item="{{ $prod->name }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex items-center gap-1 text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer">

@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->redirectUsersTo(fn () => route('owner.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

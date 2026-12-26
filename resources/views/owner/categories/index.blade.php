@@ -50,7 +50,10 @@
                                             <a href="{{ route('owner.categories.index', ['edit_id' => $cat->id]) }}" class="inline-flex items-center gap-1 text-xs bg-slate-900 border border-brand-blue-light hover:border-brand-gold text-slate-300 hover:text-brand-gold font-bold px-2.5 py-1.5 rounded-lg transition-all duration-300">
                                                 Edit
                                             </a>
-                                            <form action="{{ route('owner.categories.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('WARNING: Deleting this category will permanently delete ALL {{ $cat->products_count }} products associated with it. Are you absolutely sure?');">
+                                            <form action="{{ route('owner.categories.destroy', $cat->id) }}" method="POST"
+                                                  data-confirm="Deleting this category will permanently delete all {{ $cat->products_count }} associated product(s). Are you sure you want to continue?"
+                                                  data-confirm-title="Delete Category"
+                                                  data-confirm-item="{{ $cat->name }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="inline-flex items-center gap-1 text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-2.5 py-1.5 rounded-lg transition-all duration-300">
@@ -398,7 +401,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = e.target.closest('[data-delete-custom-icon]');
         if (!btn) return;
         const id = Number(btn.getAttribute('data-delete-custom-icon'));
-        if (!confirm('Delete this custom icon? Any category using it will fall back to the default Wrench icon.')) return;
+        const ok = await window.adminConfirm({
+            title: 'Delete Custom Icon',
+            message: 'Any category using this custom icon will fall back to the default Wrench icon.',
+            confirmText: 'Delete Icon',
+        });
+        if (!ok) return;
 
         const res = await fetch(`${iconBaseUrl}/${id}`, {
             method: 'DELETE',

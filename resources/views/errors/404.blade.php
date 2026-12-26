@@ -11,12 +11,21 @@
             <p class="text-slate-400 mb-8 leading-relaxed">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
             
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="{{ route('home') }}" class="px-6 py-3 bg-brand-gold hover:bg-yellow-500 text-slate-950 font-semibold rounded-lg transition-all duration-300 w-full sm:w-auto">
-                    Go to Homepage
-                </a>
-                <a href="{{ route('products.index') }}" class="px-6 py-3 border border-brand-blue-light/30 bg-slate-800/50 hover:bg-slate-800 text-white font-medium rounded-lg transition-all duration-300 w-full sm:w-auto">
-                    Browse Products
-                </a>
+                @if(auth()->check() && request()->is('owner', 'owner/*'))
+                    <a href="{{ route('owner.dashboard') }}" class="px-6 py-3 bg-brand-gold hover:bg-yellow-500 text-slate-950 font-semibold rounded-lg transition-all duration-300 w-full sm:w-auto">
+                        Go to Admin Dashboard
+                    </a>
+                    <a href="{{ route('owner.products.index') }}" class="px-6 py-3 border border-brand-blue-light/30 bg-slate-800/50 hover:bg-slate-800 text-white font-medium rounded-lg transition-all duration-300 w-full sm:w-auto">
+                        Manage Products
+                    </a>
+                @else
+                    <a href="{{ route('home') }}" class="px-6 py-3 bg-brand-gold hover:bg-yellow-500 text-slate-950 font-semibold rounded-lg transition-all duration-300 w-full sm:w-auto">
+                        Go to Homepage
+                    </a>
+                    <a href="{{ route('products.index') }}" class="px-6 py-3 border border-brand-blue-light/30 bg-slate-800/50 hover:bg-slate-800 text-white font-medium rounded-lg transition-all duration-300 w-full sm:w-auto">
+                        Browse Products
+                    </a>
+                @endif
             </div>
         </div>
     </div>

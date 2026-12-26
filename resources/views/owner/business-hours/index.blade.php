@@ -77,7 +77,9 @@
                                                 Edit
                                             </a>
                                             <form action="{{ route('owner.business-hours.destroy', $item->id) }}" method="POST"
-                                                  onsubmit="return confirm('Delete {{ $item->label }} from Business Hours?');">
+                                                  data-confirm="Are you sure you want to delete this entry from Business Hours?"
+                                                  data-confirm-title="Delete Business Hours"
+                                                  data-confirm-item="{{ $item->label }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer">

@@ -120,7 +120,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('owner.products.index')->with('success', 'Product created successfully.');
+        return redirect()->route('owner.products.index', [], 303)->with('success', 'Product created successfully.');
     }
 
     public function edit(string $id)
@@ -167,7 +167,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('owner.products.index')->with('success', 'Product updated successfully.');
+        return redirect()->route('owner.products.index', [], 303)->with('success', 'Product updated successfully.');
     }
 
     public function updateStock(Request $request, string $id)
@@ -270,7 +270,10 @@ class ProductController extends Controller
 
     public function destroy(string $id)
     {
-        $product = Product::with('galleryImages')->findOrFail($id);
+        $product = Product::with('galleryImages')->find($id);
+        if (!$product) {
+            return redirect()->route('owner.products.index', [], 303)->with('success', 'Product was already deleted.');
+        }
 
         if ($product->image && !Str::startsWith($product->image, ['http://', 'https://'])) {
             Storage::disk('public')->delete($product->image);
@@ -288,7 +291,7 @@ class ProductController extends Controller
 
         $product->delete();
 
-        return redirect()->route('owner.products.index')->with('success', 'Product deleted successfully.');
+        return redirect()->route('owner.products.index', [], 303)->with('success', 'Product deleted successfully.');
     }
 
     public function deleteGalleryImage(string $id)

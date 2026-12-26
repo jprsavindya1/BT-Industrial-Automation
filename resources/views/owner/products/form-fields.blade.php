@@ -554,8 +554,13 @@
         }
     }
 
-    function deleteGalleryImage(id) {
-        if (!confirm('Are you sure you want to delete this gallery image?')) return;
+    async function deleteGalleryImage(id) {
+        const confirmed = await window.adminConfirm({
+            title: 'Delete Gallery Image',
+            message: 'Are you sure you want to permanently remove this gallery image?',
+            confirmText: 'Remove Image',
+        });
+        if (!confirmed) return;
 
         const csrfToken = document.querySelector('input[name="_token"]').value;
         const container = document.getElementById(`gallery-image-${id}`);
@@ -573,10 +578,10 @@
                 container.classList.add('scale-95', 'opacity-0');
                 setTimeout(() => container.remove(), 300);
             } else {
-                alert('Failed to delete image. Please try again.');
+                window.adminNotify('Failed to delete image. Please try again.', 'error');
             }
         })
-        .catch(() => alert('An error occurred while deleting the image.'));
+        .catch(() => window.adminNotify('An error occurred while deleting the image.', 'error'));
     }
 
     document.addEventListener('DOMContentLoaded', function() {
