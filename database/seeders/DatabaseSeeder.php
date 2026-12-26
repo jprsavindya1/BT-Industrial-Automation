@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
         // Seed Categories
         $plc = \App\Models\Category::create([
-            'name' => 'PLCs & Controllers',
+            'name' => 'PLCs and Controllers',
             'slug' => 'plcs-controllers',
             'description' => 'Industrial programmable logic controllers (PLCs), HMIs, and expansion modules.',
             'icon' => 'cpu'
@@ -47,14 +47,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $inverter = \App\Models\Category::create([
-            'name' => 'Inverters & Motor Drives',
+            'name' => 'Inverters and Motor Drives',
             'slug' => 'inverters-drives',
             'description' => 'Variable Frequency Drives (VFDs), soft starters, and AC motor speed controllers.',
             'icon' => 'activity'
         ]);
 
         $robotics = \App\Models\Category::create([
-            'name' => 'Robotics & DIY Kits',
+            'name' => 'Robotics and DIY Kits',
             'slug' => 'robotics-diy',
             'description' => 'Robotic arms, development boards (Arduino, Raspberry Pi), and component modules.',
             'icon' => 'tool'

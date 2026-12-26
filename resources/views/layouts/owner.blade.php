@@ -104,6 +104,23 @@
                     @endif
                 </a>
 
+                <a href="{{ route('owner.repairs.index') }}" 
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.repairs.*') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    VFD Repairs
+                </a>
+
+                <a href="{{ route('owner.business-hours.index') }}" 
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.business-hours.*') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Business Hours
+                </a>
+
                 <a href="{{ route('owner.settings') }}" 
                    class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.settings') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +172,7 @@
                     <h1 class="text-2xl md:text-3xl font-serif font-bold text-white tracking-wide">
                         @yield('header_title', 'Owner Dashboard')
                     </h1>
-                    <p class="text-slate-400 text-xs mt-1">@yield('header_subtitle', 'Manage catalog products & configuration parameters')</p>
+                    <p class="text-slate-400 text-xs mt-1">@yield('header_subtitle', 'Manage catalog products and configuration parameters')</p>
                 </div>
                 <div>
                     @yield('header_actions')
@@ -201,6 +218,207 @@
                 backdrop.classList.add('hidden');
             }
         }
+
+        // Global Admin Custom Dark Dropdown Enhancer
+        (function () {
+            let activeDropdown = null;
+
+            function closeAllDropdowns() {
+                if (!activeDropdown) return;
+                const { menu, trigger, chevron } = activeDropdown;
+                menu.classList.add('hidden');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.classList.remove('border-amber-500', 'ring-1', 'ring-amber-500');
+                chevron.classList.remove('rotate-180', 'text-amber-400');
+                activeDropdown = null;
+            }
+
+            function enhanceSelect(select) {
+                if (!select || select.dataset.uiEnhanced === 'true') return;
+                select.dataset.uiEnhanced = 'true';
+                select.classList.add('admin-ui-select-native');
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative w-full admin-dropdown-wrapper';
+                select.parentNode.insertBefore(wrapper, select);
+                wrapper.appendChild(select);
+
+                // Keep native select focusable/submittable for form & required validation
+                select.classList.add('opacity-0', 'pointer-events-none', 'absolute', 'inset-0', 'w-full', 'h-full');
+                select.tabIndex = -1;
+
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.className = 'w-full flex items-center justify-between gap-2 bg-slate-900/95 hover:bg-slate-900 border border-[#1e293b] hover:border-amber-500/60 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-left transition-all duration-200 cursor-pointer';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'truncate font-medium';
+
+                const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                chevron.setAttribute('class', 'w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200');
+                chevron.setAttribute('fill', 'none');
+                chevron.setAttribute('stroke', 'currentColor');
+                chevron.setAttribute('viewBox', '0 0 24 24');
+                chevron.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>';
+
+                trigger.appendChild(labelSpan);
+                trigger.appendChild(chevron);
+                wrapper.appendChild(trigger);
+
+                const menu = document.createElement('div');
+                menu.setAttribute('role', 'listbox');
+                menu.className = 'admin-dropdown-menu hidden fixed z-[9999] bg-[#0f172a] border border-[#1e293b] rounded-xl shadow-2xl shadow-black/70 p-1.5 max-h-60 overflow-y-auto backdrop-blur-md';
+                document.body.appendChild(menu);
+
+                function renderOptions() {
+                    const selectedOption = select.options[select.selectedIndex];
+                    if (selectedOption) {
+                        labelSpan.textContent = selectedOption.textContent.trim();
+                        labelSpan.className = selectedOption.disabled
+                            ? 'truncate text-slate-500'
+                            : 'truncate text-slate-100 font-medium';
+                    } else {
+                        labelSpan.textContent = 'Select...';
+                        labelSpan.className = 'truncate text-slate-500';
+                    }
+
+                    menu.innerHTML = '';
+                    Array.from(select.options).forEach((opt) => {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.setAttribute('role', 'option');
+                        const isSelected = opt.value === select.value && !opt.disabled;
+                        item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+                        if (opt.disabled) {
+                            item.disabled = true;
+                            item.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-slate-500 cursor-not-allowed text-left';
+                        } else if (isSelected) {
+                            item.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm bg-amber-500/15 text-amber-400 font-semibold text-left cursor-pointer transition-colors';
+                        } else {
+                            item.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800/90 hover:text-amber-300 text-left cursor-pointer transition-colors';
+                        }
+
+                        const textEl = document.createElement('span');
+                        textEl.className = 'truncate';
+                        textEl.textContent = opt.textContent.trim();
+                        item.appendChild(textEl);
+
+                        if (isSelected) {
+                            const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                            check.setAttribute('class', 'w-4 h-4 text-amber-400 shrink-0');
+                            check.setAttribute('fill', 'none');
+                            check.setAttribute('stroke', 'currentColor');
+                            check.setAttribute('viewBox', '0 0 24 24');
+                            check.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+                            item.appendChild(check);
+                        }
+
+                        if (!opt.disabled) {
+                            item.addEventListener('click', function (e) {
+                                e.stopPropagation();
+                                const changed = select.value !== opt.value;
+                                select.value = opt.value;
+                                renderOptions();
+                                closeAllDropdowns();
+                                if (changed) {
+                                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                            });
+                        }
+
+                        menu.appendChild(item);
+                    });
+                }
+
+                function positionAndOpenMenu() {
+                    const rect = trigger.getBoundingClientRect();
+                    menu.style.width = rect.width + 'px';
+                    menu.style.left = rect.left + 'px';
+
+                    menu.classList.remove('hidden');
+                    const menuHeight = Math.min(menu.scrollHeight, 240);
+                    const spaceBelow = window.innerHeight - rect.bottom;
+
+                    if (spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12) {
+                        menu.style.top = (rect.top - menuHeight - 6) + 'px';
+                    } else {
+                        menu.style.top = (rect.bottom + 6) + 'px';
+                    }
+
+                    trigger.setAttribute('aria-expanded', 'true');
+                    trigger.classList.add('border-amber-500', 'ring-1', 'ring-amber-500');
+                    chevron.classList.add('rotate-180', 'text-amber-400');
+                    activeDropdown = { menu, trigger, chevron };
+                }
+
+                trigger.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const isSame = activeDropdown && activeDropdown.menu === menu;
+                    closeAllDropdowns();
+                    if (!isSame) {
+                        renderOptions();
+                        positionAndOpenMenu();
+                    }
+                });
+
+                trigger.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        closeAllDropdowns();
+                    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const enabled = Array.from(select.options).filter(o => !o.disabled);
+                        if (!enabled.length) return;
+                        const curIdx = enabled.findIndex(o => o.value === select.value);
+                        const nextIdx = e.key === 'ArrowDown'
+                            ? (curIdx + 1) % enabled.length
+                            : (curIdx - 1 + enabled.length) % enabled.length;
+                        select.value = enabled[nextIdx].value;
+                        renderOptions();
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+
+                // Intercept programmatic select.value = "..." updates
+                const nativeDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+                Object.defineProperty(select, 'value', {
+                    get() {
+                        return nativeDescriptor.get.call(this);
+                    },
+                    set(val) {
+                        nativeDescriptor.set.call(this, val);
+                        renderOptions();
+                    }
+                });
+
+                select.addEventListener('change', renderOptions);
+
+                if (select.form) {
+                    select.form.addEventListener('reset', function () {
+                        setTimeout(renderOptions, 0);
+                    });
+                }
+
+                const observer = new MutationObserver(renderOptions);
+                observer.observe(select, { childList: true, subtree: true, attributes: true });
+
+                renderOptions();
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('main select').forEach(enhanceSelect);
+            });
+
+            document.addEventListener('click', closeAllDropdowns);
+            window.addEventListener('resize', closeAllDropdowns);
+            window.addEventListener('scroll', function (e) {
+                if (activeDropdown && e.target !== activeDropdown.menu) {
+                    closeAllDropdowns();
+                }
+            }, true);
+        })();
     </script>
 </body>
 </html>

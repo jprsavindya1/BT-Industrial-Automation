@@ -1,8 +1,8 @@
 @extends('layouts.owner')
 
-@section('title', 'Software & Drivers Management | Owner Portal')
-@section('header_title', 'Software & Drivers Management')
-@section('header_subtitle', 'Add, edit, or remove PLC & HMI software download links and cable drivers')
+@section('title', 'Software and Drivers Management | Owner Portal')
+@section('header_title', 'Software and Drivers Management')
+@section('header_subtitle', 'Add, edit, or remove PLC and HMI software download links and cable drivers')
 
 @section('content')
 <div class="space-y-6">
@@ -49,8 +49,8 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-900/80 border-b border-brand-blue-light/20 text-slate-400 text-xs font-mono uppercase tracking-wider">
-                            <th class="py-4 px-6">Title & Category</th>
-                            <th class="py-4 px-6">Version & Size</th>
+                            <th class="py-4 px-6">Title and Category</th>
+                            <th class="py-4 px-6">Version and Size</th>
                             <th class="py-4 px-6">Direct Download Link</th>
                             <th class="py-4 px-6">Status</th>
                             <th class="py-4 px-6 text-right">Actions</th>

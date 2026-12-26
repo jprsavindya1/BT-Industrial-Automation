@@ -9,6 +9,8 @@ use App\Models\Product;
 use App\Models\Testimonial;
 use App\Models\Inquiry;
 use App\Models\SoftwareDownload;
+use App\Models\BusinessHour;
+use App\Models\SiteSetting;
 
 class ProductController extends Controller
 {
@@ -128,7 +130,17 @@ class ProductController extends Controller
 
     public function contact()
     {
-        return view('contact');
+        $businessHours = BusinessHour::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $businessHoursNote = SiteSetting::getValue(
+            'business_hours_note',
+            'We are open daily for component inquiries, consultation, and engineering support.'
+        );
+
+        return view('contact', compact('businessHours', 'businessHoursNote'));
     }
 
     public function downloads()

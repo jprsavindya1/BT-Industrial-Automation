@@ -17,8 +17,8 @@
         </div>
 
         <h1 class="hero-title-main text-3xl md:text-5xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
-            PLC & HMI Programming <br>
-            <span class="hero-title-gradient">Software & Drivers</span>
+            PLC and HMI Programming <br>
+            <span class="hero-title-gradient">Software and Drivers</span>
         </h1>
 
         <p class="hero-subtitle text-slate-300 text-base md:text-lg leading-relaxed max-w-2xl mx-auto mb-8">
@@ -54,7 +54,7 @@
                 <!-- Card Header -->
                 <div>
                     <div class="flex items-center justify-between gap-4 mb-4">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-gold/10 text-brand-gold border border-brand-gold/30">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold font-georgia uppercase tracking-wider bg-brand-gold/10 text-brand-gold border border-brand-gold/30">
                             {{ $item['badge'] }}
                         </span>
                         <span class="text-xs font-mono text-slate-400 [html[data-theme='light']_&]:text-slate-500 bg-slate-900/60 [html[data-theme='light']_&]:bg-slate-100 px-2.5 py-1 rounded-md border border-slate-800 [html[data-theme='light']_&]:border-slate-200">
@@ -62,7 +62,7 @@
                         </span>
                     </div>
 
-                    <h3 class="text-xl md:text-2xl font-bold font-serif text-white [html[data-theme='light']_&]:text-slate-900 mb-3 group-hover:text-brand-gold transition-colors duration-300">
+                    <h3 class="text-xl md:text-2xl font-bold font-georgia text-white [html[data-theme='light']_&]:text-slate-900 mb-3 group-hover:text-brand-gold transition-colors duration-300">
                         {{ $item['title'] }}
                     </h3>
 

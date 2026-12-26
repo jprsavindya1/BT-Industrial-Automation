@@ -30,12 +30,12 @@
             <svg class="w-3.5 h-3.5 animate-pulse" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                 <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path>
             </svg>
-            Industrial Automation & Energy Solutions
+            Industrial Automation and Energy Solutions
         </div>
         
         <h2 class="hero-title-main text-4xl md:text-6xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
             Engineering the Future of <br>
-            <span class="hero-title-gradient">Automation & Power</span>
+            <span class="hero-title-gradient">Automation and Power</span>
         </h2>
         
         <p class="hero-subtitle text-slate-400 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
@@ -56,7 +56,7 @@
 <!-- Brand Partners Section -->
 <section class="py-12 bg-slate-950 border-b border-brand-blue-light/20">
     <div class="container mx-auto px-4">
-        <p class="text-center text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase mb-8">Trusted by Industries & Engineered with Top Brands</p>
+        <p class="text-center text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase mb-8">Trusted by Industries and Engineered with Top Brands</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center justify-center">
             
             <!-- Siemens -->
@@ -68,19 +68,19 @@
             <!-- Omron -->
             <div class="bg-glass-card p-4 rounded-xl border border-brand-blue-light/10 text-center flex flex-col items-center justify-center group hover:border-blue-500/40 hover:shadow-[0_0_15px_rgba(59,130,246,0.15)] transition-all duration-300">
                 <span class="brand-card-title font-sans font-extrabold text-base md:text-lg tracking-wider group-hover:text-blue-500 transition-colors duration-300">OMRON</span>
-                <span class="brand-card-sub text-[9px] font-mono group-hover:text-blue-600 transition-colors duration-300 uppercase mt-0.5">Sensors & Control</span>
+                <span class="brand-card-sub text-[9px] font-mono group-hover:text-blue-600 transition-colors duration-300 uppercase mt-0.5">Sensors and Control</span>
             </div>
             
             <!-- Delta -->
             <div class="bg-glass-card p-4 rounded-xl border border-brand-blue-light/10 text-center flex flex-col items-center justify-center group hover:border-indigo-500/40 hover:shadow-[0_0_15px_rgba(99,102,241,0.15)] transition-all duration-300">
                 <span class="brand-card-title font-sans font-extrabold text-base md:text-lg tracking-wider group-hover:text-indigo-500 transition-colors duration-300">DELTA</span>
-                <span class="brand-card-sub text-[9px] font-mono group-hover:text-indigo-600 transition-colors duration-300 uppercase mt-0.5">Drives & VFDs</span>
+                <span class="brand-card-sub text-[9px] font-mono group-hover:text-indigo-600 transition-colors duration-300 uppercase mt-0.5">Drives and VFDs</span>
             </div>
             
             <!-- Wecon -->
             <div class="bg-glass-card p-4 rounded-xl border border-brand-blue-light/10 text-center flex flex-col items-center justify-center group hover:border-cyan-500/40 hover:shadow-[0_0_15px_rgba(6,182,212,0.15)] transition-all duration-300">
                 <span class="brand-card-title font-sans font-extrabold text-base md:text-lg tracking-wider group-hover:text-cyan-500 transition-colors duration-300">WECON</span>
-                <span class="brand-card-sub text-[9px] font-mono group-hover:text-cyan-600 transition-colors duration-300 uppercase mt-0.5">HMI & PLC Panels</span>
+                <span class="brand-card-sub text-[9px] font-mono group-hover:text-cyan-600 transition-colors duration-300 uppercase mt-0.5">HMI and PLC Panels</span>
             </div>
             
             <!-- SG Servo -->
@@ -98,7 +98,7 @@
             <!-- Omran -->
             <div class="bg-glass-card p-4 rounded-xl border border-brand-blue-light/10 text-center flex flex-col items-center justify-center group hover:border-amber-500/40 hover:shadow-[0_0_15px_rgba(245,158,11,0.15)] transition-all duration-300">
                 <span class="brand-card-title font-sans font-extrabold text-base md:text-lg tracking-wider group-hover:text-amber-500 transition-colors duration-300">OMRAN</span>
-                <span class="brand-card-sub text-[9px] font-mono group-hover:text-amber-600 transition-colors duration-300 uppercase mt-0.5">VFD & SERVO & HMI</span>
+                <span class="brand-card-sub text-[9px] font-mono group-hover:text-amber-600 transition-colors duration-300 uppercase mt-0.5">VFD, SERVO and HMI</span>
             </div>
 
             <!-- FX3U PLC -->
@@ -168,8 +168,8 @@
                 </div>
                 <div>
                     <span class="text-xs font-mono font-semibold uppercase tracking-widest text-brand-gold">Engineering Tools Hub</span>
-                    <h3 class="text-xl md:text-2xl font-bold font-serif text-white [html[data-theme='light']_&]:text-slate-900 mt-0.5">Need PLC & HMI Programming Software?</h3>
-                    <p class="text-slate-400 [html[data-theme='light']_&]:text-slate-600 text-xs md:text-sm mt-1">Download official Coolmay, FX3U, and TK HMI software & drivers 100% free directly from BT Industrial.</p>
+                    <h3 class="text-xl md:text-2xl font-bold font-serif text-white [html[data-theme='light']_&]:text-slate-900 mt-0.5">Need PLC and HMI Programming Software?</h3>
+                    <p class="text-slate-400 [html[data-theme='light']_&]:text-slate-600 text-xs md:text-sm mt-1">Download official Coolmay, FX3U, and TK HMI software and drivers 100% free directly from BT Industrial.</p>
                 </div>
             </div>
             <a href="{{ route('downloads') }}" class="px-8 py-3.5 bg-brand-gold hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/20 shrink-0 transform hover:-translate-y-0.5">
@@ -196,17 +196,11 @@
                     
                     <!-- Icon container -->
                     <div class="w-16 h-16 rounded-full bg-brand-gold/10 border border-brand-gold/30 flex items-center justify-center text-brand-gold mb-4 group-hover:bg-brand-gold/20 group-hover:border-brand-gold group-hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all duration-300">
-                        @if($cat->icon == 'cpu')
-                            <svg class="w-8 h-8 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
-                        @elseif($cat->icon == 'radio')
-                            <svg class="w-8 h-8 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                        @elseif($cat->icon == 'sun')
-                            <svg class="w-8 h-8 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-                        @elseif($cat->icon == 'activity')
-                            <svg class="w-8 h-8 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3 3L22 4"></path></svg>
-                        @else
-                            <svg class="w-8 h-8 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
-                        @endif
+                        @include('partials.category-icon', [
+                            'icon' => $cat->icon,
+                            'class' => 'w-8 h-8 group-hover:scale-110 transition-transform duration-300',
+                            'strokeWidth' => '1.8',
+                        ])
                     </div>
                     
                     <h3 class="text-white font-serif font-semibold group-hover:text-brand-gold transition-colors duration-300 mb-2">{{ $cat->name }}</h3>
@@ -700,14 +694,14 @@
         </div>
 
         <div>
-            <h2 class="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Expert Industrial Engineering & Support</h2>
+            <h2 class="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Expert Industrial Engineering and Support</h2>
             <p class="text-slate-400 leading-relaxed mb-6">
                 At BT Industrial Automation, we do not just sell components; we provide complete engineering integration. Whether you are seeking specific PLC cards, custom inductive sensors, high-output solar panel setups, or custom motor controls, our expert support guarantees reliability.
             </p>
             <ul class="space-y-4 mb-8">
                 <li class="flex items-center gap-3 text-sm text-slate-300">
                     <span class="w-2 h-2 rounded-full bg-brand-gold"></span>
-                    Custom programming support for Siemens & Omron controllers.
+                    Custom programming support for Siemens and Omron controllers.
                 </li>
                 <li class="flex items-center gap-3 text-sm text-slate-300">
                     <span class="w-2 h-2 rounded-full bg-brand-gold"></span>

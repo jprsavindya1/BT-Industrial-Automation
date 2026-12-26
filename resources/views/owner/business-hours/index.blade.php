@@ -1,0 +1,177 @@
+@extends('layouts.owner')
+
+@section('title', 'Business Hours | BT Industrial Automation')
+@section('header_title', 'Business Hours')
+@section('header_subtitle', 'Configure operating hours and holiday notices displayed on the Contact Us page')
+
+@section('content')
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Left Column: Intro Note + Hours List -->
+    <div class="lg:col-span-2 space-y-6">
+
+        <!-- Intro Description Form -->
+        <div class="bg-[#111827] border border-[#1e293b] rounded-2xl p-6">
+            <h4 class="font-serif font-bold text-lg text-white mb-4 border-b border-[#1e293b] pb-3">Business Hours Overview Note</h4>
+            <form action="{{ route('owner.business-hours.note') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="business_hours_note" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Intro Message</label>
+                    <textarea id="business_hours_note" name="business_hours_note" rows="2" required
+                              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition-colors">{{ old('business_hours_note', $businessHoursNote) }}</textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                        Save Note
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Schedule Entries Table -->
+        <div class="bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden">
+            <div class="p-6 border-b border-[#1e293b]">
+                <h4 class="font-serif font-bold text-lg text-white">Operating Schedule Rows</h4>
+            </div>
+
+            @if($hours->isEmpty())
+                <div class="p-12 text-center text-slate-500 text-sm">
+                    No business hours configured yet. Add an entry using the form on the right.
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/60 border-b border-[#1e293b] text-slate-400 text-xs uppercase font-semibold">
+                                <th class="py-3.5 px-6">Label</th>
+                                <th class="py-3.5 px-6">Hours / Status</th>
+                                <th class="py-3.5 px-6">Order</th>
+                                <th class="py-3.5 px-6 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#1e293b] text-sm">
+                            @foreach($hours as $item)
+                                @php
+                                    $badgeCls = match($item->status_style) {
+                                        'open' => 'bg-emerald-950/60 border-emerald-500/40 text-emerald-400',
+                                        'closed' => 'bg-rose-950/60 border-rose-500/40 text-rose-400',
+                                        default => 'bg-amber-950/60 border-amber-500/40 text-amber-400',
+                                    };
+                                @endphp
+                                <tr class="hover:bg-slate-900/40 transition-colors">
+                                    <td class="py-4 px-6 font-semibold text-white">{{ $item->label }}</td>
+                                    <td class="py-4 px-6">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border {{ $badgeCls }}">
+                                            @if($item->status_style === 'open')
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                            @endif
+                                            {{ $item->hours_text }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-6 font-mono text-slate-400">{{ $item->sort_order }}</td>
+                                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2">
+                                            <a href="{{ route('owner.business-hours.index', ['edit_id' => $item->id]) }}"
+                                               class="text-xs bg-slate-900 border border-slate-700 hover:border-amber-500 text-slate-300 hover:text-amber-400 font-bold px-2.5 py-1.5 rounded-lg transition-colors">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('owner.business-hours.destroy', $item->id) }}" method="POST"
+                                                  onsubmit="return confirm('Delete {{ $item->label }} from Business Hours?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <!-- Right Column: Add / Edit Schedule Row -->
+    <div>
+        @php
+            $editHour = request('edit_id') ? $hours->firstWhere('id', request('edit_id')) : null;
+        @endphp
+
+        <div class="bg-[#111827] border border-[#1e293b] p-6 rounded-2xl">
+            <h4 class="font-serif font-bold text-lg text-white mb-6 border-b border-[#1e293b] pb-3">
+                {{ $editHour ? 'Edit Schedule Entry' : 'Add Schedule Entry' }}
+            </h4>
+
+            @if($errors->any())
+                <div class="mb-4 bg-red-950/30 border border-red-800 text-red-200 px-4 py-3 rounded-lg text-xs">
+                    <ul class="list-disc pl-4 space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ $editHour ? route('owner.business-hours.update', $editHour->id) : route('owner.business-hours.store') }}" method="POST" class="space-y-4">
+                @csrf
+                @if($editHour)
+                    @method('PUT')
+                @endif
+
+                <div>
+                    <label for="bh_label" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Label *</label>
+                    <input id="bh_label" name="label" type="text" required
+                           value="{{ old('label', $editHour ? $editHour->label : '') }}"
+                           placeholder="e.g. Opening Hours, Poya Days"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div>
+                    <label for="bh_hours_text" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Hours / Status Text *</label>
+                    <input id="bh_hours_text" name="hours_text" type="text" required
+                           value="{{ old('hours_text', $editHour ? $editHour->hours_text : '') }}"
+                           placeholder="e.g. 24/7 Open, Closed, 8:00 AM - 6:00 PM"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div>
+                    <label for="bh_status_style" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Badge Style *</label>
+                    <select id="bh_status_style" name="status_style" required
+                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        @foreach(\App\Models\BusinessHour::STATUS_STYLES as $styleKey => $styleLabel)
+                            <option value="{{ $styleKey }}" {{ old('status_style', $editHour ? $editHour->status_style : 'open') === $styleKey ? 'selected' : '' }}>
+                                {{ $styleLabel }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="bh_sort_order" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Display Order</label>
+                    <input id="bh_sort_order" name="sort_order" type="number" min="0"
+                           value="{{ old('sort_order', $editHour ? $editHour->sort_order : ($hours->count() + 1)) }}"
+                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="pt-4 flex justify-between gap-2">
+                    @if($editHour)
+                        <a href="{{ route('owner.business-hours.index') }}"
+                           class="w-1/2 text-center py-2.5 border border-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-colors">
+                            Cancel Edit
+                        </a>
+                    @endif
+                    <button type="submit"
+                            class="{{ $editHour ? 'w-1/2' : 'w-full' }} py-2.5 text-sm font-bold rounded-xl text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer">
+                        {{ $editHour ? 'Save Changes' : 'Add Entry' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+@endsection

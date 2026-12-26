@@ -35,14 +35,8 @@
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
-        (function() {
-            const savedTheme = localStorage.getItem('bt_theme') || 'light';
-            if (savedTheme !== 'dark') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-        })();
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.removeItem('bt_theme');
     </script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
@@ -97,6 +91,7 @@
                 <nav class="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-5 lg:gap-7 shrink-0 whitespace-nowrap mt-3 md:mt-0 border-t border-brand-blue-light/20 md:border-none pt-3 md:pt-0">
                     <a href="{{ route('home') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('home') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Home</a>
                     <a href="{{ route('products.index') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('products.index') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Products Catalog</a>
+                    <a href="{{ route('vfd-repair') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('vfd-repair') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">VFD Repair</a>
                     <a href="{{ route('downloads') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('downloads') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Software Downloads</a>
                     <a href="{{ route('contact') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('contact') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Contact Us</a>
                 </nav>
@@ -131,14 +126,15 @@
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ route('home') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Home Page</a></li>
                     <li><a href="{{ route('products.index') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Products Catalog</a></li>
-                    <li><a href="{{ route('downloads') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Software & Tools Hub</a></li>
+                    <li><a href="{{ route('vfd-repair') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> VFD and Inverter Repair</a></li>
+                    <li><a href="{{ route('downloads') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Software and Tools Hub</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-brand-gold transition-colors duration-300 flex items-center gap-2"><span>&rsaquo;</span> Contact Engineering Team</a></li>
                 </ul>
             </div>
 
             <!-- Column 3: Contact Info -->
             <div class="flex flex-col gap-4">
-                <h3 class="text-white font-serif font-semibold text-lg">Contact & Location</h3>
+                <h3 class="text-white font-serif font-semibold text-lg">Contact and Location</h3>
                 <ul class="space-y-3 text-sm">
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-brand-gold shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -197,26 +193,6 @@
             Chat with us
         </span>
     </a>
-
-    <!-- Floating Light/Dark Mode Switcher -->
-    <button id="theme-toggle-btn" 
-            onclick="toggleTheme()"
-            class="fixed bottom-6 left-6 z-50 w-14 h-14 bg-slate-900/90 backdrop-blur-md border border-brand-blue-light/80 text-brand-gold rounded-full shadow-2xl hover:border-brand-gold hover:shadow-[0_0_20px_rgba(255,178,0,0.3)] hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group"
-            aria-label="Toggle Light / Dark Mode">
-        <!-- Sun Icon (shows in dark mode) -->
-        <svg id="theme-sun-icon" class="w-6 h-6 block [html[data-theme='light']_&]:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
-        </svg>
-        <!-- Moon Icon (shows in light mode) -->
-        <svg id="theme-moon-icon" class="w-6 h-6 hidden [html[data-theme='light']_&]:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-        </svg>
-        
-        <!-- Tooltip -->
-        <span class="absolute left-16 bg-slate-900 border border-brand-blue-light/50 text-white text-[10px] font-semibold px-2 py-1 rounded-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap shadow-xl">
-            Toggle Light/Dark Mode
-        </span>
-    </button>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -302,20 +278,8 @@
         });
     </script>
 
-    <!-- Theme Switcher Script & Mobile Menu Script -->
+    <!-- Mobile Menu Script -->
     <script>
-        function toggleTheme() {
-            const currentTheme = localStorage.getItem('bt_theme') || 'light';
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            if (newTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            localStorage.setItem('bt_theme', newTheme);
-        }
-
         // Mobile Responsive Toggle
         document.addEventListener('DOMContentLoaded', function() {
             const toggleButton = document.getElementById('mobile-menu-toggle');

@@ -3,7 +3,7 @@
     <!-- Title -->
     <div class="md:col-span-2">
         <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Software / Driver Title <span class="text-rose-400">*</span></label>
-        <input type="text" name="title" value="{{ old('title', $download->title ?? '') }}" required placeholder="e.g. Coolmay & FX3U PLC Software (GX Works2 Compatible)"
+        <input type="text" name="title" value="{{ old('title', $download->title ?? '') }}" required placeholder="e.g. Coolmay and FX3U PLC Software (GX Works2 Compatible)"
                class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-gold">
         @error('title') <p class="text-rose-400 text-xs mt-1">{{ $message }}</p> @enderror
     </div>
@@ -75,7 +75,7 @@
     <!-- Features List (Newline separated) -->
     <div class="md:col-span-2">
         <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Key Features (One feature per line)</label>
-        <textarea name="features" rows="4" placeholder="GX Works2 Programming Environment Compatibility&#10;FX3U & Coolmay All-In-One Board Support&#10;Ladder Diagram & SFC Programming Modes"
+        <textarea name="features" rows="4" placeholder="GX Works2 Programming Environment Compatibility&#10;FX3U and Coolmay All-In-One Board Support&#10;Ladder Diagram and SFC Programming Modes"
                   class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-sm text-white font-mono placeholder-slate-500 focus:outline-none focus:border-brand-gold">{{ old('features', isset($download->features) && is_array($download->features) ? implode("\n", $download->features) : '') }}</textarea>
         <span class="text-[11px] text-slate-400 mt-1 block">Type each feature point on a new line.</span>
         @error('features') <p class="text-rose-400 text-xs mt-1">{{ $message }}</p> @enderror

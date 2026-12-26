@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Category;
+use App\Models\CategoryIcon;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -12,7 +13,8 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::withCount('products')->get();
-        return view('owner.categories.index', compact('categories'));
+        $categoryIcons = CategoryIcon::orderBy('id')->get();
+        return view('owner.categories.index', compact('categories', 'categoryIcons'));
     }
 
     public function store(Request $request)
@@ -20,7 +22,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
             'description' => ['nullable', 'string'],
-            'icon' => ['required', 'string', 'max:50'],
+            'icon' => ['required', 'string', 'max:80'],
         ]);
 
         $slug = Str::slug($validated['name']);
@@ -43,7 +45,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:categories,name,' . $category->id],
             'description' => ['nullable', 'string'],
-            'icon' => ['required', 'string', 'max:50'],
+            'icon' => ['required', 'string', 'max:80'],
         ]);
 
         $slug = Str::slug($validated['name']);

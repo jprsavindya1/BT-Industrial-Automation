@@ -267,7 +267,7 @@
                 Cancel
             </button>
             <button type="button" id="crop-save-btn" class="px-5 py-2 text-xs font-bold rounded-xl text-slate-950 bg-brand-gold hover:bg-brand-gold-dark transition-all duration-300">
-                Crop & Save Image
+                Crop and Save Image
             </button>
         </div>
     </div>

@@ -4,13 +4,18 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TestimonialController;
+use App\Http\Controllers\RepairController;
 use App\Http\Controllers\Owner\AuthController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\ProductController as OwnerProductController;
 use App\Http\Controllers\Owner\CategoryController as OwnerCategoryController;
+use App\Http\Controllers\Owner\CategoryIconController as OwnerCategoryIconController;
 use App\Http\Controllers\Owner\TestimonialController as OwnerTestimonialController;
 use App\Http\Controllers\Owner\InquiryController as OwnerInquiryController;
 use App\Http\Controllers\Owner\SoftwareDownloadController as OwnerSoftwareDownloadController;
+use App\Http\Controllers\Owner\RepairJobController as OwnerRepairJobController;
+use App\Http\Controllers\Owner\RepairDeviceTypeController as OwnerRepairDeviceTypeController;
+use App\Http\Controllers\Owner\BusinessHourController as OwnerBusinessHourController;
 
 // Public Front-end Routes
 Route::get('/', [ProductController::class, 'home'])->name('home');
@@ -18,6 +23,11 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/api/search-suggestions', [ProductController::class, 'suggestions'])->name('products.suggestions');
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/downloads', [ProductController::class, 'downloads'])->name('downloads');
+Route::get('/vfd-repair', [RepairController::class, 'index'])->name('vfd-repair');
+Route::get('/api/repairs/device-types', [RepairController::class, 'deviceTypes'])->name('api.repairs.device-types');
+Route::post('/api/repairs', [RepairController::class, 'store'])->name('api.repairs.store')->middleware('throttle:10,1');
+Route::get('/api/repairs/completed', [RepairController::class, 'completed'])->name('api.repairs.completed');
+Route::get('/api/repairs/track/{jobId}', [RepairController::class, 'track'])->name('api.repairs.track');
 Route::get('/contact', [ProductController::class, 'contact'])->name('contact');
 Route::post('/contact', [ProductController::class, 'storeInquiry'])->name('contact.store')->middleware('throttle:5,1');
 
@@ -43,6 +53,8 @@ Route::middleware('auth')->group(function () {
 
         // Categories Management
         Route::resource('categories', OwnerCategoryController::class)->except(['show', 'create']);
+        Route::post('category-icons', [OwnerCategoryIconController::class, 'store'])->name('category-icons.store');
+        Route::delete('category-icons/{id}', [OwnerCategoryIconController::class, 'destroy'])->name('category-icons.destroy');
 
         // Software Downloads Management
         Route::post('downloads/{id}/toggle-active', [OwnerSoftwareDownloadController::class, 'toggleActive'])->name('downloads.toggle-active');
@@ -57,6 +69,25 @@ Route::middleware('auth')->group(function () {
         Route::get('inquiries', [OwnerInquiryController::class, 'index'])->name('inquiries.index');
         Route::post('inquiries/{id}/toggle-read', [OwnerInquiryController::class, 'toggleRead'])->name('inquiries.toggle-read');
         Route::delete('inquiries/{id}', [OwnerInquiryController::class, 'destroy'])->name('inquiries.destroy');
+
+        // VFD & Inverter Repairs Management
+        Route::get('repairs', [OwnerRepairJobController::class, 'index'])->name('repairs.index');
+        Route::post('repairs', [OwnerRepairJobController::class, 'store'])->name('repairs.store');
+        Route::put('repairs/{id}', [OwnerRepairJobController::class, 'update'])->name('repairs.update');
+        Route::delete('repairs/{id}', [OwnerRepairJobController::class, 'destroy'])->name('repairs.destroy');
+
+        // Repair Device Types Management
+        Route::get('repair-device-types', [OwnerRepairDeviceTypeController::class, 'index'])->name('repair-device-types.index');
+        Route::post('repair-device-types', [OwnerRepairDeviceTypeController::class, 'store'])->name('repair-device-types.store');
+        Route::put('repair-device-types/{id}', [OwnerRepairDeviceTypeController::class, 'update'])->name('repair-device-types.update');
+        Route::delete('repair-device-types/{id}', [OwnerRepairDeviceTypeController::class, 'destroy'])->name('repair-device-types.destroy');
+
+        // Business Hours Management
+        Route::get('business-hours', [OwnerBusinessHourController::class, 'index'])->name('business-hours.index');
+        Route::put('business-hours/note', [OwnerBusinessHourController::class, 'updateNote'])->name('business-hours.note');
+        Route::post('business-hours', [OwnerBusinessHourController::class, 'store'])->name('business-hours.store');
+        Route::put('business-hours/{id}', [OwnerBusinessHourController::class, 'update'])->name('business-hours.update');
+        Route::delete('business-hours/{id}', [OwnerBusinessHourController::class, 'destroy'])->name('business-hours.destroy');
 
         // Settings / Security
         Route::get('/settings', [DashboardController::class, 'settings'])->name('settings');

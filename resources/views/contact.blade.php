@@ -64,10 +64,35 @@
                         Business Hours
                     </h3>
                     <div class="text-sm text-slate-400 leading-relaxed">
-                        <p class="mb-2">We are open daily for component inquiries, consultation, and engineering support.</p>
-                        <div class="flex justify-between items-center bg-slate-950/40 p-3 rounded-lg border border-brand-blue-light/10 mt-3">
-                            <span class="font-semibold text-white">Poya Days</span>
-                            <span class="text-rose-500 font-bold uppercase tracking-wider text-xs">Closed</span>
+                        <p class="mb-3">{{ $businessHoursNote }}</p>
+                        <div class="space-y-2.5">
+                            @forelse($businessHours as $bh)
+                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                    <span class="font-semibold text-white">{{ $bh->label }}</span>
+                                    @if($bh->status_style === 'open')
+                                        <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-xs shrink-0">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            {{ $bh->hours_text }}
+                                        </span>
+                                    @elseif($bh->status_style === 'closed')
+                                        <span class="text-rose-500 font-bold uppercase tracking-wider text-xs shrink-0">{{ $bh->hours_text }}</span>
+                                    @else
+                                        <span class="text-brand-gold font-bold uppercase tracking-wider text-xs shrink-0">{{ $bh->hours_text }}</span>
+                                    @endif
+                                </div>
+                            @empty
+                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                    <span class="font-semibold text-white">Opening Hours</span>
+                                    <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-xs">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        24/7 Open
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                    <span class="font-semibold text-white">Poya Days</span>
+                                    <span class="text-rose-500 font-bold uppercase tracking-wider text-xs">Closed</span>
+                                </div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
