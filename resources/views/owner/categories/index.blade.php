@@ -10,7 +10,7 @@
     <!-- Left column: Categories List -->
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 rounded-2xl overflow-hidden">
-            <div class="p-6 border-b border-brand-blue-light/25">
+            <div class="p-4 sm:p-6 border-b border-brand-blue-light/25">
                 <h4 class="font-serif font-bold text-lg text-white">Categories List</h4>
             </div>
 
@@ -19,7 +19,48 @@
                     No categories found. Create one using the form on the right.
                 </div>
             @else
-                <div class="overflow-x-auto">
+                <!-- Mobile Card List (< md) -->
+                <div class="md:hidden divide-y divide-brand-blue-light/10">
+                    @foreach($categories as $cat)
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-lg bg-slate-900 border border-brand-blue-light/60 flex items-center justify-center text-brand-gold shrink-0">
+                                        @include('partials.category-icon', [
+                                            'icon' => $cat->icon,
+                                            'class' => 'w-4 h-4',
+                                            'strokeWidth' => '1.5',
+                                        ])
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h5 class="font-semibold text-white text-sm truncate">{{ $cat->name }}</h5>
+                                        <span class="text-[11px] font-mono text-slate-400">{{ $cat->products_count }} {{ \Illuminate\Support\Str::plural('Product', $cat->products_count) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            @if($cat->description)
+                                <p class="text-xs text-slate-400 line-clamp-2">{{ $cat->description }}</p>
+                            @endif
+                            <div class="flex items-center gap-2 pt-1">
+                                <a href="{{ route('owner.categories.index', ['edit_id' => $cat->id]) }}" class="flex-1 text-center text-xs bg-slate-900 border border-brand-blue-light hover:border-brand-gold text-slate-300 hover:text-brand-gold font-bold px-3 py-2 rounded-lg transition-all duration-300">
+                                    Edit
+                                </a>
+                                <form action="{{ route('owner.categories.destroy', $cat->id) }}" method="POST" class="flex-1"
+                                      data-confirm="Deleting this category will permanently delete all {{ $cat->products_count }} associated product(s). Are you sure you want to continue?"
+                                      data-confirm-title="Delete Category"
+                                      data-confirm-item="{{ $cat->name }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full text-xs bg-red-950/20 border border-red-900/50 hover:bg-red-900 text-red-300 hover:text-white font-bold px-3 py-2 rounded-lg transition-all duration-300 cursor-pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-900/60 border-b border-brand-blue-light/20 text-slate-400 text-xs uppercase font-semibold">
@@ -139,7 +180,7 @@
                     </select>
 
                     <!-- Visual Quick Icon Picker Grid -->
-                    <div id="category-icon-grid" class="grid grid-cols-6 gap-2 mt-3">
+                    <div id="category-icon-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-3">
                         @foreach($categoryIcons as $ic)
                             <button type="button"
                                     data-pick-icon="{{ $ic->slug }}"

@@ -8,8 +8,8 @@
 <div class="space-y-6">
 
     <!-- Filters Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-4 bg-brand-blue-dark/20 border border-brand-blue-light/20 p-4 rounded-xl">
-        <div class="flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4 bg-brand-blue-dark/20 border border-brand-blue-light/20 p-4 rounded-xl">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <a href="{{ route('owner.inquiries.index', ['filter' => 'all']) }}" 
                class="px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-300 {{ $filter === 'all' ? 'bg-brand-gold text-slate-950 font-bold' : 'text-slate-400 hover:bg-brand-blue-light/20 hover:text-white' }}">
                 All Messages
@@ -48,13 +48,13 @@
     @else
         <div class="space-y-4">
             @foreach($inquiries as $inq)
-                <div class="bg-glass-card border rounded-2xl p-6 transition-all duration-300 relative overflow-hidden group {{ !$inq->is_read ? 'border-brand-gold bg-brand-gold/[0.02] shadow-[0_0_15px_rgba(255,178,0,0.05)]' : 'border-brand-blue-light/20' }}">
+                <div class="bg-glass-card border rounded-2xl p-4 sm:p-6 transition-all duration-300 relative overflow-hidden group {{ !$inq->is_read ? 'border-brand-gold bg-brand-gold/[0.02] shadow-[0_0_15px_rgba(255,178,0,0.05)]' : 'border-brand-blue-light/20' }}">
                     
                     <!-- Header -->
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10 border-b border-brand-blue-light/10 pb-4 mb-4">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-lg font-bold text-white">{{ $inq->name }}</h3>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-lg font-bold text-white break-words">{{ $inq->name }}</h3>
                                 @if(!$inq->is_read)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-[10px] font-bold uppercase tracking-wider">
                                         New Message
@@ -63,20 +63,20 @@
                             </div>
                             
                             <div class="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-400 mt-1">
-                                <span class="flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                <span class="flex items-center gap-1 break-all">
+                                    <svg class="w-3.5 h-3.5 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                                     {{ $inq->email }}
                                 </span>
                                 @if($inq->phone)
                                     <span class="flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                        <svg class="w-3.5 h-3.5 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
                                         {{ $inq->phone }}
                                     </span>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 shrink-0">
+                        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
                             <!-- Toggle Read Form -->
                             <form action="{{ route('owner.inquiries.toggle-read', $inq->id) }}" method="POST">
                                 @csrf
@@ -107,12 +107,12 @@
                     </div>
 
                     <!-- Body -->
-                    <div class="relative z-10 text-slate-300 text-sm leading-relaxed whitespace-pre-line bg-slate-950/40 p-5 border border-brand-blue-light/10 rounded-xl">
+                    <div class="relative z-10 text-slate-300 text-sm leading-relaxed whitespace-pre-line break-words bg-slate-950/40 p-4 sm:p-5 border border-brand-blue-light/10 rounded-xl">
                         {{ $inq->message }}
                     </div>
 
                     <!-- Footer Details -->
-                    <div class="flex justify-between items-center text-[10px] text-slate-500 font-mono mt-4 relative z-10">
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-[10px] text-slate-500 font-mono mt-4 relative z-10">
                         <span>INQUIRY ID: #{{ str_pad($inq->id, 5, '0', STR_PAD_LEFT) }}</span>
                         <span>SUBMITTED AT: {{ $inq->created_at->setTimezone('Asia/Colombo')->format('Y-m-d h:i A') }}</span>
                     </div>

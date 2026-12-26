@@ -9,7 +9,7 @@
     <div class="absolute top-1/4 left-1/4 w-80 h-80 bg-brand-gold/5 rounded-full blur-3xl"></div>
     <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-brand-blue-light/10 rounded-full blur-3xl"></div>
 
-    <div class="max-w-md w-full space-y-8 bg-brand-blue-dark/40 border border-brand-blue-light/35 p-8 rounded-2xl backdrop-blur-md relative z-10">
+    <div class="max-w-md w-full space-y-8 bg-brand-blue-dark/40 border border-brand-blue-light/35 p-6 sm:p-8 rounded-2xl backdrop-blur-md relative z-10">
         <div>
             <div class="mx-auto w-16 h-16 bg-slate-900 border-2 border-brand-gold flex items-center justify-center rounded-xl shadow-lg relative overflow-hidden">
                 <span class="font-serif font-bold text-3xl text-white">B<span class="text-brand-gold">T</span></span>

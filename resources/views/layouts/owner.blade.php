@@ -177,18 +177,18 @@
     </aside>
 
     <!-- Main Wrapper (lg:pl-64 offsets content from the fixed sidebar on large displays) -->
-    <div class="lg:pl-64 min-h-screen flex flex-col">
+    <div class="lg:pl-64 min-h-screen flex flex-col min-w-0">
         <!-- Main Content Area -->
-        <main class="flex-grow p-4 md:p-8 lg:p-10 bg-slate-950 min-h-0">
+        <main class="flex-grow p-4 sm:p-6 md:p-8 lg:p-10 bg-slate-950 min-h-0 min-w-0">
             <!-- Breadcrumbs / Top header info -->
-            <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-brand-blue-light/10 pb-6">
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-serif font-bold text-white tracking-wide">
+            <div class="mb-6 sm:mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-brand-blue-light/10 pb-5 sm:pb-6">
+                <div class="min-w-0">
+                    <h1 class="text-2xl md:text-3xl font-serif font-bold text-white tracking-wide break-words">
                         @yield('header_title', 'Owner Dashboard')
                     </h1>
                     <p class="text-slate-400 text-xs mt-1">@yield('header_subtitle', 'Manage catalog products and configuration parameters')</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
                     <!-- Notification Bell for Low Stock Alerts -->
                     <div class="relative" id="header-low-stock-bell-wrap">
                         <button type="button"
@@ -207,7 +207,7 @@
 
                         <!-- Quick Alerts Dropdown -->
                         <div id="low-stock-bell-menu"
-                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#0d1526] border border-[#1e293b] rounded-2xl shadow-2xl z-50 overflow-hidden">
+                             class="hidden fixed inset-x-3 top-16 sm:inset-auto sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-[#0d1526] border border-[#1e293b] rounded-2xl shadow-2xl z-50 overflow-hidden">
                             <div class="px-4 py-3 border-b border-[#1e293b] bg-slate-900/70 flex items-center justify-between">
                                 <span class="text-xs font-bold uppercase tracking-wider text-white">Low Stock Alerts</span>
                                 <span id="header-bell-summary-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ ($headerLowStockCount ?? 0) > 0 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/35' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' }}">
@@ -290,6 +290,64 @@
                 backdrop.classList.add('hidden');
             }
         }
+
+        // Convert wide Admin tables labeled .admin-responsive-table into stacked mobile cards (< 768px)
+        document.addEventListener('DOMContentLoaded', function () {
+            function hydrateResponsiveTable(table) {
+                const ths = Array.from(table.querySelectorAll('thead th'));
+                if (!ths.length) return;
+
+                const labels = ths.map(th =>
+                    (th.getAttribute('data-mobile-label') || th.textContent || '')
+                        .replace(/\s*\([^)]*\)/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim()
+                );
+
+                const applyRows = () => {
+                    table.querySelectorAll('tbody tr').forEach(tr => {
+                        const tds = Array.from(tr.children);
+                        if (tds.length === 1 && tds[0].hasAttribute('colspan')) {
+                            tr.classList.add('mobile-empty-row');
+                            return;
+                        }
+                        tr.classList.remove('mobile-empty-row');
+                        tds.forEach((td, idx) => {
+                            if (idx === 0) {
+                                td.setAttribute('data-mobile-cell', 'primary');
+                                td.removeAttribute('data-label');
+                                return;
+                            }
+                            const lbl = labels[idx] || '';
+                            const isActionCol = /^(actions?|details \/ actions)$/i.test(lbl) || (idx === ths.length - 1 && ths[idx].classList.contains('text-right'));
+                            if (isActionCol) {
+                                td.setAttribute('data-mobile-cell', 'actions');
+                                td.removeAttribute('data-label');
+                            } else if (lbl) {
+                                td.setAttribute('data-label', lbl);
+                                if (!td.querySelector(':scope > .mobile-cell-value')) {
+                                    const wrap = document.createElement('div');
+                                    wrap.className = 'mobile-cell-value';
+                                    while (td.firstChild) {
+                                        wrap.appendChild(td.firstChild);
+                                    }
+                                    td.appendChild(wrap);
+                                }
+                            }
+                        });
+                    });
+                };
+
+                applyRows();
+                const tbody = table.querySelector('tbody');
+                if (tbody && !tbody.dataset.responsiveObserved) {
+                    tbody.dataset.responsiveObserved = 'true';
+                    new MutationObserver(applyRows).observe(tbody, { childList: true });
+                }
+            }
+
+            document.querySelectorAll('table.admin-responsive-table').forEach(hydrateResponsiveTable);
+        });
 
         // Global Admin Custom Dark Dropdown Enhancer
         (function () {
@@ -407,8 +465,11 @@
 
                 function positionAndOpenMenu() {
                     const rect = trigger.getBoundingClientRect();
-                    menu.style.width = rect.width + 'px';
-                    menu.style.left = rect.left + 'px';
+                    const viewportW = window.innerWidth;
+                    const menuWidth = Math.min(Math.max(rect.width, 140), viewportW - 16);
+                    const clampedLeft = Math.min(Math.max(8, rect.left), viewportW - menuWidth - 8);
+                    menu.style.width = menuWidth + 'px';
+                    menu.style.left = clampedLeft + 'px';
 
                     menu.classList.remove('hidden');
                     const menuHeight = Math.min(menu.scrollHeight, 240);

@@ -30,10 +30,39 @@
             @endif
         </div>
 
+        @php
+            $activeFilterCount = (request('category') ? 1 : 0)
+                + (request('min_price') ? 1 : 0)
+                + (request('max_price') ? 1 : 0)
+                + (request('in_stock') == '1' ? 1 : 0)
+                + (request('pre_order') == '1' ? 1 : 0)
+                + (request('featured') == '1' ? 1 : 0);
+        @endphp
+
+        <!-- Mobile / Tablet Filter Accordion Toggle -->
+        <div class="lg:hidden mb-4">
+            <button type="button" id="mobile-catalog-filter-toggle"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-brand-blue-dark/40 border border-brand-blue-light/30 text-white text-sm font-semibold transition-colors hover:border-brand-gold/50 cursor-pointer"
+                    aria-expanded="false" aria-controls="catalog-filter-aside">
+                <span class="inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                    </svg>
+                    <span>Filters and Availability</span>
+                    @if($activeFilterCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-gold text-slate-950">{{ $activeFilterCount }}</span>
+                    @endif
+                </span>
+                <svg id="mobile-catalog-filter-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
             
             <!-- Sidebar: Advanced Filter Form -->
-            <aside class="space-y-6">
+            <aside id="catalog-filter-aside" class="hidden lg:block space-y-6">
                 <form action="{{ route('products.index') }}" method="GET" class="space-y-6">
                     <!-- Maintain active search query -->
                     @if(request('search'))
@@ -133,13 +162,29 @@
                         document.getElementById('filter-category').value = slug;
                         document.getElementById('filter-category').form.submit();
                     }
+
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const toggleBtn = document.getElementById('mobile-catalog-filter-toggle');
+                        const asideEl = document.getElementById('catalog-filter-aside');
+                        const chevronEl = document.getElementById('mobile-catalog-filter-chevron');
+                        if (toggleBtn && asideEl) {
+                            toggleBtn.addEventListener('click', function () {
+                                const isHidden = asideEl.classList.contains('hidden');
+                                asideEl.classList.toggle('hidden', !isHidden);
+                                toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                                if (chevronEl) {
+                                    chevronEl.classList.toggle('rotate-180', isHidden);
+                                }
+                            });
+                        }
+                    });
                 </script>
             </aside>
 
             <!-- Products List -->
             <div class="lg:col-span-3">
                 @if($products->isEmpty())
-                    <div class="bg-brand-blue-dark/20 border border-brand-blue-light/10 text-center py-20 rounded-xl">
+                    <div class="bg-brand-blue-dark/20 border border-brand-blue-light/10 text-center py-20 rounded-xl px-4">
                         <svg class="w-16 h-16 text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <h3 class="text-xl font-serif font-bold text-white mb-2">No Products Found</h3>
                         <p class="text-slate-400 text-sm">We couldn't find any products matching your selection.</p>
@@ -148,7 +193,7 @@
                         </a>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach($products as $product)
                             @include('partials.product-card', [
                                 'product' => $product,

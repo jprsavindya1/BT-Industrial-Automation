@@ -75,7 +75,7 @@
                 <a href="{{ route('products.index', ['category' => $product->category->slug]) }}" class="hover:text-brand-gold transition-colors">{{ $product->category->name }}</a>
             @endif
             <span class="text-slate-600">&rsaquo;</span>
-            <span class="text-slate-200 font-medium truncate max-w-xs sm:max-w-md">{{ $product->name }}</span>
+            <span class="text-slate-200 font-medium truncate max-w-[190px] sm:max-w-md">{{ $product->name }}</span>
         </nav>
 
         <!-- Main 2-Column Product Layout -->
@@ -85,7 +85,7 @@
             <div class="lg:col-span-6 space-y-6">
 
                 <!-- Main Image Viewer -->
-                <div class="relative bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden aspect-square flex items-center justify-center p-8 md:p-12 shadow-xl">
+                <div class="relative bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden aspect-square flex items-center justify-center p-5 sm:p-8 md:p-12 shadow-xl">
                     <div class="absolute inset-0 bg-dot-grid-lg opacity-60 pointer-events-none"></div>
 
                     <div id="main-preview-image-wrap" class="relative z-10 w-full h-full flex items-center justify-center rounded-xl overflow-hidden {{ $initialImage ? '' : 'hidden' }}">
@@ -155,7 +155,7 @@
             <div class="lg:col-span-6 space-y-6">
 
                 <!-- Purchase & Configuration Card -->
-                <div class="bg-[#111827] border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
+                <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 sm:p-6 md:p-8 shadow-xl">
 
                     <!-- Category & Stock Status -->
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -287,7 +287,7 @@
                                 aria-selected="true"
                                 data-detail-tab="info"
                                 onclick="switchProductDetailTab('info')"
-                                class="detail-tab-btn py-4 px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-gold border-b-2 border-brand-gold transition-colors cursor-pointer">
+                                class="detail-tab-btn py-3.5 sm:py-4 px-2 sm:px-4 text-[11px] sm:text-sm font-bold uppercase tracking-wider text-brand-gold border-b-2 border-brand-gold transition-colors cursor-pointer">
                             PRODUCT INFO
                         </button>
                         <button type="button"
@@ -295,7 +295,7 @@
                                 aria-selected="false"
                                 data-detail-tab="services"
                                 onclick="switchProductDetailTab('services')"
-                                class="detail-tab-btn py-4 px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white border-b-2 border-transparent transition-colors cursor-pointer">
+                                class="detail-tab-btn py-3.5 sm:py-4 px-2 sm:px-4 text-[11px] sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white border-b-2 border-transparent transition-colors cursor-pointer">
                             SERVICES INCLUDE
                         </button>
                     </div>
@@ -357,13 +357,13 @@
                                     <span class="w-1.5 h-4 rounded-full bg-brand-gold"></span>
                                     Technical Specifications
                                 </h3>
-                                <div class="border border-slate-800 rounded-xl overflow-hidden">
+                                <div class="border border-slate-800 rounded-xl overflow-x-auto">
                                     <table class="w-full text-left text-xs sm:text-sm">
                                         <tbody class="divide-y divide-slate-800">
                                             @foreach($specifications as $label => $value)
                                                 <tr class="{{ $loop->even ? 'bg-[#0a101d]/80' : 'bg-[#0d1526]' }}">
-                                                    <td class="px-4 py-3 text-slate-400 font-medium w-2/5">{{ $label }}</td>
-                                                    <td class="px-4 py-3 text-white font-mono font-semibold">{{ $value }}</td>
+                                                    <td class="px-3.5 sm:px-4 py-3 text-slate-400 font-medium w-2/5 break-words">{{ $label }}</td>
+                                                    <td class="px-3.5 sm:px-4 py-3 text-white font-mono font-semibold break-words">{{ $value }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -446,8 +446,8 @@
                 </div>
 
                 <!-- Direct Call Info Card -->
-                <div class="bg-[#111827] border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
-                    <div class="flex items-center gap-4">
+                <div class="bg-[#111827] border border-slate-800 p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
                         <div class="w-11 h-11 bg-[#0a101d] rounded-full flex items-center justify-center text-brand-gold border border-brand-gold/30 shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
@@ -458,7 +458,7 @@
                             <p class="text-xs text-slate-400">Contact our engineering sales desk directly</p>
                         </div>
                     </div>
-                    <a href="tel:+94703850140" class="text-brand-gold font-mono font-bold text-sm hover:underline">
+                    <a href="tel:+94703850140" class="text-brand-gold font-mono font-bold text-sm hover:underline shrink-0 pl-14 sm:pl-0">
                         +94 70 385 0140
                     </a>
                 </div>
@@ -470,7 +470,7 @@
         @if(!$relatedProducts->isEmpty())
             <div class="pt-12 border-t border-slate-800/80">
                 <h3 class="text-2xl font-serif font-bold text-white mb-8">Related Components</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach($relatedProducts as $rel)
                         @include('partials.product-card', [
                             'product' => $rel,

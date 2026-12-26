@@ -5,10 +5,10 @@
 @section('header_subtitle', 'Manage repair tickets, diagnostics, quotes, and service status')
 
 @section('header_actions')
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
         <button type="button" id="btn-manage-device-types"
-                class="px-4 py-2.5 bg-[#111827] hover:bg-slate-800 border border-[#1e293b] hover:border-amber-500/60 text-slate-200 font-semibold text-sm rounded-xl transition-all duration-300 inline-flex items-center gap-2 cursor-pointer">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2.5 bg-[#111827] hover:bg-slate-800 border border-[#1e293b] hover:border-amber-500/60 text-slate-200 font-semibold text-xs sm:text-sm rounded-xl transition-all duration-300 inline-flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
             </svg>
             <span>Manage Device Types</span>
@@ -16,7 +16,7 @@
         </button>
 
         <button type="button" id="btn-new-repair-job"
-                class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-amber-500/15 inline-flex items-center gap-2 cursor-pointer">
+                class="w-full sm:w-auto justify-center whitespace-nowrap px-4 sm:px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-all duration-300 shadow-lg shadow-amber-500/15 inline-flex items-center gap-2 cursor-pointer">
             <span>+</span>
             <span>New Repair Job</span>
         </button>
@@ -65,10 +65,10 @@
                    class="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors">
         </form>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar pb-1 lg:flex-wrap lg:pb-0">
             @foreach(['All', 'Pending', 'Diagnosing', 'In Repair', 'Ready', 'Completed'] as $st)
                 <a href="{{ route('owner.repairs.index', ['status' => $st, 'search' => $search]) }}"
-                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 {{ $status === $st ? 'bg-amber-500/15 border border-amber-500/60 text-amber-400' : 'bg-slate-900 border border-slate-700/70 text-slate-300 hover:border-slate-500 hover:text-white' }}">
+                   class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 {{ $status === $st ? 'bg-amber-500/15 border border-amber-500/60 text-amber-400' : 'bg-slate-900 border border-slate-700/70 text-slate-300 hover:border-slate-500 hover:text-white' }}">
                     {{ $st }}
                 </a>
             @endforeach
@@ -77,7 +77,72 @@
 
     <!-- Repair Jobs Data Table -->
     <div class="bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
+        <!-- Mobile Card View (< md) -->
+        <div class="md:hidden divide-y divide-[#1e293b]">
+            @forelse($repairs as $job)
+                @php
+                    $pillClassesMob = match($job->status) {
+                        'Pending' => 'bg-slate-800 text-slate-300 border-slate-600',
+                        'Diagnosing' => 'bg-blue-950/70 text-blue-300 border-blue-500/40',
+                        'In Repair' => 'bg-amber-950/70 text-amber-300 border-amber-500/40',
+                        'Ready' => 'bg-green-950/70 text-green-300 border-green-500/40',
+                        'Completed' => 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40',
+                        default => 'bg-slate-800 text-slate-300 border-slate-600',
+                    };
+                @endphp
+                <div class="p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-mono font-semibold text-white text-sm flex items-center gap-1.5">
+                                <span>{{ $job->job_id }}</span>
+                                @if($job->show_on_website && $job->status === 'Completed')
+                                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400" title="Featured on Website"></span>
+                                @endif
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">{{ $job->client_name }} &bull; {{ $job->phone }}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 {{ $pillClassesMob }}">
+                            {{ $job->status }}
+                        </span>
+                    </div>
+
+                    <div class="bg-slate-900/60 border border-[#1e293b] rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-slate-100">{{ $job->brand_model }}</span>
+                            <span class="text-xs font-semibold text-amber-400 shrink-0">
+                                {{ $job->estimated_cost !== null ? 'LKR ' . number_format((float) $job->estimated_cost, 0) : 'Pending' }}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-400">{{ $job->displayDeviceType() }}{{ $job->power_rating ? ' • ' . $job->power_rating : '' }}</div>
+                        <p class="text-xs text-slate-300 line-clamp-2 pt-0.5">{{ $job->fault_description }}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                onclick="document.getElementById('repair-edit-trigger-{{ $job->id }}')?.click()"
+                                class="flex-1 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-bold text-slate-200 cursor-pointer">
+                            Edit Ticket
+                        </button>
+                        <form action="{{ route('owner.repairs.destroy', $job->id) }}" method="POST" class="flex-1"
+                              data-confirm="Are you sure you want to permanently delete repair job {{ $job->job_id }}?"
+                              data-confirm-title="Delete Repair Job"
+                              data-confirm-item="{{ $job->job_id }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="w-full py-2 rounded-lg bg-rose-950/30 border border-rose-900/50 text-rose-300 text-xs font-bold cursor-pointer">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-slate-500 text-sm">
+                    No repair jobs found.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-[#1e293b] text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-900/50">
@@ -131,6 +196,7 @@
                             <td class="py-4 px-5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-3">
                                     <button type="button"
+                                            id="repair-edit-trigger-{{ $job->id }}"
                                             class="btn-edit-repair text-xs font-medium text-slate-300 hover:text-amber-400 inline-flex items-center gap-1 cursor-pointer transition-colors"
                                             data-job="{{ json_encode([
                                                 'id' => $job->id,

@@ -22,31 +22,31 @@
     </div>
 
     <!-- Decorative background elements -->
-    <div class="absolute top-1/4 left-1/10 w-96 h-96 bg-brand-gold/5 rounded-full blur-3xl z-10 pointer-events-none"></div>
-    <div class="absolute bottom-10 right-1/10 w-96 h-96 bg-brand-blue-light/10 rounded-full blur-3xl z-10 pointer-events-none"></div>
+    <div class="absolute top-1/4 left-1/10 w-64 h-64 sm:w-96 sm:h-96 bg-brand-gold/5 rounded-full blur-3xl z-10 pointer-events-none"></div>
+    <div class="absolute bottom-10 right-1/10 w-64 h-64 sm:w-96 sm:h-96 bg-brand-blue-light/10 rounded-full blur-3xl z-10 pointer-events-none"></div>
 
     <div class="container mx-auto px-4 relative z-20 text-center max-w-4xl">
-        <div class="hero-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-xs font-semibold uppercase tracking-widest mb-6 transition-all duration-300">
-            <svg class="w-3.5 h-3.5 animate-pulse" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+        <div class="hero-badge inline-flex items-center gap-2 max-w-full px-3 sm:px-3.5 py-1.5 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-[10px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest mb-6 transition-all duration-300">
+            <svg class="w-3.5 h-3.5 animate-pulse shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                 <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path>
             </svg>
-            Industrial Automation and Energy Solutions
+            <span>Industrial Automation and Energy Solutions</span>
         </div>
         
-        <h2 class="hero-title-main text-4xl md:text-6xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
-            Engineering the Future of <br>
+        <h2 class="hero-title-main text-3xl sm:text-4xl md:text-6xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
+            Engineering the Future of <br class="hidden sm:inline">
             <span class="hero-title-gradient">Automation and Power</span>
         </h2>
         
-        <p class="hero-subtitle text-slate-400 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
+        <p class="hero-subtitle text-slate-400 text-base sm:text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
             Providing high-quality PLCs, industrial sensors, solar panel configurations, and custom robotic solutions to empower Sri Lankan industries.
         </p>
 
-        <div class="flex flex-wrap justify-center gap-4">
-            <a href="{{ route('products.index') }}" class="px-8 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold rounded-full transition-all duration-300 shadow-lg shadow-brand-gold/20 transform hover:-translate-y-0.5">
+        <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+            <a href="{{ route('products.index') }}" class="w-full sm:w-auto px-8 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold rounded-full transition-all duration-300 shadow-lg shadow-brand-gold/20 transform hover:-translate-y-0.5 text-center">
                 Explore Catalog
             </a>
-            <a href="{{ route('contact') }}" class="px-8 py-3 bg-brand-blue-light/20 hover:bg-brand-blue-light/40 border border-brand-blue-light text-white font-semibold rounded-full transition-all duration-300 transform hover:-translate-y-0.5">
+            <a href="{{ route('contact') }}" class="w-full sm:w-auto px-8 py-3 bg-brand-blue-light/20 hover:bg-brand-blue-light/40 border border-brand-blue-light text-white font-semibold rounded-full transition-all duration-300 transform hover:-translate-y-0.5 text-center">
                 Contact Engineering
             </a>
         </div>
@@ -159,8 +159,8 @@
 <!-- Software Downloads Banner Section -->
 <section class="py-10 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 [html[data-theme='light']_&]:from-slate-100 [html[data-theme='light']_&]:via-white [html[data-theme='light']_&]:to-slate-100 border-b border-brand-blue-light/20 relative overflow-hidden">
     <div class="container mx-auto px-4 relative z-10">
-        <div class="bg-glass-card rounded-3xl border border-brand-gold/30 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-            <div class="flex items-center gap-5">
+        <div class="bg-glass-card rounded-3xl border border-brand-gold/30 p-5 sm:p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-5 md:gap-6 shadow-xl text-center md:text-left">
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
                 <div class="w-14 h-14 rounded-2xl bg-brand-gold/15 border border-brand-gold/40 flex items-center justify-center text-brand-gold shrink-0">
                     <svg class="w-7 h-7 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -172,7 +172,7 @@
                     <p class="text-slate-400 [html[data-theme='light']_&]:text-slate-600 text-xs md:text-sm mt-1">Download official Coolmay, FX3U, and TK HMI software and drivers 100% free directly from BT Industrial.</p>
                 </div>
             </div>
-            <a href="{{ route('downloads') }}" class="px-8 py-3.5 bg-brand-gold hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/20 shrink-0 transform hover:-translate-y-0.5">
+            <a href="{{ route('downloads') }}" class="w-full md:w-auto text-center px-8 py-3.5 bg-brand-gold hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/20 shrink-0 transform hover:-translate-y-0.5">
                 Access Software Hub
             </a>
         </div>
@@ -189,7 +189,7 @@
             <div class="w-16 h-1 bg-brand-gold mx-auto mt-4 rounded"></div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
             @foreach($categories as $cat)
                 <a href="{{ route('products.index', ['category' => $cat->slug]) }}" 
                    class="bg-glass-card hover-glass-card p-6 rounded-xl text-center flex flex-col items-center justify-between group">
@@ -216,17 +216,17 @@
 <section class="py-20 bg-slate-900 border-t border-b border-brand-blue-light/10">
     <div class="container mx-auto px-4">
         
-        <div class="flex flex-col md:flex-row items-center justify-between mb-12">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 md:mb-12 gap-4">
             <div>
-                <h2 class="text-3xl font-serif font-bold text-white mb-2">Featured Components</h2>
-                <p class="text-slate-400">High-demand controllers, sensors, and power units in stock.</p>
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mb-2">Featured Components</h2>
+                <p class="text-slate-400 text-sm sm:text-base">High-demand controllers, sensors, and power units in stock.</p>
             </div>
-            <a href="{{ route('products.index') }}" class="mt-4 md:mt-0 px-6 py-2.5 rounded-full border border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-slate-950 font-semibold transition-all duration-300 text-sm">
+            <a href="{{ route('products.index') }}" class="px-6 py-2.5 rounded-full border border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-slate-950 font-semibold transition-all duration-300 text-sm shrink-0">
                 View All Products &rarr;
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             @foreach($featuredProducts as $product)
                 @include('partials.product-card', [
                     'product' => $product,
@@ -242,7 +242,7 @@
 </section>
 
 <!-- Client Testimonials Section -->
-<section class="py-20 bg-slate-900 border-t border-b border-brand-blue-light/10">
+<section class="py-16 md:py-20 bg-slate-900 border-t border-b border-brand-blue-light/10 overflow-hidden">
     <div class="container mx-auto px-4">
         
         <div class="text-center mb-16">
@@ -309,7 +309,7 @@
 
             <!-- Collapsible Glass Form Container -->
             <div id="review-form-container" class="max-h-0 overflow-hidden transition-all duration-500 ease-in-out mt-8 max-w-xl mx-auto text-left">
-                <div class="bg-glass-card p-8 rounded-2xl border border-brand-blue-light/35 shadow-2xl relative">
+                <div class="bg-glass-card p-5 sm:p-8 rounded-2xl border border-brand-blue-light/35 shadow-2xl relative">
                     <h3 class="text-xl font-serif font-bold text-white mb-6 border-b border-brand-blue-light/25 pb-3">Submit Your Review</h3>
                     
                     <form action="{{ route('testimonials.store') }}" method="POST" class="space-y-4">
@@ -634,9 +634,9 @@
                 </svg>
             </div>
 
-            <div class="relative mt-4 sm:mt-5 flex justify-between items-center text-[10px] sm:text-xs font-mono text-slate-500">
+            <div class="relative mt-4 sm:mt-5 flex flex-wrap justify-between items-center gap-2 text-[9px] sm:text-xs font-mono text-slate-500">
                 <span>BT INDUSTRIAL AUTOMATION &copy; 2026</span>
-                <span class="inline-flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 shrink-0">
                     <span>STATUS: ACTIVE</span>
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 anim-status-dot"></span>
                 </span>

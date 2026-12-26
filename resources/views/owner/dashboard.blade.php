@@ -15,7 +15,7 @@
 <div class="space-y-8">
 
     <!-- Stats Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
 
         <!-- Total Products Card -->
         <div class="bg-glass-card hover-glass-card p-5 rounded-2xl relative overflow-hidden group">
@@ -139,7 +139,7 @@
 
         @if($lowStockAlerts->isNotEmpty())
             <div class="overflow-x-auto" id="alerts-table-wrap">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse admin-responsive-table">
                     <thead>
                         <tr class="bg-slate-900/60 border-b border-[#1e293b] text-slate-400 text-[11px] uppercase font-semibold tracking-wider">
                             <th class="py-3.5 px-6">Product</th>
@@ -208,7 +208,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse admin-responsive-table">
                     <thead>
                         <tr class="bg-slate-900/60 border-b border-brand-blue-light/20 text-slate-400 text-xs uppercase font-semibold">
                             <th class="py-4 px-6">Product</th>
@@ -264,7 +264,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse admin-responsive-table">
                     <thead>
                         <tr class="bg-slate-900/60 border-b border-brand-blue-light/20 text-slate-400 text-xs uppercase font-semibold">
                             <th class="py-4 px-6">Sender</th>

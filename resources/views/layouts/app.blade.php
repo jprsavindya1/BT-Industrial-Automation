@@ -43,20 +43,20 @@
 
     <!-- Header Navigation -->
     <header class="bg-brand-blue-dark/95 backdrop-blur-md border-b border-brand-blue-light/50 sticky top-0 z-50 transition-all duration-300">
-        <div class="container mx-auto px-4 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
+        <div class="container mx-auto px-4 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-5">
             
-            <!-- Top Row: Logo & Mobile Burger Toggle -->
-            <div class="flex items-center justify-between w-full md:w-auto shrink-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <img src="{{ asset('logo-monogram.png') }}" alt="BT Logo" class="w-10 h-10 object-contain">
-                    <div class="flex flex-col">
-                        <h1 class="font-serif font-bold text-lg tracking-wide text-white leading-tight">BT INDUSTRIAL</h1>
-                        <p class="text-[10px] font-sans tracking-[0.2em] text-slate-400 font-semibold uppercase leading-none">Automation Sri Lanka</p>
+            <!-- Top Row: Logo & Mobile/Tablet Burger Toggle -->
+            <div class="flex items-center justify-between w-full lg:w-auto shrink-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+                    <img src="{{ asset('logo-monogram.png') }}" alt="BT Logo" class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0">
+                    <div class="flex flex-col min-w-0">
+                        <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-white leading-tight truncate">BT INDUSTRIAL</h1>
+                        <p class="text-[9px] sm:text-[10px] font-sans tracking-[0.18em] sm:tracking-[0.2em] text-slate-400 font-semibold uppercase leading-none truncate">Automation Sri Lanka</p>
                     </div>
                 </a>
 
-                <!-- Mobile Hamburger Toggle Button -->
-                <button type="button" id="mobile-menu-toggle" class="md:hidden p-2 rounded-xl bg-brand-blue-light/20 text-slate-300 hover:text-white border border-brand-blue-light/40 focus:outline-none transition-all duration-300" aria-label="Toggle Navigation Menu">
+                <!-- Mobile & Tablet Hamburger Toggle Button -->
+                <button type="button" id="mobile-menu-toggle" class="lg:hidden p-2 rounded-xl bg-brand-blue-light/20 text-slate-300 hover:text-white border border-brand-blue-light/40 focus:outline-none transition-all duration-300 shrink-0" aria-label="Toggle Navigation Menu">
                     <svg id="hamburger-open-icon" class="w-6 h-6 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
@@ -67,9 +67,9 @@
             </div>
 
             <!-- Collapsible Menu Container -->
-            <div id="mobile-menu-container" class="hidden md:flex flex-col md:flex-row items-center justify-between w-full gap-4 md:gap-6">
+            <div id="mobile-menu-container" class="hidden lg:flex flex-col lg:flex-row items-stretch lg:items-center justify-between w-full gap-4 lg:gap-5 min-w-0">
                 <!-- Search Bar inside menu -->
-                <div class="w-full md:max-w-md lg:max-w-lg relative mt-2 md:mt-0 mx-auto">
+                <div class="w-full lg:max-w-xs xl:max-w-md relative mt-1 lg:mt-0 lg:mx-auto">
                     <form action="{{ route('products.index') }}" method="GET" class="relative">
                         <input id="header-search-input" type="text" name="search" placeholder="Search components (PLC, Solar, Sensor)..." 
                                value="{{ request('search') }}" autocomplete="off"
@@ -87,8 +87,8 @@
                     </div>
                 </div>
 
-                <!-- Nav Menu Links (Single Line, Never Wraps) -->
-                <nav class="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-5 lg:gap-7 shrink-0 whitespace-nowrap mt-3 md:mt-0 border-t border-brand-blue-light/20 md:border-none pt-3 md:pt-0">
+                <!-- Nav Menu Links (Single Line on Desktop, Stacked Touch Links on Mobile/Tablet) -->
+                <nav class="flex flex-col lg:flex-row items-stretch lg:items-center w-full lg:w-auto gap-2 lg:gap-4 xl:gap-6 shrink-0 lg:whitespace-nowrap mt-1 lg:mt-0 border-t border-brand-blue-light/20 lg:border-none pt-3 lg:pt-0">
                     <a href="{{ route('home') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('home') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Home</a>
                     <a href="{{ route('products.index') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('products.index') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">Products Catalog</a>
                     <a href="{{ route('vfd-repair') }}" class="w-full md:w-auto py-1 md:py-0 text-sm font-medium tracking-wide gold-underline whitespace-nowrap {{ request()->routeIs('vfd-repair') ? 'text-brand-gold font-semibold' : 'text-slate-200 hover:text-white' }}">VFD Repair</a>
@@ -168,9 +168,9 @@
 
         </div>
 
-        <div class="container mx-auto px-4 border-t border-brand-blue-light/20 footer-divider pt-6 mt-6 flex flex-col md:flex-row items-center justify-between text-xs pl-20 md:pl-24">
+        <div class="container mx-auto px-4 border-t border-brand-blue-light/20 footer-divider pt-6 mt-6 pb-16 md:pb-0 flex flex-col md:flex-row items-center justify-between text-xs text-center md:text-left gap-2">
             <p>&copy; {{ date('Y') }} BT Industrial Automation. All Rights Reserved.</p>
-            <p class="mt-2 md:mt-0 text-slate-500">Designed with passion for premium engineering.</p>
+            <p class="text-slate-500">Designed with passion for premium engineering.</p>
         </div>
     </footer>
 

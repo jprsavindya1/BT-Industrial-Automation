@@ -95,7 +95,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse admin-responsive-table">
                     <thead>
                         <tr class="bg-slate-900/70 border-b border-[#1e293b] text-slate-400 text-[11px] uppercase font-semibold tracking-wider">
                             <th class="py-4 px-5">Product</th>

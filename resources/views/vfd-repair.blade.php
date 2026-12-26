@@ -22,8 +22,8 @@
                     CERTIFIED REPAIR AND DIAGNOSTICS CENTER
                 </span>
 
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-serif font-bold tracking-tight text-white leading-tight mb-5">
-                    VFD and Inverter Repair<br>
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-serif font-bold tracking-tight text-white leading-tight mb-5">
+                    VFD and Inverter Repair<br class="hidden sm:inline">
                     <span class="text-amber-400">and Diagnostics</span>
                 </h1>
 
@@ -32,22 +32,22 @@
                 </p>
 
                 <!-- Inline Trust Row -->
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-300 mb-8">
+                <div class="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-300 mb-8">
                     <span class="inline-flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         All Major Brands
                     </span>
-                    <span class="text-slate-600">&bull;</span>
+                    <span class="text-slate-600 hidden sm:inline">&bull;</span>
                     <span class="inline-flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span id="hero-device-type-count">{{ $deviceTypeCount }} Supported Device {{ \Illuminate\Support\Str::plural('Type', $deviceTypeCount) }}</span>
                     </span>
-                    <span class="text-slate-600">&bull;</span>
+                    <span class="text-slate-600 hidden sm:inline">&bull;</span>
                     <span class="inline-flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         Full Load Testing
                     </span>
-                    <span class="text-slate-600">&bull;</span>
+                    <span class="text-slate-600 hidden sm:inline">&bull;</span>
                     <span class="inline-flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         90-Day Repair Warranty
@@ -55,13 +55,13 @@
                 </div>
 
                 <!-- Hero CTAs -->
-                <div class="flex flex-wrap items-center justify-center gap-4">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
                     <a href="#repair-request-card"
-                       class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all duration-300 shadow-lg shadow-amber-500/20 hover:-translate-y-0.5 inline-flex items-center gap-2">
+                       class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all duration-300 shadow-lg shadow-amber-500/20 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2">
                         Request a Repair <span>&rarr;</span>
                     </a>
                     <a href="#track-repair-card"
-                       class="px-6 py-3 rounded-xl bg-[#111827] hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 text-slate-100 font-semibold text-sm transition-all duration-300">
+                       class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#111827] hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 text-slate-100 font-semibold text-sm transition-all duration-300 text-center">
                         Track Repair Status
                     </a>
                 </div>
@@ -424,7 +424,7 @@
                 <div id="track-error-box" class="hidden bg-rose-950/40 border border-rose-500/40 text-rose-300 px-4 py-3 rounded-xl text-xs sm:text-sm mb-6"></div>
 
                 <!-- 4-Step Visual Progress Stepper -->
-                <div class="py-4 px-2">
+                <div class="py-4 px-1 sm:px-2">
                     <div class="relative flex items-start justify-between">
                         <!-- Connector Background Line -->
                         <div class="absolute top-3.5 left-[10%] right-[10%] h-0.5 bg-slate-700/80 z-0"></div>
@@ -432,13 +432,13 @@
                         <div id="stepper-progress-bar" class="absolute top-3.5 left-[10%] h-0.5 bg-amber-500 z-0 transition-all duration-500" style="width: 0%;"></div>
 
                         @foreach(['Received', 'Diagnosing', 'In Repair', 'Ready'] as $idx => $stepLabel)
-                            <div class="relative z-10 flex flex-col items-center w-1/4 text-center" data-step-index="{{ $idx }}">
+                            <div class="relative z-10 flex flex-col items-center w-1/4 text-center px-0.5" data-step-index="{{ $idx }}">
                                 <div class="step-circle w-7 h-7 rounded-full border-2 border-slate-700 bg-[#111827] flex items-center justify-center text-slate-500 transition-all duration-300">
                                     <svg class="w-3.5 h-3.5 hidden step-check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                                     <span class="w-2 h-2 rounded-full bg-current step-dot"></span>
                                 </div>
-                                <span class="step-label text-xs font-medium text-slate-400 mt-2.5">{{ $stepLabel }}</span>
-                                <span class="step-badge hidden mt-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-semibold">Active</span>
+                                <span class="step-label text-[10px] sm:text-xs leading-tight font-medium text-slate-400 mt-2.5">{{ $stepLabel }}</span>
+                                <span class="step-badge hidden mt-1 px-1.5 sm:px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[9px] sm:text-[10px] font-semibold">Active</span>
                             </div>
                         @endforeach
                     </div>
@@ -446,13 +446,13 @@
 
                 <!-- Live Ticket Details Result -->
                 <div id="track-result-details" class="hidden mt-5 bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs sm:text-sm">
-                    <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                        <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                        <div class="min-w-0">
                             <span class="text-slate-500 text-[11px] uppercase tracking-wider block">Device / Model</span>
-                            <span id="track-res-model" class="text-white font-semibold"></span>
-                            <span id="track-res-type" class="ml-2 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-bold uppercase"></span>
+                            <span id="track-res-model" class="text-white font-semibold break-words"></span>
+                            <span id="track-res-type" class="ml-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-bold uppercase inline-block mt-1 sm:mt-0"></span>
                         </div>
-                        <span id="track-res-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase"></span>
+                        <span id="track-res-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase shrink-0"></span>
                     </div>
                     <div class="flex items-center justify-between gap-4">
                         <span class="text-slate-400">Estimated Cost:</span>
@@ -478,18 +478,18 @@
                 <p class="text-slate-400 text-xs sm:text-sm mb-6">Tell us about your faulty unit for a quick diagnostic estimate</p>
 
                 <!-- Confirmation Box on Success -->
-                <div id="repair-submit-success" class="hidden bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 p-5 rounded-xl mb-6">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
+                <div id="repair-submit-success" class="hidden bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 p-4 sm:p-5 rounded-xl mb-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:justify-between gap-4">
+                        <div class="min-w-0">
                             <p class="text-xs uppercase tracking-wider text-emerald-400 font-bold mb-1">Repair Request Confirmed</p>
                             <p class="text-sm text-slate-200">Your Repair Ticket ID is:</p>
-                            <p id="generated-ticket-id" class="text-2xl font-mono font-bold text-amber-400 mt-1 tracking-wide"></p>
+                            <p id="generated-ticket-id" class="text-xl sm:text-2xl font-mono font-bold text-amber-400 mt-1 tracking-wide break-all"></p>
                         </div>
-                        <div class="flex flex-col gap-2 shrink-0">
-                            <button type="button" id="copy-ticket-btn" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-semibold text-white cursor-pointer">
+                        <div class="flex sm:flex-col gap-2 w-full sm:w-auto shrink-0">
+                            <button type="button" id="copy-ticket-btn" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-semibold text-white cursor-pointer">
                                 Copy ID
                             </button>
-                            <button type="button" id="track-now-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 cursor-pointer">
+                            <button type="button" id="track-now-btn" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 cursor-pointer">
                                 Track Now
                             </button>
                         </div>

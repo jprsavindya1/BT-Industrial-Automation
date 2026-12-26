@@ -788,6 +788,107 @@ html:not([data-theme="light"]) .scada-feedback-base {
     font-variant-numeric: lining-nums;
 }
 
+/* Prevent horizontal viewport overflow across mobile & tablet while keeping position: sticky functional */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* Allow admin mobile sidebar scrolling on compact viewports */
+#sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Responsive Admin Data Tables -> Dark Stacked Cards on Mobile (< 768px) */
+@media (max-width: 767px) {
+    .admin-responsive-table,
+    .admin-responsive-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-responsive-table thead {
+        display: none;
+    }
+
+    .admin-responsive-table tbody tr {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        padding: 1rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .admin-responsive-table tbody tr.mobile-empty-row {
+        display: block;
+        padding: 0;
+    }
+
+    .admin-responsive-table tbody tr.mobile-empty-row td {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-responsive-table tbody tr td:not([colspan]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0 !important;
+        text-align: right;
+    }
+
+    .admin-responsive-table tbody tr td[data-mobile-cell="primary"] {
+        display: block;
+        text-align: left;
+        padding-bottom: 0.35rem !important;
+    }
+
+    .admin-responsive-table tbody tr td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        text-align: left;
+        flex-shrink: 0;
+        max-width: 44%;
+    }
+
+    .admin-responsive-table tbody tr td[data-label] > div {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .admin-responsive-table tbody tr td[data-label] > .mobile-cell-value {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 0.25rem;
+        text-align: right;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .admin-responsive-table tbody tr td[data-mobile-cell="actions"] {
+        justify-content: flex-end;
+        padding-top: 0.65rem !important;
+        border-top: 1px solid rgba(30, 41, 59, 0.7);
+    }
+}
+
+@media (min-width: 768px) {
+    .admin-responsive-table tbody tr td > .mobile-cell-value {
+        display: contents;
+    }
+}
+
 
 
 

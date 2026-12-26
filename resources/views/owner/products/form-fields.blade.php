@@ -246,7 +246,7 @@
 
     <!-- 3. Product Variants Section (Options & Per-Variant Images) -->
     <div class="pt-6 border-t border-[#1e293b]">
-        <div class="flex items-center justify-between gap-4 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Product Variants (Options and Images)</label>
                 <p class="text-[11px] text-slate-500 mt-0.5">Optional. Define model/size/power options with dedicated photos, SKUs, pricing, and stock.</p>
@@ -269,6 +269,7 @@
         </div>
 
         <div class="bg-[#0a101d]/80 border border-[#1e293b] rounded-xl overflow-hidden">
+            <p class="md:hidden text-[11px] text-amber-400/90 mb-2">Swipe horizontally to inspect or edit all variant columns &rarr;</p>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[900px]">
                     <thead>
@@ -784,9 +785,9 @@
             </button>
         </div>
 
-        <div class="p-6 overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-5 gap-6">
+        <div class="p-4 sm:p-6 overflow-y-auto flex-grow grid grid-cols-1 md:grid-cols-5 gap-4 sm:gap-6">
             <div class="md:col-span-3 flex flex-col justify-between space-y-4">
-                <div class="relative bg-slate-950 rounded-xl overflow-hidden border border-brand-blue-light/25 flex items-center justify-center min-h-[300px] max-h-[400px]">
+                <div class="relative bg-slate-950 rounded-xl overflow-hidden border border-brand-blue-light/25 flex items-center justify-center min-h-[210px] sm:min-h-[300px] max-h-[320px] sm:max-h-[400px]">
                     <img id="crop-image-element" style="max-height: 380px; display: block; max-width: 100%;">
                 </div>
 

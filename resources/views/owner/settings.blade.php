@@ -5,7 +5,7 @@
 @section('header_subtitle', 'Change your administrator password to maintain secure portal access')
 
 @section('content')
-<div class="max-w-2xl bg-brand-blue-dark/20 border border-brand-blue-light/20 p-8 rounded-2xl">
+<div class="max-w-2xl bg-brand-blue-dark/20 border border-brand-blue-light/20 p-5 sm:p-8 rounded-2xl">
     
     @if($errors->any())
         <div class="mb-6 bg-red-950/30 border border-red-800 text-red-200 px-4 py-3.5 rounded-xl text-sm">
@@ -47,7 +47,7 @@
 
         <div class="pt-4 border-t border-brand-blue-light/10 flex justify-end">
             <button type="submit" 
-                    class="px-6 py-3 border border-transparent text-sm font-bold rounded-xl text-slate-950 bg-brand-gold hover:bg-brand-gold-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg shadow-brand-gold/10">
+                    class="w-full sm:w-auto px-6 py-3 border border-transparent text-sm font-bold rounded-xl text-slate-950 bg-brand-gold hover:bg-brand-gold-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-gold transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg shadow-brand-gold/10">
                 Update Password
             </button>
         </div>

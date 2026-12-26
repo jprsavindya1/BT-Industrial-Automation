@@ -14,17 +14,17 @@
         </a>
     </div>
 
-    <div class="bg-glass-card p-6 md:p-8 rounded-2xl border border-brand-blue-light/20 shadow-xl">
+    <div class="bg-glass-card p-5 sm:p-6 md:p-8 rounded-2xl border border-brand-blue-light/20 shadow-xl">
         <form action="{{ route('owner.downloads.store') }}" method="POST" class="space-y-6">
             @csrf
 
             @include('owner.downloads.form-fields')
 
-            <div class="pt-6 border-t border-slate-800 flex items-center justify-end gap-4">
-                <a href="{{ route('owner.downloads.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm rounded-xl transition-all">
+            <div class="pt-6 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 sm:gap-4">
+                <a href="{{ route('owner.downloads.index') }}" class="w-full sm:w-auto text-center px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm rounded-xl transition-all">
                     Cancel
                 </a>
-                <button type="submit" class="px-8 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg shadow-brand-gold/15">
+                <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg shadow-brand-gold/15">
                     Save Software Item
                 </button>
             </div>

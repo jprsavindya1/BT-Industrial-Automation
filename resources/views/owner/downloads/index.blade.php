@@ -8,12 +8,12 @@
 <div class="space-y-6">
 
     <!-- Header Banner & Action Button -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-glass-card p-6 rounded-2xl border border-brand-blue-light/20 shadow-xl">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-glass-card p-5 sm:p-6 rounded-2xl border border-brand-blue-light/20 shadow-xl">
         <div>
             <h3 class="text-xl font-serif font-bold text-white">Software Downloads Hub</h3>
             <p class="text-sm text-slate-400 mt-1">Items managed here automatically update live on <a href="{{ route('downloads') }}" target="_blank" class="text-brand-gold hover:underline">/downloads</a></p>
         </div>
-        <a href="{{ route('owner.downloads.create') }}" class="px-6 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/15 flex items-center gap-2">
+        <a href="{{ route('owner.downloads.create') }}" class="w-full sm:w-auto justify-center px-6 py-3 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/15 flex items-center gap-2 shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -22,8 +22,8 @@
     </div>
 
     <!-- Search & Filters -->
-    <div class="bg-glass-card p-4 rounded-2xl border border-brand-blue-light/20 flex flex-col md:flex-row items-center justify-between gap-4">
-        <form action="{{ route('owner.downloads.index') }}" method="GET" class="flex items-center gap-3 w-full md:w-auto flex-1">
+    <div class="bg-glass-card p-4 rounded-2xl border border-brand-blue-light/20 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <form action="{{ route('owner.downloads.index') }}" method="GET" class="flex flex-wrap items-center gap-3 w-full md:w-auto flex-1">
             <div class="relative w-full max-w-md">
                 <input type="text" name="search" placeholder="Search software title or description..." value="{{ request('search') }}"
                        class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl py-2.5 pl-4 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-gold">
@@ -45,7 +45,55 @@
                 <p class="text-xs text-slate-500 mt-1">Click "Add New Software Link" to create your first software download item.</p>
             </div>
         @else
-            <div class="overflow-x-auto">
+            <!-- Mobile Card View (< md) -->
+            <div class="md:hidden divide-y divide-brand-blue-light/10">
+                @foreach($downloads as $item)
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-white text-sm leading-snug break-words">{{ $item->title }}</h4>
+                                <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-brand-gold/15 text-brand-gold border border-brand-gold/30">
+                                        {{ $item->badge }}
+                                    </span>
+                                    <span class="text-xs text-slate-400">{{ $item->category }}</span>
+                                </div>
+                            </div>
+                            <form action="{{ route('owner.downloads.toggle-active', $item->id) }}" method="POST" class="shrink-0">
+                                @csrf
+                                <button type="submit" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-300 {{ $item->is_active ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40' }}">
+                                    {{ $item->is_active ? 'Active' : 'Disabled' }}
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="text-xs font-mono text-slate-400 space-y-1 bg-slate-950/50 border border-slate-800/70 rounded-xl p-3">
+                            <div>{{ $item->version ?? 'N/A' }} &bull; {{ $item->file_size ?? 'N/A' }}</div>
+                            @if($item->file_name)
+                                <div class="text-slate-300 break-all">{{ $item->file_name }}</div>
+                            @endif
+                            <a href="{{ $item->url }}" target="_blank" class="text-blue-400 hover:text-blue-300 underline block truncate">{{ $item->url }}</a>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <a href="{{ route('owner.downloads.edit', $item->id) }}" class="flex-1 text-center py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-brand-gold text-slate-200 text-xs font-bold">
+                                Edit
+                            </a>
+                            <form action="{{ route('owner.downloads.destroy', $item->id) }}" method="POST" class="flex-1"
+                                  data-confirm="Are you sure you want to delete this software download item?"
+                                  data-confirm-title="Delete Software Download">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="w-full py-2 rounded-lg bg-rose-950/30 border border-rose-900/50 text-rose-300 text-xs font-bold cursor-pointer">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-900/80 border-b border-brand-blue-light/20 text-slate-400 text-xs font-mono uppercase tracking-wider">

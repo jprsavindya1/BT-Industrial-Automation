@@ -69,7 +69,7 @@
 
     <!-- Step 2: Drag & Drop Upload Zone -->
     <div id="drop-zone"
-         class="bg-[#111827]/70 border-2 border-dashed border-amber-500/35 hover:border-amber-400 rounded-2xl p-10 text-center transition-all cursor-pointer relative">
+         class="bg-[#111827]/70 border-2 border-dashed border-amber-500/35 hover:border-amber-400 rounded-2xl p-6 sm:p-10 text-center transition-all cursor-pointer relative">
         <input type="file" id="excel-file-input" accept=".xlsx,.csv" class="hidden">
 
         <div class="flex flex-col items-center justify-center gap-3">
@@ -77,7 +77,7 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
             </div>
             <div>
-                <p id="drop-zone-title" class="text-lg font-bold text-white">Drop your .xlsx or .csv file here or Browse Files</p>
+                <p id="drop-zone-title" class="text-base sm:text-lg font-bold text-white">Drop your .xlsx or .csv file here or Browse Files</p>
                 <p id="drop-zone-subtitle" class="text-xs text-slate-400 mt-1">Supports .xlsx and .csv files up to 10MB &bull; Rows sharing the same product_name are grouped into multi-variant products</p>
             </div>
         </div>
@@ -102,8 +102,8 @@
 
     <!-- Step 3: Live Preview & Verification Table -->
     <div id="preview-section" class="hidden bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/50">
-            <div class="flex flex-wrap items-center gap-3">
+        <div class="px-4 sm:px-6 py-4 border-b border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/50">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <h4 class="font-serif font-bold text-base text-white">Preview and Verification</h4>
                 <span id="preview-top-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 border border-[#1e293b] text-slate-300">
                     0 Rows Detected
@@ -111,7 +111,7 @@
             </div>
 
             <!-- Duplicate SKU Mode Toggle -->
-            <div class="flex items-center gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
                 <span class="text-slate-400 font-semibold">Duplicate SKUs:</span>
                 <label class="inline-flex items-center gap-1.5 text-slate-200 cursor-pointer">
                     <input type="radio" name="duplicate_mode" value="skip" checked class="text-amber-500 focus:ring-amber-500">
@@ -125,7 +125,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse admin-responsive-table">
                 <thead>
                     <tr class="border-b border-[#1e293b] text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-900/30">
                         <th class="py-3.5 px-6">ROW</th>
@@ -142,7 +142,7 @@
         </div>
 
         <!-- Preview Footer Summary & Import Action -->
-        <div class="px-6 py-4 border-t border-[#1e293b] flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/40">
+        <div class="px-4 sm:px-6 py-4 border-t border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/40">
             <div class="flex flex-wrap items-center gap-3 text-xs">
                 <span id="preview-summary-pill" class="px-3 py-1 rounded-full font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-400">
                     0 Valid, 0 Errors
@@ -150,13 +150,13 @@
                 <span id="preview-skip-note" class="text-slate-400"></span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <button type="button" id="btn-cancel-import"
-                        class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">
+                        class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">
                     Cancel
                 </button>
                 <button type="button" id="btn-execute-import" disabled
-                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-bold text-xs inline-flex items-center gap-2 cursor-pointer transition-all">
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span id="btn-execute-text">Import Valid Products</span>
                 </button>

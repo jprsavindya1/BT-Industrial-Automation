@@ -53,7 +53,7 @@
                 
                 <!-- Card Header -->
                 <div>
-                    <div class="flex items-center justify-between gap-4 mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <span class="px-3 py-1 rounded-full text-xs font-bold font-georgia uppercase tracking-wider bg-brand-gold/10 text-brand-gold border border-brand-gold/30">
                             {{ $item['badge'] }}
                         </span>
@@ -86,12 +86,12 @@
 
                 <!-- Footer Specs & Action Buttons -->
                 <div class="pt-6 border-t border-slate-800/80 [html[data-theme='light']_&]:border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                    <div class="flex flex-col">
+                    <div class="flex flex-col min-w-0">
                         <span class="text-[10px] uppercase font-mono tracking-wider text-slate-500">File Name</span>
-                        <span class="text-xs font-mono font-medium text-slate-300 [html[data-theme='light']_&]:text-slate-800">{{ $item['file_name'] }}</span>
+                        <span class="text-xs font-mono font-medium text-slate-300 [html[data-theme='light']_&]:text-slate-800 break-all">{{ $item['file_name'] }}</span>
                     </div>
 
-                    <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-brand-gold hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/20 flex items-center justify-center gap-2 transform active:scale-95">
+                    <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-brand-gold hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-brand-gold/20 flex items-center justify-center gap-2 shrink-0 transform active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
@@ -104,15 +104,15 @@
         </div>
 
         <!-- Technical Engineering Support Card -->
-        <div class="bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 [html[data-theme='light']_&]:from-amber-500/10 [html[data-theme='light']_&]:via-white [html[data-theme='light']_&]:to-amber-500/10 rounded-2xl border border-brand-gold/30 p-8 text-center relative overflow-hidden shadow-2xl">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 [html[data-theme='light']_&]:from-amber-500/10 [html[data-theme='light']_&]:via-white [html[data-theme='light']_&]:to-amber-500/10 rounded-2xl border border-brand-gold/30 p-6 sm:p-8 text-center relative overflow-hidden shadow-2xl">
             <div class="relative z-10 max-w-2xl mx-auto">
-                <h3 class="text-2xl font-serif font-bold text-white [html[data-theme='light']_&]:text-slate-900 mb-3">
+                <h3 class="text-xl sm:text-2xl font-serif font-bold text-white [html[data-theme='light']_&]:text-slate-900 mb-3">
                     Need Help Installing or Programming Your PLC / HMI?
                 </h3>
                 <p class="text-slate-300 [html[data-theme='light']_&]:text-slate-600 text-sm leading-relaxed mb-6">
                     Our specialized industrial automation engineers are available in Sri Lanka to assist you with PLC ladder logic programming, HMI screen design, wiring diagrams, and troubleshooting.
                 </p>
-                <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 px-8 py-3.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-slate-900/10 transform hover:-translate-y-0.5">
+                <a href="{{ route('contact') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-slate-900/10 transform hover:-translate-y-0.5">
                     <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
                     </svg>

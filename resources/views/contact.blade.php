@@ -18,7 +18,7 @@
             <div class="space-y-8">
                 
                 <!-- Contact Details Card -->
-                <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 p-8 rounded-2xl space-y-6">
+                <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 p-5 sm:p-8 rounded-2xl space-y-6">
                     <h3 class="text-xl font-serif font-bold text-white border-b border-brand-blue-light/20 pb-3 flex items-center gap-2">
                         <svg class="w-5 h-5 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         Business Information
@@ -29,9 +29,9 @@
                             <div class="w-10 h-10 bg-slate-900 border border-brand-blue-light rounded-lg flex items-center justify-center text-brand-gold shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Office Address</h4>
-                                <p class="text-slate-400 text-sm mt-1">67, 23rd lane, Dikhenapura Horana, Sri Lanka.</p>
+                                <p class="text-slate-400 text-sm mt-1 break-words">67, 23rd lane, Dikhenapura Horana, Sri Lanka.</p>
                             </div>
                         </div>
 
@@ -39,7 +39,7 @@
                             <div class="w-10 h-10 bg-slate-900 border border-brand-blue-light rounded-lg flex items-center justify-center text-brand-gold shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Phone Lines</h4>
                                 <p class="text-slate-400 text-sm mt-1">Mobile: +94 70 385 0140</p>
                             </div>
@@ -49,16 +49,16 @@
                             <div class="w-10 h-10 bg-slate-900 border border-brand-blue-light rounded-lg flex items-center justify-center text-brand-gold shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <h4 class="text-white text-sm font-semibold">Email Correspondence</h4>
-                                <p class="text-slate-400 text-sm mt-1">buddikatharindujp@gmail.com</p>
+                                <p class="text-slate-400 text-sm mt-1 break-all">buddikatharindujp@gmail.com</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Operating Hours Card -->
-                <div class="bg-glass-card hover-glass-card p-8 rounded-2xl space-y-4">
+                <div class="bg-glass-card hover-glass-card p-5 sm:p-8 rounded-2xl space-y-4">
                     <h3 class="text-xl font-serif font-bold text-white border-b border-brand-blue-light/20 pb-3 flex items-center gap-2">
                         <svg class="w-5 h-5 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         Business Hours
@@ -67,7 +67,7 @@
                         <p class="mb-3">{{ $businessHoursNote }}</p>
                         <div class="space-y-2.5">
                             @forelse($businessHours as $bh)
-                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                <div class="flex flex-wrap justify-between items-center gap-2 sm:gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
                                     <span class="font-semibold text-white">{{ $bh->label }}</span>
                                     @if($bh->status_style === 'open')
                                         <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-xs shrink-0">
@@ -81,14 +81,14 @@
                                     @endif
                                 </div>
                             @empty
-                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                <div class="flex flex-wrap justify-between items-center gap-2 sm:gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
                                     <span class="font-semibold text-white">Opening Hours</span>
                                     <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-xs">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         24/7 Open
                                     </span>
                                 </div>
-                                <div class="flex justify-between items-center gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
+                                <div class="flex flex-wrap justify-between items-center gap-2 sm:gap-3 bg-slate-950/40 px-3.5 py-3 rounded-lg border border-brand-blue-light/10">
                                     <span class="font-semibold text-white">Poya Days</span>
                                     <span class="text-rose-500 font-bold uppercase tracking-wider text-xs">Closed</span>
                                 </div>
@@ -115,7 +115,7 @@
                 </div>
 
                 <!-- Contact Message Form -->
-                <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 p-8 rounded-2xl">
+                <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 p-5 sm:p-8 rounded-2xl">
                     <h3 class="text-xl font-serif font-bold text-white mb-6 border-b border-brand-blue-light/20 pb-3">Send a Message</h3>
                     
                     @if(session('success'))
