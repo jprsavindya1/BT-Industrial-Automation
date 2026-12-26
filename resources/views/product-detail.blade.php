@@ -468,38 +468,13 @@
                 <h3 class="text-2xl font-serif font-bold text-white mb-8">Related Components</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                     @foreach($relatedProducts as $rel)
-                        <div class="bg-glass-card hover-glass-card rounded-xl overflow-hidden flex flex-col justify-between group">
-                            @if($rel->primary_image_url)
-                                <div class="h-40 bg-slate-900 relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                                    <img src="{{ $rel->primary_image_url }}" alt="{{ $rel->name }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                                </div>
-                            @else
-                                <div class="h-40 bg-slate-900 flex items-center justify-center relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                                    <div class="absolute inset-0 bg-dot-grid"></div>
-                                    <div class="w-16 h-16 text-slate-700 group-hover:text-brand-gold transition-colors duration-300 relative z-10">
-                                        @if($rel->category && $rel->category->slug == 'plcs-controllers')
-                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                        @elseif($rel->category && $rel->category->slug == 'industrial-sensors')
-                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                        @elseif($rel->category && $rel->category->slug == 'solar-solutions')
-                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-                                        @else
-                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            <div class="p-5 flex flex-col justify-between flex-grow">
-                                <h4 class="text-white font-serif font-semibold text-sm leading-snug group-hover:text-brand-gold transition-colors duration-300">
-                                    <a href="{{ route('products.show', $rel->slug) }}">{{ $rel->name }}</a>
-                                </h4>
-                                <div class="mt-4 pt-3 border-t border-brand-blue-light/10 flex items-center justify-between">
-                                    <span class="text-brand-gold font-bold text-sm">LKR {{ number_format($rel->effective_price, 2) }}</span>
-                                    <a href="{{ route('products.show', $rel->slug) }}" class="text-[10px] text-slate-400 hover:text-brand-gold font-semibold uppercase tracking-wider">Details &rarr;</a>
-                                </div>
-                            </div>
-                        </div>
+                        @include('partials.product-card', [
+                            'product' => $rel,
+                            'imageHeightClass' => 'h-40',
+                            'showDescription' => false,
+                            'showFeaturedBadge' => false,
+                            'titleClass' => 'text-sm',
+                        ])
                     @endforeach
                 </div>
             </div>

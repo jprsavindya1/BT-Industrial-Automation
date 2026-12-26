@@ -126,6 +126,77 @@ class Product extends Model
         return (float) $this->price;
     }
 
+    /**
+     * Public aggregated availability status without exposing internal quantities.
+     * Variants rule: any 'In Stock' => 'In Stock'; else any 'Pre-Order' => 'Pre-Order'; else 'Out of Stock'.
+     */
+    public function getPublicAvailabilityStatusAttribute(): string
+    {
+        $variants = $this->relationLoaded('variants')
+            ? $this->variants
+            : $this->variants()->get(['id', 'stock_status']);
+
+        if ($variants->isNotEmpty()) {
+            $statuses = $variants->pluck('stock_status')->all();
+            if (in_array('In Stock', $statuses, true)) {
+                return 'In Stock';
+            }
+            if (in_array('Pre-Order', $statuses, true)) {
+                return 'Pre-Order';
+            }
+            return 'Out of Stock';
+        }
+
+        $status = $this->stock_status ?: 'In Stock';
+        return in_array($status, self::STOCK_STATUSES, true) ? $status : 'In Stock';
+    }
+
+    /**
+     * Filter catalog products matching selected public availability statuses
+     * using the same multi-variant status aggregation logic.
+     */
+    public function scopeWherePublicAvailability($query, bool $inStock, bool $preOrder)
+    {
+        if (!$inStock && !$preOrder) {
+            return $query;
+        }
+
+        return $query->where(function ($outer) use ($inStock, $preOrder) {
+            if ($inStock && $preOrder) {
+                $outer->where(function ($noVar) {
+                    $noVar->doesntHave('variants')
+                        ->whereIn('stock_status', ['In Stock', 'Pre-Order']);
+                })->orWhereHas('variants', function ($vq) {
+                    $vq->whereIn('stock_status', ['In Stock', 'Pre-Order']);
+                });
+                return;
+            }
+
+            if ($inStock) {
+                $outer->where(function ($noVar) {
+                    $noVar->doesntHave('variants')
+                        ->where('stock_status', 'In Stock');
+                })->orWhereHas('variants', function ($vq) {
+                    $vq->where('stock_status', 'In Stock');
+                });
+                return;
+            }
+
+            // Pre-Order only: single products with 'Pre-Order', OR variant products having
+            // at least one 'Pre-Order' variant and NO 'In Stock' variants.
+            $outer->where(function ($noVar) {
+                $noVar->doesntHave('variants')
+                    ->where('stock_status', 'Pre-Order');
+            })->orWhere(function ($varPre) {
+                $varPre->whereHas('variants', function ($vq) {
+                    $vq->where('stock_status', 'Pre-Order');
+                })->whereDoesntHave('variants', function ($vq) {
+                    $vq->where('stock_status', 'In Stock');
+                });
+            });
+        });
+    }
+
     public function resolvedServicesIncluded(): array
     {
         $raw = is_array($this->services_included) ? $this->services_included : [];

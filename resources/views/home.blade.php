@@ -228,63 +228,13 @@
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             @foreach($featuredProducts as $product)
-                <div class="bg-glass-card hover-glass-card rounded-xl overflow-hidden flex flex-col justify-between group">
-                    
-                    @if($product->primary_image_url)
-                        <div class="h-48 bg-slate-900 relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                            <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                            <div class="absolute top-3 left-3 bg-brand-gold/10 border border-brand-gold/25 px-2 py-0.5 rounded text-[10px] text-brand-gold font-bold uppercase tracking-wider z-20">
-                                Featured
-                            </div>
-                        </div>
-                    @else
-                        <div class="h-48 bg-slate-900 flex items-center justify-center relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                            <!-- Technical schematic grid background -->
-                            <div class="absolute inset-0 bg-dot-grid"></div>
-                            
-                            <div class="w-24 h-24 text-slate-700 group-hover:text-brand-gold transition-colors duration-300 relative z-10">
-                                @if($product->category->slug == 'plcs-controllers')
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                @elseif($product->category->slug == 'industrial-sensors')
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                @elseif($product->category->slug == 'solar-solutions')
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 3v1m0 16v1m9-9h-1M4 12H3M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-                                @else
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                                @endif
-                            </div>
-                            
-                            <div class="absolute top-3 left-3 bg-brand-gold/10 border border-brand-gold/25 px-2 py-0.5 rounded text-[10px] text-brand-gold font-bold uppercase tracking-wider z-20">
-                                Featured
-                            </div>
-                        </div>
-                    @endif
-
-                    <!-- Details -->
-                    <div class="p-6 flex flex-col justify-between flex-grow">
-                        <div>
-                            <span class="text-xs text-slate-500 uppercase tracking-widest font-semibold block mb-1">
-                                {{ $product->category->name }}
-                            </span>
-                            <h3 class="text-white font-serif font-semibold text-lg leading-snug group-hover:text-brand-gold transition-colors duration-300">
-                                <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
-                            </h3>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-brand-blue-light/10 flex items-center justify-between">
-                            <div class="flex flex-col">
-                                <span class="text-[10px] text-slate-500 font-semibold uppercase">{{ $product->variants->isNotEmpty() ? 'From' : 'Price' }}</span>
-                                <span class="text-brand-gold font-bold text-lg">
-                                    LKR {{ number_format($product->effective_price, 2) }}
-                                </span>
-                            </div>
-                            <a href="{{ route('products.show', $product->slug) }}" class="px-4 py-2 bg-brand-blue-light/30 hover:bg-brand-gold hover:text-slate-950 text-white text-xs font-bold rounded-lg transition-all duration-300 border border-brand-blue-light/50 hover:border-brand-gold">
-                                Details &rarr;
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
+                @include('partials.product-card', [
+                    'product' => $product,
+                    'imageHeightClass' => 'h-48',
+                    'showDescription' => false,
+                    'titleClass' => 'text-lg',
+                    'ctaPaddingClass' => 'px-4 py-2',
+                ])
             @endforeach
         </div>
 

@@ -22,7 +22,7 @@
             </div>
 
             <!-- Search Status / Filters Clear -->
-            @if(request('search') || request('category') || request('min_price') || request('max_price') || request('featured'))
+            @if(request('search') || request('category') || request('min_price') || request('max_price') || request('featured') || request('in_stock') || request('pre_order'))
                 <a href="{{ route('products.index') }}" class="inline-flex items-center gap-2 text-xs bg-brand-gold/10 hover:bg-brand-gold/20 border border-brand-gold/30 text-brand-gold font-bold px-4 py-2 rounded-full transition-all duration-300">
                     Clear Active Filters
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -83,6 +83,29 @@
                         </div>
                     </div>
 
+                    <!-- Availability Filter Card -->
+                    <div class="bg-brand-blue-dark/30 border border-brand-blue-light/20 p-6 rounded-xl">
+                        <h3 class="text-white font-serif font-bold text-lg mb-4 pb-2 border-b border-brand-blue-light/20">Availability</h3>
+                        <div class="space-y-3">
+                            <label for="in_stock" class="flex items-center gap-3 text-slate-300 text-sm cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" id="in_stock" name="in_stock" value="1" {{ request('in_stock') == '1' ? 'checked' : '' }}
+                                       class="w-4 h-4 rounded border-brand-blue-light/60 bg-brand-blue-light/20 text-brand-gold focus:ring-brand-gold focus:ring-opacity-25 focus:ring-offset-0 focus:outline-none cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                    In Stock Only
+                                </span>
+                            </label>
+                            <label for="pre_order" class="flex items-center gap-3 text-slate-300 text-sm cursor-pointer hover:text-white transition-colors">
+                                <input type="checkbox" id="pre_order" name="pre_order" value="1" {{ request('pre_order') == '1' ? 'checked' : '' }}
+                                       class="w-4 h-4 rounded border-brand-blue-light/60 bg-brand-blue-light/20 text-brand-gold focus:ring-brand-gold focus:ring-opacity-25 focus:ring-offset-0 focus:outline-none cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                                    Pre-Order
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
                     <!-- Featured Items Card -->
                     <div class="bg-brand-blue-dark/30 border border-brand-blue-light/20 p-6 rounded-xl">
                         <div class="flex items-center justify-between">
@@ -97,7 +120,7 @@
                         <button type="submit" class="flex-grow py-2.5 bg-brand-gold hover:bg-brand-gold-dark text-slate-950 font-bold text-xs rounded-full transition-colors duration-300 shadow-md">
                             Apply Filters
                         </button>
-                        @if(request('category') || request('min_price') || request('max_price') || request('featured') || request('search'))
+                        @if(request('category') || request('min_price') || request('max_price') || request('featured') || request('search') || request('in_stock') || request('pre_order'))
                             <a href="{{ route('products.index') }}" class="py-2.5 px-4 bg-brand-blue-light/20 hover:bg-brand-blue-light/35 border border-brand-blue-light text-white font-semibold text-xs rounded-full transition-colors duration-300 flex items-center justify-center">
                                 Reset
                             </a>
@@ -127,67 +150,10 @@
                 @else
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         @foreach($products as $product)
-                            <div class="bg-glass-card hover-glass-card rounded-xl overflow-hidden flex flex-col justify-between group">
-                                
-                                @if($product->primary_image_url)
-                                    <div class="h-44 bg-slate-900 relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                                        <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                                        @if($product->is_featured)
-                                            <div class="absolute top-3 left-3 bg-brand-gold/10 border border-brand-gold/25 px-2 py-0.5 rounded text-[8px] text-brand-gold font-bold uppercase tracking-wider z-20">
-                                                Featured
-                                            </div>
-                                        @endif
-                                    </div>
-                                @else
-                                    <div class="h-44 bg-slate-900 flex items-center justify-center relative group-hover:bg-slate-950 transition-all duration-300 overflow-hidden animate-shimmer">
-                                        <div class="absolute inset-0 bg-dot-grid"></div>
-                                        <div class="w-20 h-20 text-slate-700 group-hover:text-brand-gold transition-colors duration-300 relative z-10">
-                                            @if($product->category->slug == 'plcs-controllers')
-                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                            @elseif($product->category->slug == 'industrial-sensors')
-                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                            @elseif($product->category->slug == 'solar-solutions')
-                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 3v1m0 16v1m9-9h-1M4 12H3M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-                                            @else
-                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                                            @endif
-                                        </div>
-                                        @if($product->is_featured)
-                                            <div class="absolute top-3 left-3 bg-brand-gold/10 border border-brand-gold/25 px-2 py-0.5 rounded text-[8px] text-brand-gold font-bold uppercase tracking-wider z-20">
-                                                Featured
-                                            </div>
-                                        @endif
-                                    </div>
-                                @endif
-
-                                <!-- Product Info -->
-                                <div class="p-6 flex flex-col justify-between flex-grow">
-                                    <div>
-                                        <span class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold block mb-1">
-                                            {{ $product->category->name }}
-                                        </span>
-                                        <h3 class="text-white font-serif font-semibold text-base leading-snug group-hover:text-brand-gold transition-colors duration-300">
-                                            <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
-                                        </h3>
-                                        <p class="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                                            {{ $product->description }}
-                                        </p>
-                                    </div>
-
-                                    <div class="mt-6 pt-4 border-t border-brand-blue-light/10 flex items-center justify-between">
-                                        <div class="flex flex-col">
-                                            <span class="text-[8px] text-slate-500 font-semibold uppercase">{{ $product->variants->isNotEmpty() ? 'From' : 'Price' }}</span>
-                                            <span class="text-brand-gold font-bold text-base">
-                                                LKR {{ number_format($product->effective_price, 2) }}
-                                            </span>
-                                        </div>
-                                        <a href="{{ route('products.show', $product->slug) }}" class="px-3.5 py-1.5 bg-brand-blue-light/20 hover:bg-brand-gold hover:text-slate-950 text-white text-xs font-bold rounded-lg transition-all duration-300 border border-brand-blue-light/50 hover:border-brand-gold">
-                                            Details
-                                        </a>
-                                    </div>
-                                </div>
-
-                            </div>
+                            @include('partials.product-card', [
+                                'product' => $product,
+                                'imageHeightClass' => 'h-44',
+                            ])
                         @endforeach
                     </div>
 

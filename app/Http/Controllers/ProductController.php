@@ -56,6 +56,11 @@ class ProductController extends Controller
             $query->where('is_featured', $request->input('featured') == '1');
         }
 
+        $query->wherePublicAvailability(
+            $request->boolean('in_stock'),
+            $request->boolean('pre_order')
+        );
+
         if ($request->filled('sort')) {
             switch ($request->input('sort')) {
                 case 'price_low':
@@ -103,6 +108,7 @@ class ProductController extends Controller
                     'price' => number_format($product->effective_price, 2),
                     'image' => $product->primary_image_url,
                     'category' => $product->category ? $product->category->name : 'Uncategorized',
+                    'stock_status' => $product->public_availability_status,
                     'url' => route('products.show', $product->slug)
                 ];
             });
