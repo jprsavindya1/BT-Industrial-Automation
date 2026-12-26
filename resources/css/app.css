@@ -408,6 +408,326 @@
     box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
 }
 
+/* Hide visible scrollbars in mobile viewports while preserving scroll behavior */
+@media (max-width: 768px) {
+    html,
+    body,
+    * {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+/* ==========================================================================
+   PLC & SCADA Closed-Loop Block Schematic Animation (5.0s sequential cycle)
+   ========================================================================== */
+.scada-node-box {
+    fill: #ffffff;
+    stroke: #cbd5e1;
+    transition: stroke 0.3s ease, filter 0.3s ease;
+}
+
+.scada-node-plc {
+    fill: #ffffff;
+    stroke: #d97706;
+}
+
+.scada-node-text {
+    fill: #0f172a;
+}
+
+.scada-icon-stroke {
+    stroke: #334155;
+}
+
+.scada-trace-base {
+    stroke: #cbd5e1;
+}
+
+.scada-feedback-base {
+    stroke: #94a3b8;
+}
+
+/* Dark theme overrides (when data-theme="light" is absent) */
+html:not([data-theme="light"]) .scada-node-box {
+    fill: #0f172a;
+    stroke: rgba(148, 163, 184, 0.35);
+}
+
+html:not([data-theme="light"]) .scada-node-plc {
+    fill: #0a1224;
+    stroke: #ffb200;
+}
+
+html:not([data-theme="light"]) .scada-node-text {
+    fill: #f8fafc;
+}
+
+html:not([data-theme="light"]) .scada-icon-stroke {
+    stroke: #cbd5e1;
+}
+
+html:not([data-theme="light"]) .scada-trace-base {
+    stroke: rgba(148, 163, 184, 0.35);
+}
+
+html:not([data-theme="light"]) .scada-feedback-base {
+    stroke: rgba(148, 163, 184, 0.35);
+}
+
+/* 1. Sensor LED & Radar Ping (0% - 18%) */
+@keyframes scada-sensor-led {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    6%, 14% { opacity: 1; transform: scale(1.25); }
+    22% { opacity: 0.35; transform: scale(1); }
+}
+
+@keyframes scada-sensor-ping {
+    0% { opacity: 0; transform: scale(0.75); }
+    5% { opacity: 0.85; }
+    18% { opacity: 0; transform: scale(1.45); }
+    100% { opacity: 0; transform: scale(1.45); }
+}
+
+@keyframes scada-sensor-wave {
+    0%, 100% { opacity: 0.25; }
+    6%, 14% { opacity: 1; }
+    22% { opacity: 0.25; }
+}
+
+/* 2. Trace 1: Sensors -> PLC (16% - 34%) */
+@keyframes scada-trace-1 {
+    0%, 15% { opacity: 0; transform: translateX(0px); }
+    19% { opacity: 1; }
+    31% { opacity: 1; }
+    35%, 100% { opacity: 0; transform: translateX(52px); }
+}
+
+@keyframes scada-trace-1-glow {
+    0%, 15% { opacity: 0.25; }
+    22%, 30% { opacity: 0.95; }
+    36%, 100% { opacity: 0.25; }
+}
+
+/* 3. PLC / Logic Processing (32% - 58%) */
+@keyframes scada-plc-glow {
+    0%, 30% { opacity: 0; }
+    36%, 54% { opacity: 1; }
+    60%, 100% { opacity: 0; }
+}
+
+@keyframes scada-plc-led {
+    0%, 30% { opacity: 0.6; }
+    36%, 44%, 52% { opacity: 1; }
+    40%, 48%, 56% { opacity: 0.45; }
+    60%, 100% { opacity: 0.6; }
+}
+
+@keyframes scada-plc-halo {
+    0%, 31% { opacity: 0; transform: scale(0.9); }
+    36% { opacity: 0.75; transform: scale(1); }
+    46% { opacity: 0; transform: scale(2.1); }
+    47% { opacity: 0.75; transform: scale(1); }
+    58% { opacity: 0; transform: scale(2.1); }
+    100% { opacity: 0; transform: scale(2.1); }
+}
+
+@keyframes scada-plc-bar-1 {
+    0%, 31% { transform: scaleX(0.15); opacity: 0.3; }
+    38% { transform: scaleX(1); opacity: 1; }
+    56% { transform: scaleX(1); opacity: 0.9; }
+    62%, 100% { transform: scaleX(0.15); opacity: 0.3; }
+}
+
+@keyframes scada-plc-bar-2 {
+    0%, 35% { transform: scaleX(0.15); opacity: 0.3; }
+    44% { transform: scaleX(1); opacity: 1; }
+    56% { transform: scaleX(1); opacity: 0.9; }
+    62%, 100% { transform: scaleX(0.15); opacity: 0.3; }
+}
+
+@keyframes scada-plc-bar-3 {
+    0%, 39% { transform: scaleX(0.15); opacity: 0.3; }
+    50% { transform: scaleX(1); opacity: 1; }
+    56% { transform: scaleX(1); opacity: 0.9; }
+    62%, 100% { transform: scaleX(0.15); opacity: 0.3; }
+}
+
+/* 4. Trace 2: PLC -> Actuators (56% - 72%) */
+@keyframes scada-trace-2 {
+    0%, 55% { opacity: 0; transform: translateX(0px); }
+    59% { opacity: 1; }
+    69% { opacity: 1; }
+    73%, 100% { opacity: 0; transform: translateX(52px); }
+}
+
+@keyframes scada-trace-2-glow {
+    0%, 55% { opacity: 0.25; }
+    61%, 68% { opacity: 0.95; }
+    74%, 100% { opacity: 0.25; }
+}
+
+/* 5. Actuator Trigger & Gear Rotation (70% - 86%) */
+@keyframes scada-actuator-gear {
+    0%, 69% { transform: rotate(0deg); }
+    84%, 100% { transform: rotate(120deg); }
+}
+
+@keyframes scada-actuator-led {
+    0%, 68% { opacity: 0.3; transform: scale(1); }
+    73%, 83% { opacity: 1; transform: scale(1.25); }
+    89%, 100% { opacity: 0.3; transform: scale(1); }
+}
+
+@keyframes scada-actuator-glow {
+    0%, 68% { opacity: 0; }
+    73%, 83% { opacity: 1; }
+    89%, 100% { opacity: 0; }
+}
+
+/* 6. Closed-Loop Feedback Trace (82% - 98%) */
+@keyframes scada-feedback-pulse {
+    0%, 80% { stroke-dashoffset: 24; opacity: 0; }
+    83% { opacity: 0.95; }
+    96% { opacity: 0.95; }
+    99%, 100% { stroke-dashoffset: -520; opacity: 0; }
+}
+
+/* Status ACTIVE live dot */
+@keyframes scada-status-dot {
+    0%, 100% { opacity: 0.55; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+
+.anim-sensor-led { animation: scada-sensor-led 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-sensor-ping { animation: scada-sensor-ping 5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-sensor-wave { animation: scada-sensor-wave 5s ease-in-out infinite; }
+
+.anim-trace-1 { animation: scada-trace-1 5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.anim-trace-1-glow { animation: scada-trace-1-glow 5s ease-in-out infinite; }
+
+.anim-plc-glow { animation: scada-plc-glow 5s ease-in-out infinite; }
+.anim-plc-led { animation: scada-plc-led 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-plc-halo { animation: scada-plc-halo 5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-plc-bar-1 { animation: scada-plc-bar-1 5s ease-out infinite; transform-box: fill-box; transform-origin: left center; }
+.anim-plc-bar-2 { animation: scada-plc-bar-2 5s ease-out infinite; transform-box: fill-box; transform-origin: left center; }
+.anim-plc-bar-3 { animation: scada-plc-bar-3 5s ease-out infinite; transform-box: fill-box; transform-origin: left center; }
+
+.anim-trace-2 { animation: scada-trace-2 5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.anim-trace-2-glow { animation: scada-trace-2-glow 5s ease-in-out infinite; }
+
+.anim-actuator-gear { animation: scada-actuator-gear 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-box: fill-box; transform-origin: center; }
+.anim-actuator-led { animation: scada-actuator-led 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-actuator-glow { animation: scada-actuator-glow 5s ease-in-out infinite; }
+
+.anim-feedback-pulse { animation: scada-feedback-pulse 5s linear infinite; }
+.anim-status-dot { animation: scada-status-dot 2.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-sensor-led,
+    .anim-sensor-ping,
+    .anim-sensor-wave,
+    .anim-trace-1,
+    .anim-trace-1-glow,
+    .anim-plc-glow,
+    .anim-plc-led,
+    .anim-plc-halo,
+    .anim-plc-bar-1,
+    .anim-plc-bar-2,
+    .anim-plc-bar-3,
+    .anim-trace-2,
+    .anim-trace-2-glow,
+    .anim-actuator-gear,
+    .anim-actuator-led,
+    .anim-actuator-glow,
+    .anim-feedback-pulse,
+    .anim-status-dot {
+        animation: none !important;
+    }
+
+    .anim-trace-1,
+    .anim-trace-2,
+    .anim-plc-halo,
+    .anim-sensor-ping,
+    .anim-feedback-pulse {
+        opacity: 0 !important;
+    }
+
+    .anim-plc-bar-1,
+    .anim-plc-bar-2,
+    .anim-plc-bar-3 {
+        transform: scaleX(0.75);
+        opacity: 0.85;
+    }
+
+    .testimonials-track-left,
+    .testimonials-track-right {
+        animation: none !important;
+    }
+
+    .testimonials-marquee-row {
+        overflow-x: auto;
+    }
+}
+
+/* ==========================================================================
+   Testimonials 2-Row Opposing Infinite Marquee (> 8 reviews)
+   ========================================================================== */
+.testimonials-marquee-row {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+@keyframes testimonials-marquee-left {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes testimonials-marquee-right {
+    0% {
+        transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.testimonials-track-left {
+    display: flex;
+    width: max-content;
+    gap: 1.25rem;
+    padding: 0.5rem 0;
+    animation: testimonials-marquee-left 42s linear infinite;
+    will-change: transform;
+}
+
+.testimonials-track-right {
+    display: flex;
+    width: max-content;
+    gap: 1.25rem;
+    padding: 0.5rem 0;
+    animation: testimonials-marquee-right 42s linear infinite;
+    will-change: transform;
+}
+
+.testimonials-marquee-row:hover .testimonials-track-left,
+.testimonials-marquee-row:hover .testimonials-track-right {
+    animation-play-state: paused;
+}
+
 
 
 
