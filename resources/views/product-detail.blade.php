@@ -3,7 +3,7 @@
 @section('title', $product->name . ' | BT Industrial Automation')
 @section('meta_title', $product->name . ' | BT Industrial Automation')
 @section('meta_description', Str::limit(strip_tags($product->introduction ?: $product->description), 150))
-@section('og_image', $product->primary_image_url ?? asset('logo-monogram.png'))
+@section('og_image', $initialImage ?? asset('logo-monogram.png'))
 @section('og_type', 'product')
 
 @php
@@ -12,6 +12,9 @@
     $initialPrice = $firstVariant ? (float) $firstVariant->price : $product->effective_price;
     $initialStock = ($firstVariant && $firstVariant->stock_status) ? $firstVariant->stock_status : ($product->stock_status ?: 'In Stock');
     $initialSku = ($firstVariant && $firstVariant->variant_sku) ? $firstVariant->variant_sku : $product->sku;
+    $variantLabel = $product->resolved_variant_label;
+    $initialImage = ($firstVariant && $firstVariant->resolved_image_url) ? $firstVariant->resolved_image_url : $product->primary_image_url;
+    $hasVariantImages = $variants->contains(fn ($v) => (bool) $v->resolved_image_url);
 
     $galleryUrls = [];
     if ($product->primary_image_url) {
@@ -31,6 +34,7 @@
             'sku' => $v->variant_sku ?: $product->sku,
             'price' => (float) $v->price,
             'stock_status' => $v->stock_status ?: ($product->stock_status ?: 'In Stock'),
+            'image_url' => $v->resolved_image_url,
         ];
     }
 
@@ -84,23 +88,21 @@
                 <div class="relative bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden aspect-square flex items-center justify-center p-8 md:p-12 shadow-xl">
                     <div class="absolute inset-0 bg-dot-grid-lg opacity-60 pointer-events-none"></div>
 
-                    @if($product->primary_image_url)
-                        <div class="relative z-10 w-full h-full flex items-center justify-center rounded-xl overflow-hidden">
-                            <img id="main-preview-image" src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="max-h-full max-w-full object-contain rounded-xl transition-transform duration-300 hover:scale-105">
-                        </div>
-                    @else
-                        <div class="w-36 h-36 text-slate-700 hover:text-brand-gold hover:scale-105 transition-all duration-300 relative z-10">
-                            @if($product->category && $product->category->slug == 'plcs-controllers')
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                            @elseif($product->category && $product->category->slug == 'industrial-sensors')
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                            @elseif($product->category && $product->category->slug == 'solar-solutions')
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M12 3v1m0 16v1m9-9h-1M4 12H3M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
-                            @else
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                            @endif
-                        </div>
-                    @endif
+                    <div id="main-preview-image-wrap" class="relative z-10 w-full h-full flex items-center justify-center rounded-xl overflow-hidden {{ $initialImage ? '' : 'hidden' }}">
+                        <img id="main-preview-image" src="{{ $initialImage ?? '' }}" alt="{{ $product->name }}" class="max-h-full max-w-full object-contain rounded-xl transition-transform duration-300 hover:scale-105">
+                    </div>
+
+                    <div id="main-placeholder-icon" class="w-36 h-36 text-slate-700 hover:text-brand-gold hover:scale-105 transition-all duration-300 relative z-10 {{ $initialImage ? 'hidden' : '' }}">
+                        @if($product->category && $product->category->slug == 'plcs-controllers')
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        @elseif($product->category && $product->category->slug == 'industrial-sensors')
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        @elseif($product->category && $product->category->slug == 'solar-solutions')
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M12 3v1m0 16v1m9-9h-1M4 12H3M12 8a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+                        @else
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.9" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                        @endif
+                    </div>
 
                     @if($product->is_featured)
                         <div class="absolute top-4 left-4 z-20 bg-brand-gold/15 border border-brand-gold/30 px-3 py-1 rounded-full text-[10px] text-brand-gold font-bold uppercase tracking-wider">
@@ -114,12 +116,13 @@
                 </div>
 
                 <!-- Gallery Thumbnails -->
-                @if(count($galleryUrls) > 1)
+                @if(count($galleryUrls) > 1 || ($hasVariantImages && count($galleryUrls) >= 1))
                     <div class="flex gap-3 overflow-x-auto pb-2">
                         @foreach($galleryUrls as $index => $thumbUrl)
                             <button type="button"
+                                    data-gallery-src="{{ $thumbUrl }}"
                                     onclick="switchPreviewImage('{{ $thumbUrl }}', this)"
-                                    class="gallery-thumbnail w-20 h-20 bg-[#111827] border-2 {{ $index === 0 ? 'border-brand-gold' : 'border-slate-800 hover:border-brand-gold/50' }} rounded-xl overflow-hidden cursor-pointer flex items-center justify-center p-2 shrink-0 transition-all duration-200">
+                                    class="gallery-thumbnail w-20 h-20 bg-[#111827] border-2 {{ $initialImage === $thumbUrl ? 'border-brand-gold' : 'border-slate-800 hover:border-brand-gold/50' }} rounded-xl overflow-hidden cursor-pointer flex items-center justify-center p-2 shrink-0 transition-all duration-200">
                                 <img src="{{ $thumbUrl }}" alt="{{ $product->name }} view {{ $index + 1 }}" class="max-h-full max-w-full object-contain rounded">
                             </button>
                         @endforeach
@@ -207,7 +210,7 @@
                     @if($variants->isNotEmpty())
                         <div class="mb-5">
                             <label for="variant-selector" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-                                KW / HP Option <span class="text-brand-gold">*</span>
+                                {{ strtoupper($variantLabel) }} <span class="text-brand-gold">*</span>
                             </label>
                             <div class="relative">
                                 <select id="variant-selector"
@@ -218,6 +221,7 @@
                                                 data-price="{{ (float) $variant->price }}"
                                                 data-sku="{{ $variant->variant_sku ?: $product->sku }}"
                                                 data-stock="{{ $variant->stock_status ?: ($product->stock_status ?: 'In Stock') }}"
+                                                data-image="{{ $variant->resolved_image_url ?? '' }}"
                                                 {{ $idx === 0 ? 'selected' : '' }}>
                                             {{ $variant->label }} — LKR {{ number_format((float) $variant->price, 2) }}
                                         </option>
@@ -490,16 +494,31 @@
         baseSku: @json($product->sku),
         basePrice: @json($initialPrice),
         baseStock: @json($initialStock),
+        primaryImage: @json($product->primary_image_url),
+        variantLabel: @json($variantLabel),
         url: @json(route('products.show', $product->slug)),
         whatsappNumber: @json($whatsappNumber),
         variants: @json($variantsPayload)
     };
 
-    function switchPreviewImage(src, thumbnailEl) {
+    function setMainPreviewImage(src) {
         const mainImg = document.getElementById('main-preview-image');
-        if (mainImg) {
-            mainImg.src = src;
+        const imgWrap = document.getElementById('main-preview-image-wrap');
+        const placeholder = document.getElementById('main-placeholder-icon');
+
+        if (src) {
+            if (mainImg) mainImg.src = src;
+            if (imgWrap) imgWrap.classList.remove('hidden');
+            if (placeholder) placeholder.classList.add('hidden');
+        } else {
+            if (mainImg) mainImg.removeAttribute('src');
+            if (imgWrap) imgWrap.classList.add('hidden');
+            if (placeholder) placeholder.classList.remove('hidden');
         }
+    }
+
+    function switchPreviewImage(src, thumbnailEl) {
+        setMainPreviewImage(src);
         document.querySelectorAll('.gallery-thumbnail').forEach(function (el) {
             el.classList.remove('border-brand-gold');
             el.classList.add('border-slate-800');
@@ -578,11 +597,12 @@
             }
         }
 
-        function syncSelectionState() {
+        function syncSelectionState(shouldUpdateImage = true) {
             let selectedPrice = productDetailConfig.basePrice;
             let selectedLabel = null;
             let selectedSku = productDetailConfig.baseSku;
             let selectedStock = productDetailConfig.baseStock;
+            let selectedImage = productDetailConfig.primaryImage;
 
             if (variantSelect && productDetailConfig.variants.length > 0) {
                 const idx = parseInt(variantSelect.value, 10) || 0;
@@ -592,7 +612,17 @@
                     selectedLabel = variant.label;
                     selectedSku = variant.sku || productDetailConfig.baseSku;
                     selectedStock = variant.stock_status || productDetailConfig.baseStock;
+                    selectedImage = variant.image_url || productDetailConfig.primaryImage;
                 }
+            }
+
+            if (shouldUpdateImage) {
+                setMainPreviewImage(selectedImage);
+                document.querySelectorAll('.gallery-thumbnail').forEach(function (el) {
+                    const isMatch = Boolean(selectedImage) && el.getAttribute('data-gallery-src') === selectedImage;
+                    el.classList.toggle('border-brand-gold', isMatch);
+                    el.classList.toggle('border-slate-800', !isMatch);
+                });
             }
 
             let qty = parseInt(qtyInput ? qtyInput.value : '1', 10);
@@ -635,7 +665,7 @@
                     message += "*SKU:* " + selectedSku + "\n";
                 }
                 if (selectedLabel) {
-                    message += "*Option (KW / HP):* " + selectedLabel + "\n";
+                    message += "*" + productDetailConfig.variantLabel + ":* " + selectedLabel + "\n";
                 }
                 if (selectedPrice > 0) {
                     message += "*Unit Price:* " + formatLkr(selectedPrice) + "\n";
@@ -651,7 +681,9 @@
         }
 
         if (variantSelect) {
-            variantSelect.addEventListener('change', syncSelectionState);
+            variantSelect.addEventListener('change', function () {
+                syncSelectionState(true);
+            });
         }
 
         if (qtyDec && qtyInput) {
@@ -659,7 +691,7 @@
                 const current = parseInt(qtyInput.value, 10) || 1;
                 if (current > 1) {
                     qtyInput.value = String(current - 1);
-                    syncSelectionState();
+                    syncSelectionState(false);
                 }
             });
         }
@@ -669,17 +701,17 @@
                 const current = parseInt(qtyInput.value, 10) || 1;
                 if (current < 999) {
                     qtyInput.value = String(current + 1);
-                    syncSelectionState();
+                    syncSelectionState(false);
                 }
             });
         }
 
         if (qtyInput) {
-            qtyInput.addEventListener('input', syncSelectionState);
-            qtyInput.addEventListener('change', syncSelectionState);
+            qtyInput.addEventListener('input', function () { syncSelectionState(false); });
+            qtyInput.addEventListener('change', function () { syncSelectionState(false); });
         }
 
-        syncSelectionState();
+        syncSelectionState(true);
     })();
 </script>
 @endsection

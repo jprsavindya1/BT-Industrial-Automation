@@ -57,7 +57,7 @@
                 Download Excel Template (.xlsx)
             </a>
             <span class="text-xs text-slate-400">
-                Includes 18 standard columns (including <code class="text-amber-400">stock_qty</code> and <code class="text-amber-400">low_stock_alert</code>) + multi-variant VFD and PLC samples.
+                Includes 20 standard columns (including <code class="text-amber-400">variant_label</code>, <code class="text-amber-400">variant_image_url</code>, <code class="text-amber-400">stock_qty</code>, and <code class="text-amber-400">low_stock_alert</code>).
             </span>
         </div>
 

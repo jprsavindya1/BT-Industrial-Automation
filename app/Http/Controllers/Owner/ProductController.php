@@ -147,6 +147,12 @@ class ProductController extends Controller
 
         $payload = $this->prepareProductPayload($request, $validated, $product);
 
+        $oldVariantImages = $product->variants
+            ->pluck('image_url')
+            ->filter(fn ($p) => $p && !Str::startsWith($p, ['http://', 'https://']))
+            ->values()
+            ->all();
+
         DB::transaction(function () use ($request, $product, $payload, $variantsData) {
             $product->update($payload);
 
@@ -166,6 +172,13 @@ class ProductController extends Controller
                 }
             }
         });
+
+        $keptVariantImages = collect($variantsData)->pluck('image_url')->filter()->all();
+        foreach ($oldVariantImages as $oldPath) {
+            if (!in_array($oldPath, $keptVariantImages, true)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
 
         return redirect()->route('owner.products.index', [], 303)->with('success', 'Product updated successfully.');
     }
@@ -270,7 +283,7 @@ class ProductController extends Controller
 
     public function destroy(string $id)
     {
-        $product = Product::with('galleryImages')->find($id);
+        $product = Product::with(['galleryImages', 'variants'])->find($id);
         if (!$product) {
             return redirect()->route('owner.products.index', [], 303)->with('success', 'Product was already deleted.');
         }
@@ -286,6 +299,12 @@ class ProductController extends Controller
         foreach ($product->galleryImages as $galleryImage) {
             if (!Str::startsWith($galleryImage->image_path, ['http://', 'https://'])) {
                 Storage::disk('public')->delete($galleryImage->image_path);
+            }
+        }
+
+        foreach ($product->variants as $variant) {
+            if ($variant->image_url && !Str::startsWith($variant->image_url, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($variant->image_url);
             }
         }
 
@@ -319,6 +338,7 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['nullable', 'string', 'max:100', $skuUniqueRule],
             'brand' => ['nullable', 'string', 'max:100'],
+            'variant_label' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
             'introduction' => ['nullable', 'string'],
             'price' => ['nullable', 'numeric', 'min:0'],
@@ -335,11 +355,73 @@ class ProductController extends Controller
             'variant_prices.*' => ['nullable', 'numeric', 'min:0'],
             'variant_stock_qtys.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variant_low_stock_thresholds.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'variants.*.price' => ['nullable', 'numeric', 'min:0'],
+            'variants.*.stock_qty' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'variants.*.image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', 'dimensions:max_width=2000,max_height=2000'],
         ]);
     }
 
     private function extractVariants(Request $request, ?Product $existing = null, bool $parentAutoOutOfStock = true): array
     {
+        $existingVariantsById = $existing ? $existing->variants->keyBy('id') : collect();
+        $variants = [];
+
+        // New keyed structure supporting per-variant image files: variants[idx][...]
+        $keyedVariants = $request->input('variants');
+        if (is_array($keyedVariants) && !empty($keyedVariants)) {
+            foreach ($keyedVariants as $idx => $row) {
+                $label = trim((string) ($row['label'] ?? ''));
+                $rawPrice = $row['price'] ?? null;
+                if ($label === '' || $rawPrice === null || $rawPrice === '') {
+                    continue;
+                }
+
+                $desiredStatus = $row['stock_status'] ?? 'In Stock';
+                $qty = max(0, (int) ($row['stock_qty'] ?? 0));
+                $threshold = isset($row['low_stock_threshold']) && $row['low_stock_threshold'] !== ''
+                    ? max(0, (int) $row['low_stock_threshold'])
+                    : 5;
+
+                $prevVariantId = isset($row['id']) && is_numeric($row['id']) ? (int) $row['id'] : null;
+                $prevVariant = $prevVariantId ? $existingVariantsById->get($prevVariantId) : null;
+
+                $imageUrl = filled($row['existing_image_url'] ?? null)
+                    ? trim((string) $row['existing_image_url'])
+                    : $prevVariant?->image_url;
+
+                if (($row['remove_image'] ?? '0') === '1') {
+                    $imageUrl = null;
+                }
+
+                if ($request->hasFile("variants.{$idx}.image_file")) {
+                    $imageUrl = $request->file("variants.{$idx}.image_file")->store('products/variants', 'public');
+                }
+
+                $resolvedStatus = $this->inventoryService->resolvePublicStatus(
+                    $desiredStatus,
+                    $qty,
+                    $parentAutoOutOfStock,
+                    $prevVariant?->stock_status,
+                    $prevVariant?->stock_qty
+                );
+
+                $variants[] = [
+                    'label' => $label,
+                    'variant_sku' => filled($row['variant_sku'] ?? null) ? trim((string) $row['variant_sku']) : null,
+                    'image_url' => $imageUrl,
+                    'price' => (float) $rawPrice,
+                    'stock_status' => $resolvedStatus,
+                    'stock_qty' => $qty,
+                    'low_stock_threshold' => $threshold,
+                    'auto_out_of_stock' => $parentAutoOutOfStock,
+                ];
+            }
+
+            return $variants;
+        }
+
+        // Backwards-compatible fallback for legacy flat arrays (variant_labels[] etc.)
         $ids = $request->input('variant_ids', []);
         $labels = $request->input('variant_labels', []);
         $skus = $request->input('variant_skus', []);
@@ -348,9 +430,6 @@ class ProductController extends Controller
         $qtys = $request->input('variant_stock_qtys', []);
         $thresholds = $request->input('variant_low_stock_thresholds', []);
 
-        $existingVariantsById = $existing ? $existing->variants->keyBy('id') : collect();
-
-        $variants = [];
         foreach ($labels as $idx => $rawLabel) {
             $label = trim((string) $rawLabel);
             $rawPrice = $prices[$idx] ?? null;
@@ -376,6 +455,7 @@ class ProductController extends Controller
             $variants[] = [
                 'label' => $label,
                 'variant_sku' => filled($skus[$idx] ?? null) ? trim((string) $skus[$idx]) : null,
+                'image_url' => $prevVariant?->image_url,
                 'price' => (float) $rawPrice,
                 'stock_status' => $resolvedStatus,
                 'stock_qty' => $qty,
@@ -495,6 +575,7 @@ class ProductController extends Controller
             'slug' => $slug,
             'sku' => filled($validated['sku'] ?? null) ? trim((string) $validated['sku']) : null,
             'brand' => filled($validated['brand'] ?? null) ? trim((string) $validated['brand']) : null,
+            'variant_label' => filled($validated['variant_label'] ?? null) ? trim((string) $validated['variant_label']) : 'Model / Option',
             'description' => $shortDesc,
             'introduction' => $introduction,
             'performance_features' => !empty($performanceFeatures) ? $performanceFeatures : null,

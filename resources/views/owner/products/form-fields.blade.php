@@ -11,11 +11,15 @@
         'id' => $v->id,
         'label' => $v->label,
         'variant_sku' => $v->variant_sku,
+        'image_url' => $v->image_url,
+        'resolved_image_url' => $v->resolved_image_url,
         'price' => $v->price,
         'stock_status' => $v->stock_status,
         'stock_qty' => $v->stock_qty ?? 0,
         'low_stock_threshold' => $v->low_stock_threshold ?? 5,
     ])->values()->all() : [];
+
+    $initialVariantLabel = old('variant_label', $isEdit ? ($product->variant_label ?: 'Model / Option') : 'Model / Option');
 
     $initialAutoOutOfStock = (bool) old('auto_out_of_stock', $isEdit ? ($product->auto_out_of_stock ?? true) : true);
 
@@ -240,12 +244,12 @@
         @endif
     </div>
 
-    <!-- 3. Product Variants Section (KW / HP Options) -->
+    <!-- 3. Product Variants Section (Options & Per-Variant Images) -->
     <div class="pt-6 border-t border-[#1e293b]">
-        <div class="flex items-center justify-between gap-4 mb-3">
+        <div class="flex items-center justify-between gap-4 mb-4">
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Product Variants (KW / HP Options)</label>
-                <p class="text-[11px] text-slate-500 mt-0.5">Optional. Add power rating or capacity options with their own pricing (e.g., 0.75kW / 1HP).</p>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Product Variants (Options and Images)</label>
+                <p class="text-[11px] text-slate-500 mt-0.5">Optional. Define model/size/power options with dedicated photos, SKUs, pricing, and stock.</p>
             </div>
             <button type="button" onclick="addVariantRow()"
                     class="px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/40 hover:border-amber-400 text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold transition-all cursor-pointer shrink-0">
@@ -253,12 +257,24 @@
             </button>
         </div>
 
+        <!-- Variant Dropdown Label Input -->
+        <div class="mb-4 max-w-md">
+            <label for="variant_label" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                Variant Dropdown Label <span class="text-slate-500 font-normal normal-case">(e.g. KW / HP, Screen Size, Model)</span>
+            </label>
+            <input id="variant_label" name="variant_label" type="text"
+                   value="{{ $initialVariantLabel }}"
+                   placeholder="e.g. KW / HP, Screen Size, Model"
+                   class="rounded-xl block w-full px-4 py-2.5 bg-slate-900 border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all">
+        </div>
+
         <div class="bg-[#0a101d]/80 border border-[#1e293b] rounded-xl overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[780px]">
+                <table class="w-full text-left border-collapse min-w-[900px]">
                     <thead>
                         <tr class="bg-slate-900/70 border-b border-[#1e293b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                            <th class="py-2.5 px-3">Variant Option (KW / HP)</th>
+                            <th class="py-2.5 px-3 w-24">Image</th>
+                            <th class="py-2.5 px-3">Variant Option</th>
                             <th class="py-2.5 px-3">Variant SKU</th>
                             <th class="py-2.5 px-3">Price (LKR)</th>
                             <th class="py-2.5 px-3">Stock Qty (Admin)</th>
@@ -273,9 +289,14 @@
                 </table>
             </div>
             <div id="variants-empty-hint" class="px-4 py-4 text-center text-xs text-slate-500">
-                No variants added. Single base price and stock quantity will be used (click <strong>+ Add Variant</strong> to add KW/HP options).
+                No variants added. Single base price and stock quantity will be used (click <strong>+ Add Variant</strong> to add options).
             </div>
         </div>
+
+        <p class="mt-2.5 text-[11px] text-slate-500 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Tip: Selecting a variant on the website automatically switches the main product image to its assigned variant photo.</span>
+        </p>
     </div>
 
     <!-- 4. Description & Documentation (Tabbed UI) -->
@@ -439,40 +460,65 @@
         }
     }
 
-    function addVariantRow(label = '', sku = '', price = '', stockStatus = 'In Stock', stockQty = 0, lowThreshold = 5, variantId = '') {
+    let variantRowCounter = 0;
+
+    function addVariantRow(label = '', sku = '', price = '', stockStatus = 'In Stock', stockQty = 0, lowThreshold = 5, variantId = '', existingImageUrl = '', resolvedImageUrl = '') {
         const container = document.getElementById('variants-container');
-        const rowId = 'var-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const idx = variantRowCounter++;
+        const rowId = 'var-' + idx + '-' + Math.random().toString(36).slice(2, 6);
         const statuses = ['In Stock', 'Pre-Order', 'Out of Stock'];
         const optionsHtml = statuses.map(s => `<option value="${s}" ${s === stockStatus ? 'selected' : ''}>${s}</option>`).join('');
+        const hasImg = Boolean(resolvedImageUrl);
 
         const html = `
             <tr id="${rowId}" class="transition-colors">
                 <td class="p-3 align-top">
-                    <input type="hidden" name="variant_ids[]" value="${escapeAttr(variantId)}">
-                    <input type="text" name="variant_labels[]" value="${escapeAttr(label)}" placeholder="e.g. 0.75kW / 1HP"
+                    <input type="hidden" name="variants[${idx}][existing_image_url]" value="${escapeAttr(existingImageUrl)}" class="variant-existing-img-input">
+                    <input type="hidden" name="variants[${idx}][remove_image]" value="0" class="variant-remove-img-input">
+                    <input type="file" name="variants[${idx}][image_file]" accept="image/jpeg,image/png,image/jpg,image/webp" class="hidden variant-file-input">
+
+                    <div class="flex flex-col items-center gap-1.5 w-20">
+                        <div class="relative w-12 h-12 rounded-lg bg-slate-900 border border-[#1e293b] overflow-hidden flex items-center justify-center shrink-0">
+                            <img src="${escapeAttr(resolvedImageUrl)}" alt="Variant photo"
+                                 class="variant-img-preview w-full h-full object-contain p-0.5 ${hasImg ? '' : 'hidden'}">
+                            <svg class="variant-img-placeholder w-5 h-5 text-slate-600 ${hasImg ? 'hidden' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <button type="button" title="Remove variant image (revert to primary photo)"
+                                    class="variant-img-clear ${hasImg ? '' : 'hidden'} absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-950/90 border border-rose-500/40 text-rose-300 hover:bg-rose-600 hover:text-white text-[10px] leading-none flex items-center justify-center cursor-pointer">&times;</button>
+                        </div>
+                        <button type="button"
+                                class="variant-upload-btn px-2.5 py-0.5 rounded-md bg-slate-900 border border-[#1e293b] hover:border-amber-500/60 text-[10px] font-semibold text-slate-300 hover:text-amber-400 transition-colors cursor-pointer">
+                            ${hasImg ? 'Change' : 'Upload'}
+                        </button>
+                    </div>
+                </td>
+                <td class="p-3 align-top">
+                    <input type="hidden" name="variants[${idx}][id]" value="${escapeAttr(variantId)}">
+                    <input type="text" name="variants[${idx}][label]" value="${escapeAttr(label)}" placeholder="e.g. 0.75kW / 1HP or 7 inch"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                 </td>
                 <td class="p-3 align-top">
-                    <input type="text" name="variant_skus[]" value="${escapeAttr(sku)}" placeholder="Optional SKU"
+                    <input type="text" name="variants[${idx}][variant_sku]" value="${escapeAttr(sku)}" placeholder="Optional SKU"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                 </td>
                 <td class="p-3 align-top">
-                    <input type="number" step="0.01" min="0" name="variant_prices[]" value="${escapeAttr(price)}" placeholder="79500"
+                    <input type="number" step="0.01" min="0" name="variants[${idx}][price]" value="${escapeAttr(price)}" placeholder="79500"
                            class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                 </td>
                 <td class="p-3 align-top">
                     <div class="flex items-center gap-2">
-                        <input type="number" min="0" step="1" name="variant_stock_qtys[]" value="${escapeAttr(stockQty)}"
+                        <input type="number" min="0" step="1" name="variants[${idx}][stock_qty]" value="${escapeAttr(stockQty)}"
                                class="variant-qty-input w-20 bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
                         <span class="variant-stock-badge shrink-0"></span>
                     </div>
                 </td>
                 <td class="p-3 align-top">
-                    <input type="number" min="0" step="1" name="variant_low_stock_thresholds[]" value="${escapeAttr(lowThreshold)}"
+                    <input type="number" min="0" step="1" name="variants[${idx}][low_stock_threshold]" value="${escapeAttr(lowThreshold)}"
                            class="variant-thresh-input w-20 bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
                 </td>
                 <td class="p-3 align-top min-w-[140px]">
-                    <select name="variant_statuses[]" class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    <select name="variants[${idx}][stock_status]" class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
                         ${optionsHtml}
                     </select>
                 </td>
@@ -495,6 +541,44 @@
         [qtyInput, threshInput].forEach(el => {
             if (el) el.addEventListener('input', () => refreshVariantRowHighlight(rowEl));
         });
+
+        // Variant image upload / clear controls
+        const fileInput = rowEl.querySelector('.variant-file-input');
+        const uploadBtn = rowEl.querySelector('.variant-upload-btn');
+        const previewImg = rowEl.querySelector('.variant-img-preview');
+        const placeholderSvg = rowEl.querySelector('.variant-img-placeholder');
+        const clearBtn = rowEl.querySelector('.variant-img-clear');
+        const removeHidden = rowEl.querySelector('.variant-remove-img-input');
+
+        if (uploadBtn && fileInput) {
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    previewImg.src = ev.target.result;
+                    previewImg.classList.remove('hidden');
+                    placeholderSvg.classList.add('hidden');
+                    clearBtn.classList.remove('hidden');
+                    uploadBtn.textContent = 'Change';
+                    removeHidden.value = '0';
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (fileInput) fileInput.value = '';
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                placeholderSvg.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+                uploadBtn.textContent = 'Upload';
+                removeHidden.value = '1';
+            });
+        }
+
         refreshVariantRowHighlight(rowEl);
         updateVariantsEmptyHint();
     }
@@ -627,7 +711,9 @@
             v.stock_status,
             v.stock_qty ?? 0,
             v.low_stock_threshold ?? 5,
-            v.id || ''
+            v.id || '',
+            v.image_url || '',
+            v.resolved_image_url || ''
         ));
         updateVariantsEmptyHint();
 

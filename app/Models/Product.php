@@ -29,6 +29,7 @@ class Product extends Model
         'slug',
         'sku',
         'brand',
+        'variant_label',
         'description',
         'introduction',
         'performance_features',
@@ -124,6 +125,12 @@ class Product extends Model
         }
 
         return (float) $this->price;
+    }
+
+    public function getResolvedVariantLabelAttribute(): string
+    {
+        $label = trim((string) $this->variant_label);
+        return $label !== '' ? $label : 'Model / Option';
     }
 
     /**

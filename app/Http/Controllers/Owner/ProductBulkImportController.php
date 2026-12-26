@@ -78,7 +78,9 @@ class ProductBulkImportController extends Controller
             $name = trim((string) ($row['product_name'] ?? ''));
             $categoryName = trim((string) ($row['category'] ?? ''));
             $brand = trim((string) ($row['brand'] ?? ''));
+            $variantLabel = trim((string) ($row['variant_label'] ?? '')) ?: 'Model / Option';
             $variantOption = trim((string) ($row['variant_option'] ?? ''));
+            $variantImageUrl = trim((string) ($row['variant_image_url'] ?? '')) ?: null;
             $rawPrice = trim((string) ($row['price_lkr'] ?? ''));
             $stockStatus = trim((string) ($row['stock_status'] ?? 'In Stock'));
             $rawStockQty = trim((string) ($row['stock_qty'] ?? ''));
@@ -191,6 +193,7 @@ class ProductBulkImportController extends Controller
                     'category_name' => $categoryName,
                     'category_id' => $matchedCategory?->id,
                     'brand' => $brand !== '' ? $brand : null,
+                    'variant_label' => $variantLabel,
                     'price' => (float) $cleanPrice,
                     'stock_status' => $resolvedStatus,
                     'stock_qty' => $stockQty,
@@ -221,6 +224,7 @@ class ProductBulkImportController extends Controller
                 $groupedProducts[$groupKey]['variants'][] = [
                     'label' => $variantOption,
                     'variant_sku' => $sku !== '' ? $sku : null,
+                    'image_url' => $variantImageUrl,
                     'price' => (float) $cleanPrice,
                     'stock_status' => $resolvedStatus,
                     'stock_qty' => $stockQty,
@@ -340,6 +344,7 @@ class ProductBulkImportController extends Controller
                     'slug' => $slug,
                     'sku' => $item['sku'],
                     'brand' => $item['brand'],
+                    'variant_label' => $item['variant_label'] ?? 'Model / Option',
                     'description' => $shortDesc,
                     'introduction' => $intro,
                     'performance_features' => $item['performance_features'] ?: null,

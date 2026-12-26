@@ -134,7 +134,7 @@ class ProductController extends Controller
             $message .= "*SKU:* {$displaySku}\n";
         }
         if ($firstVariant) {
-            $message .= "*Variant:* {$firstVariant->label}\n";
+            $message .= "*{$product->resolved_variant_label}:* {$firstVariant->label}\n";
         }
         if ($displayPrice > 0) {
             $message .= "*Price:* LKR " . number_format($displayPrice, 2) . "\n";
