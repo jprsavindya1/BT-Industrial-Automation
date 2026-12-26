@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductGalleryImage;
 use App\Models\ProductVariant;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +102,7 @@ class ProductController extends Controller
 
         $payload = $this->prepareProductPayload($request, $validated);
 
-        DB::transaction(function () use ($request, $payload, $variantsData) {
+        $createdProduct = DB::transaction(function () use ($request, $payload, $variantsData) {
             $product = Product::create($payload);
 
             foreach ($variantsData as $idx => $variant) {
@@ -118,7 +119,22 @@ class ProductController extends Controller
                     $product->galleryImages()->create(['image_path' => $path]);
                 }
             }
+
+            return $product;
         });
+
+        $skuLabel = $createdProduct->sku ?: $createdProduct->slug;
+        $qtySummary = !empty($variantsData)
+            ? collect($variantsData)->sum('stock_qty') . ' total across ' . count($variantsData) . ' variant(s)'
+            : $createdProduct->stock_qty;
+
+        AuditLogger::log(
+            'product_created',
+            'Catalog',
+            "Created product \"{$createdProduct->name}\" (SKU: {$skuLabel}, Stock: {$qtySummary})",
+            $request->user(),
+            $request
+        );
 
         return redirect()->route('owner.products.index', [], 303)->with('success', 'Product created successfully.');
     }
@@ -153,6 +169,9 @@ class ProductController extends Controller
             ->values()
             ->all();
 
+        $previousQty = (int) $product->stock_qty;
+        $previousName = $product->name;
+
         DB::transaction(function () use ($request, $product, $payload, $variantsData) {
             $product->update($payload);
 
@@ -179,6 +198,20 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($oldPath);
             }
         }
+
+        $product->refresh();
+        $skuLabel = $product->sku ?: $product->slug;
+        $stockNote = empty($variantsData) && $previousQty !== (int) $product->stock_qty
+            ? " (Stock: {$previousQty} -> {$product->stock_qty})"
+            : '';
+
+        AuditLogger::log(
+            'product_updated',
+            'Catalog',
+            "Updated product \"{$product->name}\" (SKU: {$skuLabel}){$stockNote}" . ($previousName !== $product->name ? " [renamed from {$previousName}]" : ''),
+            $request->user(),
+            $request
+        );
 
         return redirect()->route('owner.products.index', [], 303)->with('success', 'Product updated successfully.');
     }
@@ -213,6 +246,15 @@ class ProductController extends Controller
 
         $product->update($updateData);
         $tabCounts = $this->inventoryService->getInventorySummaryCounts();
+        $skuLabel = $product->sku ?: $product->slug;
+
+        AuditLogger::log(
+            'stock_updated',
+            'Inventory',
+            "Updated stock for \"{$product->name}\" (SKU: {$skuLabel}): {$previousQty} -> {$newQty} units ({$product->stock_status})",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'success' => true,
@@ -262,6 +304,15 @@ class ProductController extends Controller
 
         $parent = $variant->product->fresh('variants');
         $tabCounts = $this->inventoryService->getInventorySummaryCounts();
+        $skuLabel = $variant->variant_sku ?: ($parent->sku ?: $parent->slug);
+
+        AuditLogger::log(
+            'stock_updated',
+            'Inventory',
+            "Updated stock for \"{$parent->name}\" [{$variant->label}] (SKU: {$skuLabel}): {$previousQty} -> {$newQty} units ({$variant->stock_status})",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'success' => true,
@@ -308,7 +359,18 @@ class ProductController extends Controller
             }
         }
 
+        $deletedName = $product->name;
+        $deletedSku = $product->sku ?: $product->slug;
+
         $product->delete();
+
+        AuditLogger::log(
+            'product_deleted',
+            'Catalog',
+            "Deleted product \"{$deletedName}\" (SKU: {$deletedSku})",
+            request()->user(),
+            request()
+        );
 
         return redirect()->route('owner.products.index', [], 303)->with('success', 'Product deleted successfully.');
     }

@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'BT Admin',
                 'password' => bcrypt('Admin@BT2026!'),
+                'role' => \App\Models\User::ROLE_OWNER,
+                'is_active' => true,
             ]
         );
 

@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\Owner;
+
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\User;
+use App\Services\AuditLogger;
+use App\Services\SessionDeviceService;
+use App\Services\WebAuthnService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+
+class SecuritySettingsController extends Controller
+{
+    public function __construct(
+        private readonly SessionDeviceService $sessionDeviceService,
+        private readonly WebAuthnService $webAuthnService
+    ) {
+    }
+
+    public function index(Request $request)
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $tab = $request->query('tab', 'my-security');
+
+        if (!in_array($tab, ['my-security', 'staff', 'audit-log'], true)) {
+            $tab = 'my-security';
+        }
+
+        if (!$user->isOwner() && in_array($tab, ['staff', 'audit-log'], true)) {
+            abort(403, 'Forbidden. Owner privileges are required to access this section.');
+        }
+
+        return view('owner.settings', $this->buildViewData($request, $tab));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $request->session()->regenerate();
+
+        AuditLogger::log(
+            'password_changed',
+            'Security',
+            "Changed account password ({$user->email})",
+            $user,
+            $request
+        );
+
+        return redirect()
+            ->route('owner.settings', ['tab' => 'my-security'])
+            ->with('success', 'Password updated successfully.');
+    }
+
+    public function revokeSession(Request $request, string $sessionId)
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $currentId = $request->session()->getId();
+
+        if (hash_equals($currentId, $sessionId)) {
+            return redirect()
+                ->route('owner.settings', ['tab' => 'my-security'])
+                ->with('error', 'Use the Logout button to end your current session.');
+        }
+
+        $deleted = $this->sessionDeviceService->revokeSession($user, $sessionId);
+
+        if ($deleted) {
+            AuditLogger::log(
+                'sessions_revoked',
+                'Security',
+                "Revoked a device session for {$user->email}",
+                $user,
+                $request
+            );
+
+            return redirect()
+                ->route('owner.settings', ['tab' => 'my-security'])
+                ->with('success', 'Selected device session has been signed out.');
+        }
+
+        return redirect()
+            ->route('owner.settings', ['tab' => 'my-security'])
+            ->with('error', 'Session not found or already expired.');
+    }
+
+    public function revokeOtherSessions(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $currentId = $request->session()->getId();
+        $count = $this->sessionDeviceService->revokeOtherSessions($user, $currentId);
+
+        AuditLogger::log(
+            'sessions_revoked',
+            'Security',
+            "Logged out all other devices ({$count} session(s) terminated)",
+            $user,
+            $request
+        );
+
+        return redirect()
+            ->route('owner.settings', ['tab' => 'my-security'])
+            ->with('success', $count > 0
+                ? "Signed out {$count} other active session(s)."
+                : 'No other active device sessions were found.');
+    }
+
+    /**
+     * Build shared tab view data while strictly withholding Owner-only data from Staff accounts.
+     */
+    public function buildViewData(Request $request, string $activeTab = 'my-security'): array
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $credentials = $user->webauthnCredentials()->get();
+        $activeSessions = $this->sessionDeviceService->getActiveSessions($user, $request->session()->getId());
+        $detectedDeviceName = $this->webAuthnService->detectDeviceName($request->userAgent());
+
+        $staffUsers = collect();
+        $auditLogs = null;
+        $auditFilterUsers = collect();
+        $auditActions = collect();
+        $auditModules = collect();
+
+        if ($user->isOwner()) {
+            $staffUsers = User::query()
+                ->orderByRaw("CASE WHEN role = 'owner' THEN 0 ELSE 1 END")
+                ->orderBy('name')
+                ->get();
+
+            $auditQuery = AuditLog::query()->latest('created_at')->latest('id');
+
+            if ($request->filled('search')) {
+                $search = trim((string) $request->input('search'));
+                $auditQuery->where(function ($q) use ($search) {
+                    $q->where('description', 'like', "%{$search}%")
+                        ->orWhere('user_name', 'like', "%{$search}%")
+                        ->orWhere('ip_address', 'like', "%{$search}%")
+                        ->orWhere('action', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->filled('user_id')) {
+                $auditQuery->where('user_id', (int) $request->input('user_id'));
+            }
+
+            if ($request->filled('action_filter')) {
+                $auditQuery->where('action', (string) $request->input('action_filter'));
+            }
+
+            if ($request->filled('module_filter')) {
+                $auditQuery->where('module', (string) $request->input('module_filter'));
+            }
+
+            if ($request->filled('date_from')) {
+                $auditQuery->whereDate('created_at', '>=', (string) $request->input('date_from'));
+            }
+
+            if ($request->filled('date_to')) {
+                $auditQuery->whereDate('created_at', '<=', (string) $request->input('date_to'));
+            }
+
+            $auditLogs = $auditQuery->paginate(20)->withQueryString();
+            $auditFilterUsers = User::orderBy('name')->get(['id', 'name', 'role']);
+            $auditActions = AuditLog::query()->select('action')->distinct()->orderBy('action')->pluck('action');
+            $auditModules = AuditLog::query()->select('module')->distinct()->orderBy('module')->pluck('module');
+        }
+
+        return [
+            'activeTab' => $activeTab,
+            'currentUser' => $user,
+            'credentials' => $credentials,
+            'activeSessions' => $activeSessions,
+            'detectedDeviceName' => $detectedDeviceName,
+            'staffUsers' => $staffUsers,
+            'auditLogs' => $auditLogs,
+            'auditFilterUsers' => $auditFilterUsers,
+            'auditActions' => $auditActions,
+            'auditModules' => $auditModules,
+        ];
+    }
+}

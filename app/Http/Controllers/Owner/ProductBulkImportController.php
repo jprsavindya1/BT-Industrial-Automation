@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\AuditLogger;
 use App\Services\InventoryService;
 use App\Services\SpreadsheetXlsxService;
 use Illuminate\Http\Request;
@@ -393,6 +394,15 @@ class ProductBulkImportController extends Controller
                 }
             }
         });
+
+        $totalImported = $createdCount + $updatedCount;
+        AuditLogger::log(
+            'bulk_import_completed',
+            'Catalog',
+            "Bulk import completed ({$totalImported} processed: {$createdCount} created, {$updatedCount} updated, {$skippedCount} skipped)",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'message' => 'Bulk import completed successfully.',

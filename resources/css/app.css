@@ -874,6 +874,7 @@ body {
         text-align: right;
         min-width: 0;
         flex: 1;
+        overflow-wrap: anywhere;
     }
 
     .admin-responsive-table tbody tr td[data-mobile-cell="actions"] {

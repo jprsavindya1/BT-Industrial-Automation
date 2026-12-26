@@ -40,7 +40,7 @@
                 <img src="{{ asset('logo-monogram.png') }}" alt="BT Logo" class="w-10 h-10 object-contain">
                 <div class="flex flex-col">
                     <h2 class="font-serif font-bold text-sm tracking-wider text-white">BT INDUSTRIAL</h2>
-                    <span class="text-[8px] font-sans tracking-[0.15em] text-slate-400 font-semibold uppercase">Owner Admin</span>
+                    <span class="text-[8px] font-sans tracking-[0.15em] text-slate-400 font-semibold uppercase">{{ Auth::user()->isOwner() ? 'Owner Admin' : 'Staff Portal' }}</span>
                 </div>
             </div>
 
@@ -136,7 +136,7 @@
                 </a>
 
                 <a href="{{ route('owner.settings') }}" 
-                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.settings') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
+                   class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 {{ request()->routeIs('owner.settings*') ? 'text-slate-950 bg-brand-gold font-bold shadow-lg shadow-brand-gold/10' : 'text-slate-400 hover:bg-brand-blue-light/30 hover:text-white' }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                     </svg>
@@ -148,12 +148,17 @@
         <!-- Bottom Actions -->
         <div class="p-6 border-t border-brand-blue-light/20 bg-brand-blue-dark/50">
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-brand-gold/20 flex items-center justify-center text-brand-gold font-bold text-sm">
-                    A
+                <div class="w-8 h-8 rounded-full bg-brand-gold/20 flex items-center justify-center text-brand-gold font-bold text-sm shrink-0">
+                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-xs text-white font-medium">{{ Auth::user()->name }}</span>
-                    <span class="text-[10px] text-slate-500">{{ Auth::user()->email }}</span>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-white font-medium truncate">{{ Auth::user()->name }}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider shrink-0 {{ Auth::user()->isOwner() ? 'bg-amber-500/15 text-amber-400 border border-amber-500/35' : 'bg-sky-500/15 text-sky-400 border border-sky-500/35' }}">
+                            {{ Auth::user()->isOwner() ? 'Owner' : 'Staff' }}
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-slate-500 truncate">{{ Auth::user()->email }}</span>
                 </div>
             </div>
 

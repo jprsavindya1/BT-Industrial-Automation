@@ -5,18 +5,22 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\RepairController;
+use App\Http\Controllers\Owner\AuditLogController;
 use App\Http\Controllers\Owner\AuthController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\ProductController as OwnerProductController;
 use App\Http\Controllers\Owner\ProductBulkImportController as OwnerProductBulkImportController;
 use App\Http\Controllers\Owner\CategoryController as OwnerCategoryController;
 use App\Http\Controllers\Owner\CategoryIconController as OwnerCategoryIconController;
+use App\Http\Controllers\Owner\SecuritySettingsController;
+use App\Http\Controllers\Owner\StaffManagementController;
 use App\Http\Controllers\Owner\TestimonialController as OwnerTestimonialController;
 use App\Http\Controllers\Owner\InquiryController as OwnerInquiryController;
 use App\Http\Controllers\Owner\SoftwareDownloadController as OwnerSoftwareDownloadController;
 use App\Http\Controllers\Owner\RepairJobController as OwnerRepairJobController;
 use App\Http\Controllers\Owner\RepairDeviceTypeController as OwnerRepairDeviceTypeController;
 use App\Http\Controllers\Owner\BusinessHourController as OwnerBusinessHourController;
+use App\Http\Controllers\Owner\WebAuthnController;
 
 // Public Front-end Routes
 Route::get('/', [ProductController::class, 'home'])->name('home');
@@ -39,10 +43,14 @@ Route::post('/testimonials', [TestimonialController::class, 'store'])->name('tes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+
+    // Cryptographic WebAuthn Fingerprint Sign-In Endpoints
+    Route::post('/login/webauthn/options', [WebAuthnController::class, 'authOptions'])->name('login.webauthn.options');
+    Route::post('/login/webauthn/verify', [WebAuthnController::class, 'authVerify'])->name('login.webauthn.verify');
 });
 
-// Authenticated Owner Routes
-Route::middleware('auth')->group(function () {
+// Authenticated Admin Routes (Strict active-account check on every request)
+Route::middleware(['auth', 'user.active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Direct Admin API aliases for fast inline stock adjustments
@@ -103,8 +111,24 @@ Route::middleware('auth')->group(function () {
         Route::put('business-hours/{id}', [OwnerBusinessHourController::class, 'update'])->name('business-hours.update');
         Route::delete('business-hours/{id}', [OwnerBusinessHourController::class, 'destroy'])->name('business-hours.destroy');
 
-        // Settings / Security
-        Route::get('/settings', [DashboardController::class, 'settings'])->name('settings');
-        Route::put('/settings/password', [DashboardController::class, 'updatePassword'])->name('settings.password');
+        // Personal Security Settings (Owner & Staff: Password, Own Fingerprints, Own Active Sessions)
+        Route::get('/settings', [SecuritySettingsController::class, 'index'])->name('settings');
+        Route::put('/settings/password', [SecuritySettingsController::class, 'updatePassword'])->name('settings.password');
+        Route::post('/settings/webauthn/register-options', [WebAuthnController::class, 'registerOptions'])->name('settings.webauthn.register-options');
+        Route::post('/settings/webauthn/register', [WebAuthnController::class, 'registerVerify'])->name('settings.webauthn.register');
+        Route::delete('/settings/webauthn/{id}', [WebAuthnController::class, 'destroy'])->name('settings.webauthn.destroy');
+        Route::delete('/settings/sessions/{sessionId}', [SecuritySettingsController::class, 'revokeSession'])->name('settings.sessions.revoke');
+        Route::post('/settings/sessions/revoke-others', [SecuritySettingsController::class, 'revokeOtherSessions'])->name('settings.sessions.revoke-others');
+
+        // Owner-Only RBAC Routes (Staff Management & Read-Only Audit Logs)
+        Route::middleware('owner.only')->group(function () {
+            Route::get('/settings/staff', [StaffManagementController::class, 'index'])->name('settings.staff');
+            Route::post('/settings/staff', [StaffManagementController::class, 'store'])->name('settings.staff.store');
+            Route::patch('/settings/staff/{id}/toggle-status', [StaffManagementController::class, 'toggleStatus'])->name('settings.staff.toggle-status');
+            Route::patch('/settings/staff/{id}/role', [StaffManagementController::class, 'updateRole'])->name('settings.staff.role');
+            Route::post('/settings/staff/{id}/reset-password', [StaffManagementController::class, 'resetPassword'])->name('settings.staff.reset-password');
+
+            Route::get('/settings/audit-logs', [AuditLogController::class, 'index'])->name('settings.audit-logs');
+        });
     });
 });
