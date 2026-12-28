@@ -97,20 +97,20 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-900/80 border-b border-brand-blue-light/20 text-slate-400 text-xs font-mono uppercase tracking-wider">
-                            <th class="py-4 px-6">Title and Category</th>
-                            <th class="py-4 px-6">Version and Size</th>
-                            <th class="py-4 px-6">Direct Download Link</th>
-                            <th class="py-4 px-6">Status</th>
-                            <th class="py-4 px-6 text-right">Actions</th>
+                            <th class="py-4 px-3 xl:px-5">Title and Category</th>
+                            <th class="py-4 px-3 xl:px-5 whitespace-nowrap">Version and Size</th>
+                            <th class="py-4 px-3 xl:px-5">Direct Download Link</th>
+                            <th class="py-4 px-3 xl:px-5">Status</th>
+                            <th class="py-4 px-3 xl:px-5 text-right whitespace-nowrap">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-brand-blue-light/10 text-sm">
                         @foreach($downloads as $item)
                         <tr class="hover:bg-brand-blue-light/5 transition-colors">
-                            <td class="py-4 px-6">
+                            <td class="py-4 px-3 xl:px-5">
                                 <div class="flex flex-col">
-                                    <span class="font-bold text-white text-base">{{ $item->title }}</span>
-                                    <div class="flex items-center gap-2 mt-1">
+                                    <span class="font-bold text-white text-sm xl:text-base">{{ $item->title }}</span>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
                                         <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-brand-gold/15 text-brand-gold border border-brand-gold/30">
                                             {{ $item->badge }}
                                         </span>
@@ -118,19 +118,19 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-6">
+                            <td class="py-4 px-3 xl:px-5 whitespace-nowrap">
                                 <div class="flex flex-col text-xs font-mono text-slate-300">
                                     <span>{{ $item->version ?? 'N/A' }}</span>
                                     <span class="text-slate-500">{{ $item->file_size ?? 'N/A' }}</span>
                                 </div>
                             </td>
-                            <td class="py-4 px-6">
-                                <a href="{{ $item->url }}" target="_blank" class="text-xs font-mono text-blue-400 hover:text-blue-300 underline max-w-xs truncate block" title="{{ $item->url }}">
+                            <td class="py-4 px-3 xl:px-5">
+                                <a href="{{ $item->url }}" target="_blank" class="text-xs font-mono text-blue-400 hover:text-blue-300 underline max-w-[140px] xl:max-w-[230px] truncate block" title="{{ $item->url }}">
                                     {{ $item->url }}
                                 </a>
-                                <span class="text-[10px] font-mono text-slate-500">{{ $item->file_name }}</span>
+                                <span class="text-[10px] font-mono text-slate-500 block max-w-[140px] xl:max-w-[230px] truncate">{{ $item->file_name }}</span>
                             </td>
-                            <td class="py-4 px-6">
+                            <td class="py-4 px-3 xl:px-5 whitespace-nowrap">
                                 <form action="{{ route('owner.downloads.toggle-active', $item->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 {{ $item->is_active ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30' }}">
@@ -138,7 +138,7 @@
                                     </button>
                                 </form>
                             </td>
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-4 px-3 xl:px-5 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-3">
                                     <a href="{{ route('owner.downloads.edit', $item->id) }}" class="p-2 text-slate-400 hover:text-brand-gold hover:bg-slate-900 rounded-lg transition-colors" title="Edit">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>

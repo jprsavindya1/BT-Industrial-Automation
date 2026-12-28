@@ -67,17 +67,10 @@ class StaffManagementController extends Controller
                 ->with('error', 'You cannot disable your own active account.');
         }
 
-        if ($target->is_active && $target->isOwner()) {
-            $otherActiveOwners = User::where('role', User::ROLE_OWNER)
-                ->where('is_active', true)
-                ->where('id', '!=', $target->id)
-                ->exists();
-
-            if (!$otherActiveOwners) {
-                return redirect()
-                    ->route('owner.settings.staff')
-                    ->with('error', 'Cannot disable the last active Owner account.');
-            }
+        if ($target->is_active && $target->isOwner() && !$this->hasOtherActiveOwner($target)) {
+            return redirect()
+                ->route('owner.settings.staff')
+                ->with('error', 'Cannot disable the last active Owner account.');
         }
 
         $nextActive = !$target->is_active;
@@ -127,28 +120,12 @@ class StaffManagementController extends Controller
         ]);
 
         $newRole = $validated['role'];
-        if ($target->isOwner() && $newRole !== User::ROLE_OWNER) {
-            if ((int) $target->id === (int) $actor->id) {
-                $otherActiveOwners = User::where('role', User::ROLE_OWNER)
-                    ->where('is_active', true)
-                    ->where('id', '!=', $target->id)
-                    ->exists();
-                if (!$otherActiveOwners) {
-                    return redirect()
-                        ->route('owner.settings.staff')
-                        ->with('error', 'You cannot demote your own last active Owner account.');
-                }
-            }
-
-            $otherActiveOwners = User::where('role', User::ROLE_OWNER)
-                ->where('is_active', true)
-                ->where('id', '!=', $target->id)
-                ->exists();
-            if (!$otherActiveOwners) {
-                return redirect()
-                    ->route('owner.settings.staff')
-                    ->with('error', 'Cannot demote the last active Owner account.');
-            }
+        if ($target->isOwner() && $newRole !== User::ROLE_OWNER && !$this->hasOtherActiveOwner($target)) {
+            return redirect()
+                ->route('owner.settings.staff')
+                ->with('error', (int) $target->id === (int) $actor->id
+                    ? 'You cannot demote your own last active Owner account.'
+                    : 'Cannot demote the last active Owner account.');
         }
 
         $oldRole = $target->role;
@@ -209,5 +186,51 @@ class StaffManagementController extends Controller
         return redirect()
             ->route('owner.settings.staff')
             ->with($result['status'], $result['message']);
+    }
+
+    public function destroy(Request $request, string $id)
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $target = User::findOrFail($id);
+
+        if ((int) $target->id === (int) $actor->id) {
+            return redirect()
+                ->route('owner.settings.staff')
+                ->with('error', 'You cannot remove your own active account.');
+        }
+
+        if ($target->isOwner() && !$this->hasOtherActiveOwner($target)) {
+            return redirect()
+                ->route('owner.settings.staff')
+                ->with('error', 'Cannot remove the last active Owner account.');
+        }
+
+        $targetName = $target->name;
+        $targetEmail = $target->email;
+        $targetRole = $target->role;
+
+        $this->sessionDeviceService->invalidateAllUserSessions($target);
+        $target->delete();
+
+        AuditLogger::log(
+            'staff_deleted',
+            'Staff',
+            "Permanently removed {$targetRole} account {$targetName} ({$targetEmail})",
+            $actor,
+            $request
+        );
+
+        return redirect()
+            ->route('owner.settings.staff')
+            ->with('success', "Account {$targetName} ({$targetEmail}) has been permanently removed.");
+    }
+
+    private function hasOtherActiveOwner(User $target): bool
+    {
+        return User::where('role', User::ROLE_OWNER)
+            ->where('is_active', true)
+            ->where('id', '!=', $target->id)
+            ->exists();
     }
 }

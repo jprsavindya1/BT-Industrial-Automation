@@ -1,9 +1,9 @@
 <div class="space-y-6">
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Change Password -->
-        <div class="lg:col-span-5 bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="xl:col-span-5 bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl min-w-0">
             <div class="border-b border-[#1e293b] pb-4 mb-5">
                 <h3 class="text-lg font-serif font-bold text-white">Change Account Password</h3>
                 <p class="text-xs text-slate-400 mt-1">Minimum 10 characters with uppercase, lowercase, and numbers.</p>
@@ -63,7 +63,7 @@
         </div>
 
         <!-- Right Column: Fingerprint Login + Owner Email -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="xl:col-span-7 space-y-6 min-w-0">
             <div class="bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden shadow-xl">
                 <div class="p-5 sm:p-6 border-b border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -91,12 +91,12 @@
                     <label for="fingerprint-device-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                         Device Nickname (This Browser)
                     </label>
-                    <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                         <input type="text" id="fingerprint-device-name" value="{{ $detectedDeviceName }}" maxlength="100"
                                placeholder="e.g. Samsung S24 / Android Chrome"
-                               class="flex-1 bg-[#111827] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                               class="w-full min-w-0 sm:flex-1 bg-[#111827] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                         <button type="button" id="btn-enable-fingerprint"
-                                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-all disabled:opacity-50 disabled:pointer-events-none">
+                                class="w-full sm:w-auto px-4 sm:px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-all disabled:opacity-50 disabled:pointer-events-none">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path>
                             </svg>
@@ -183,8 +183,8 @@
                     @csrf
                     @method('PUT')
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                        <div class="min-w-0">
                             <label for="owner_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Email Address *</label>
                             <input id="owner_email" name="email" type="email" value="{{ old('email', $currentUser->email) }}" required
                                    autocomplete="off" data-lpignore="true"
@@ -192,7 +192,7 @@
                                    class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <label for="owner_email_current_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Current Password *</label>
                             <div class="relative">
                                 <input id="owner_email_current_password" name="current_password" type="password" required

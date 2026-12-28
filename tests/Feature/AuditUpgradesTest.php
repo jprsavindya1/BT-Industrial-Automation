@@ -71,11 +71,16 @@ class AuditUpgradesTest extends TestCase
         $detail->assertSee('"@type":"BreadcrumbList"', false);
         $detail->assertSee('<link rel="canonical" href="' . route('products.show', $product->slug) . '">', false);
 
-        // Verify Homepage & Catalog single H1 + canonical tags
+        // Verify Homepage & Catalog single H1 + canonical tags + WhatsApp/OG social preview image
         $home = $this->get(route('home'));
         $home->assertStatus(200);
         $this->assertSame(1, preg_match_all('/<h1\b/i', $home->getContent()));
         $home->assertSee('<link rel="canonical" href="' . route('home') . '">', false);
+        $expectedOgImage = asset('images/og-preview.jpg');
+        $home->assertSee('<meta property="og:image" content="' . $expectedOgImage . '">', false);
+        $home->assertSee('<meta property="twitter:image" content="' . $expectedOgImage . '">', false);
+        $home->assertSee('<meta property="og:image:width" content="1024">', false);
+        $detail->assertSee('<meta property="og:image" content="' . $expectedOgImage . '">', false);
 
         $catalogSorted = $this->get('/products?sort=price_low');
         $catalogSorted->assertStatus(200);

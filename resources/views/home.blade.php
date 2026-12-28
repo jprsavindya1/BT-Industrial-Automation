@@ -3,7 +3,7 @@
 @section('title', 'BT Industrial Automation | Industrial Automation and VFD Solutions Sri Lanka')
 @section('meta_title', 'BT Industrial Automation | PLC, VFD, HMI, Sensors and Solar Solutions Sri Lanka')
 @section('meta_description', 'Trusted industrial automation supplier in Sri Lanka for PLCs, VFDs, HMIs, servo drives, industrial sensors, solar inverters, and certified VFD repair services.')
-@section('og_image', asset('images/hero-automation.jpg'))
+@section('og_image', asset('images/og-preview.jpg'))
 
 @section('content')
 <!-- Hero Section -->

@@ -15,13 +15,13 @@
             </span>
         </div>
 
-        <form action="{{ route('owner.settings.audit-logs') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <div class="lg:col-span-2">
+        <form action="{{ route('owner.settings.audit-logs') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-12 gap-3">
+            <div class="sm:col-span-2 lg:col-span-2 xl:col-span-3">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search user, action, SKU, or IP..."
                        class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
             </div>
 
-            <div>
+            <div class="xl:col-span-2">
                 <select name="user_id" class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
                     <option value="">All Users</option>
                     @foreach($auditFilterUsers as $u)
@@ -32,7 +32,7 @@
                 </select>
             </div>
 
-            <div>
+            <div class="xl:col-span-2">
                 <select name="action_filter" class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
                     <option value="">All Actions</option>
                     @foreach($auditActions as $act)
@@ -43,7 +43,7 @@
                 </select>
             </div>
 
-            <div>
+            <div class="lg:col-span-2 xl:col-span-2">
                 <select name="module_filter" class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
                     <option value="">All Modules</option>
                     @foreach($auditModules as $mod)
@@ -54,14 +54,14 @@
                 </select>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="sm:col-span-2 lg:col-span-2 xl:col-span-3 grid grid-cols-2 gap-2">
                 <input type="date" name="date_from" value="{{ request('date_from') }}" aria-label="Date From"
                        class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                 <input type="date" name="date_to" value="{{ request('date_to') }}" aria-label="Date To"
                        class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
             </div>
 
-            <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-end gap-2.5">
+            <div class="sm:col-span-2 lg:col-span-4 xl:col-span-12 flex flex-wrap items-center justify-end gap-2.5">
                 @if(request()->hasAny(['search', 'user_id', 'action_filter', 'module_filter', 'date_from', 'date_to']))
                     <a href="{{ route('owner.settings.audit-logs') }}"
                        class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-xs font-bold">
@@ -82,11 +82,11 @@
             <table class="w-full text-left border-collapse admin-responsive-table">
                 <thead>
                     <tr class="bg-slate-900/60 border-b border-[#1e293b] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        <th class="py-3.5 px-5">Timestamp</th>
-                        <th class="py-3.5 px-5">User</th>
-                        <th class="py-3.5 px-5">Action</th>
-                        <th class="py-3.5 px-5">Details / Description</th>
-                        <th class="py-3.5 px-5">IP Address</th>
+                        <th class="py-3.5 px-3 xl:px-5">Timestamp</th>
+                        <th class="py-3.5 px-3 xl:px-5">User</th>
+                        <th class="py-3.5 px-3 xl:px-5">Action</th>
+                        <th class="py-3.5 px-3 xl:px-5">Details / Description</th>
+                        <th class="py-3.5 px-3 xl:px-5">IP Address</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#1e293b] text-sm">
@@ -100,25 +100,30 @@
                             };
                         @endphp
                         <tr class="hover:bg-slate-900/30 transition-colors">
-                            <td class="py-3.5 px-5 font-mono text-xs text-slate-300 whitespace-nowrap">
-                                {{ $log->created_at?->setTimezone('Asia/Colombo')->format('Y-m-d h:i:s A') }}
+                            <td class="py-3.5 px-3 xl:px-5 font-mono text-xs text-slate-300 whitespace-nowrap">
+                                @php $ts = $log->created_at?->setTimezone('Asia/Colombo'); @endphp
+                                <div class="xl:hidden leading-tight">
+                                    <div>{{ $ts?->format('Y-m-d') }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $ts?->format('h:i:s A') }}</div>
+                                </div>
+                                <span class="hidden xl:inline">{{ $ts?->format('Y-m-d h:i:s A') }}</span>
                             </td>
-                            <td class="py-3.5 px-5">
+                            <td class="py-3.5 px-3 xl:px-5">
                                 <div class="font-semibold text-white text-xs sm:text-sm">{{ $log->user_name }}</div>
                                 <span class="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded border text-[9px] font-bold uppercase tracking-wider {{ $rolePill }}">
                                     {{ $log->user_role }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-5">
+                            <td class="py-3.5 px-3 xl:px-5">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-bold tracking-wider {{ $meta['classes'] }}">
                                     {{ $meta['label'] }}
                                 </span>
                                 <span class="block text-[10px] text-slate-500 mt-0.5">{{ $log->module }}</span>
                             </td>
-                            <td class="py-3.5 px-5 text-xs sm:text-sm text-slate-200 max-w-md break-words">
+                            <td class="py-3.5 px-3 xl:px-5 text-xs sm:text-sm text-slate-200 max-w-md break-words">
                                 {{ $log->description }}
                             </td>
-                            <td class="py-3.5 px-5 font-mono text-xs text-slate-400 whitespace-nowrap">
+                            <td class="py-3.5 px-3 xl:px-5 font-mono text-xs text-slate-400 whitespace-nowrap">
                                 {{ $log->ip_address ?: 'N/A' }}
                             </td>
                         </tr>

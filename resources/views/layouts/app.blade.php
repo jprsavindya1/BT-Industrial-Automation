@@ -13,18 +13,32 @@
     <link rel="canonical" href="@yield('canonical', request()->url())">
 
     <!-- Open Graph / Facebook / WhatsApp -->
+    @php
+        $defaultOgImage = asset('images/og-preview.jpg');
+        $resolvedOgImage = trim($__env->yieldContent('og_image', $defaultOgImage)) ?: $defaultOgImage;
+    @endphp
     <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:site_name" content="BT Industrial Automation">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="@yield('meta_title', 'BT Industrial Automation | Sri Lanka')">
     <meta property="og:description" content="@yield('meta_description', 'Your trusted partner in industrial automation. Supplying PLCs, Sensors, Inverters, and Solar Solutions across Sri Lanka.')">
-    <meta property="og:image" content="@yield('og_image', asset('logo-monogram.png'))">
+    <meta property="og:image" content="{{ $resolvedOgImage }}">
+    @if(str_starts_with($resolvedOgImage, 'https://'))
+    <meta property="og:image:secure_url" content="{{ $resolvedOgImage }}">
+    @endif
+    @if($resolvedOgImage === $defaultOgImage)
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="BT Industrial Automation Sri Lanka">
+    @endif
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ url()->current() }}">
     <meta property="twitter:title" content="@yield('meta_title', 'BT Industrial Automation | Sri Lanka')">
     <meta property="twitter:description" content="@yield('meta_description', 'Your trusted partner in industrial automation. Supplying PLCs, Sensors, Inverters, and Solar Solutions across Sri Lanka.')">
-    <meta property="twitter:image" content="@yield('og_image', asset('logo-monogram.png'))">
+    <meta property="twitter:image" content="{{ $resolvedOgImage }}">
     
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('logo-monogram.png') }}">
@@ -38,6 +52,7 @@
             'name' => 'BT Industrial Automation',
             'url' => url('/'),
             'logo' => asset('logo-monogram.png'),
+            'image' => $defaultOgImage,
             'telephone' => $globalContact['phone'],
             'email' => $globalContact['email'],
             'address' => [

@@ -5,10 +5,10 @@
 @section('header_subtitle', 'Configure operating hours, holiday notices, public phone/WhatsApp, address, and email alerts')
 
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
 
     <!-- Left Column: Company Contact + Intro Note + Hours List -->
-    <div class="lg:col-span-2 space-y-6">
+    <div class="xl:col-span-2 space-y-6 min-w-0">
 
         <!-- Company Contact, WhatsApp & Email Alerts Card -->
         <div class="bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6">
@@ -29,7 +29,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                     <div>
                         <label for="company_phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Public Phone *</label>
                         <input id="company_phone" name="company_phone" type="text" required
@@ -69,21 +69,21 @@
                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-end">
+                    <div class="min-w-0">
                         <label for="company_map_query" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Google Map Coordinates</label>
                         <input id="company_map_query" name="company_map_query" type="text"
                                value="{{ old('company_map_query', $siteContact['map_query']) }}"
                                placeholder="6.7263865,80.0680823"
                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-amber-500">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label for="company_facebook_label" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Facebook Display Name</label>
                         <input id="company_facebook_label" name="company_facebook_label" type="text"
                                value="{{ old('company_facebook_label', $siteContact['facebook_label']) }}"
                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
                     </div>
-                    <div>
+                    <div class="min-w-0 sm:col-span-2 xl:col-span-1">
                         <label for="company_facebook_url" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Facebook URL</label>
                         <input id="company_facebook_url" name="company_facebook_url" type="url"
                                value="{{ old('company_facebook_url', $siteContact['facebook_url']) }}"
@@ -92,7 +92,7 @@
                 </div>
 
                 <div class="flex justify-end pt-1">
-                    <button type="submit" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer">
                         Save Company Contact Settings
                     </button>
                 </div>
@@ -174,10 +174,10 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-900/60 border-b border-[#1e293b] text-slate-400 text-xs uppercase font-semibold">
-                                <th class="py-3.5 px-6">Label</th>
-                                <th class="py-3.5 px-6">Hours / Status</th>
-                                <th class="py-3.5 px-6">Order</th>
-                                <th class="py-3.5 px-6 text-right">Actions</th>
+                                <th class="py-3.5 px-4 xl:px-6">Label</th>
+                                <th class="py-3.5 px-4 xl:px-6">Hours / Status</th>
+                                <th class="py-3.5 px-4 xl:px-6">Order</th>
+                                <th class="py-3.5 px-4 xl:px-6 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#1e293b] text-sm">
@@ -190,8 +190,8 @@
                                     };
                                 @endphp
                                 <tr class="hover:bg-slate-900/40 transition-colors">
-                                    <td class="py-4 px-6 font-semibold text-white">{{ $item->label }}</td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-4 px-4 xl:px-6 font-semibold text-white">{{ $item->label }}</td>
+                                    <td class="py-4 px-4 xl:px-6">
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border {{ $badgeCls }}">
                                             @if($item->status_style === 'open')
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -199,8 +199,8 @@
                                             {{ $item->hours_text }}
                                         </span>
                                     </td>
-                                    <td class="py-4 px-6 font-mono text-slate-400">{{ $item->sort_order }}</td>
-                                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                                    <td class="py-4 px-4 xl:px-6 font-mono text-slate-400">{{ $item->sort_order }}</td>
+                                    <td class="py-4 px-4 xl:px-6 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center gap-2">
                                             <a href="{{ route('owner.business-hours.index', ['edit_id' => $item->id]) }}"
                                                class="text-xs bg-slate-900 border border-slate-700 hover:border-amber-500 text-slate-300 hover:text-amber-400 font-bold px-2.5 py-1.5 rounded-lg transition-colors">

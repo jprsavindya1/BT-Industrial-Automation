@@ -19,11 +19,11 @@
             <table class="w-full text-left border-collapse admin-responsive-table">
                 <thead>
                     <tr class="bg-slate-900/60 border-b border-[#1e293b] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        <th class="py-3.5 px-5">Account</th>
-                        <th class="py-3.5 px-5">Role</th>
-                        <th class="py-3.5 px-5">Status</th>
-                        <th class="py-3.5 px-5">Last Login</th>
-                        <th class="py-3.5 px-5 text-right">Actions</th>
+                        <th class="py-3.5 px-3 xl:px-5">Account</th>
+                        <th class="py-3.5 px-2.5 xl:px-5 whitespace-nowrap">Role</th>
+                        <th class="py-3.5 px-2.5 xl:px-5 whitespace-nowrap">Status</th>
+                        <th class="py-3.5 px-2.5 xl:px-5 whitespace-nowrap">Last Login</th>
+                        <th class="py-3.5 px-3 xl:px-5 text-right whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#1e293b] text-sm">
@@ -32,24 +32,24 @@
                             $isSelf = (int) $staff->id === (int) $currentUser->id;
                         @endphp
                         <tr class="hover:bg-slate-900/30 transition-colors">
-                            <td class="py-4 px-5">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-xs shrink-0">
+                            <td class="py-4 px-3 xl:px-5">
+                                <div class="flex items-center gap-2.5 xl:gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 hidden xl:flex items-center justify-center text-amber-400 font-bold text-xs shrink-0">
                                         {{ strtoupper(substr($staff->name, 0, 1)) }}
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="font-semibold text-white flex items-center gap-2">
-                                            <span>{{ $staff->name }}</span>
+                                    <div class="min-w-0 max-w-[160px] sm:max-w-[185px] xl:max-w-[240px]">
+                                        <div class="font-semibold text-white flex items-center gap-2 flex-wrap">
+                                            <span class="truncate">{{ $staff->name }}</span>
                                             @if($isSelf)
-                                                <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-300 font-medium">You</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-300 font-medium shrink-0">You</span>
                                             @endif
                                         </div>
-                                        <div class="text-xs text-slate-400 font-mono truncate">{{ $staff->email }}</div>
+                                        <div class="text-xs text-slate-400 font-mono truncate" title="{{ $staff->email }}">{{ $staff->email }}</div>
                                     </div>
                                 </div>
                             </td>
 
-                            <td class="py-4 px-5">
+                            <td class="py-4 px-2.5 xl:px-5 whitespace-nowrap">
                                 @if($staff->isOwner())
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/40 text-amber-400">
                                         Owner
@@ -61,7 +61,7 @@
                                 @endif
                             </td>
 
-                            <td class="py-4 px-5">
+                            <td class="py-4 px-2.5 xl:px-5 whitespace-nowrap">
                                 @if($staff->is_active)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-400">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -75,21 +75,29 @@
                                 @endif
                             </td>
 
-                            <td class="py-4 px-5 text-xs text-slate-300">
+                            <td class="py-4 px-2.5 xl:px-5 text-xs text-slate-300 whitespace-nowrap">
                                 @if($staff->last_login_at)
-                                    <div>{{ $staff->last_login_at->setTimezone('Asia/Colombo')->format('M d, Y h:i A') }}</div>
+                                    @php $loginAt = $staff->last_login_at->setTimezone('Asia/Colombo'); @endphp
+                                    <div class="xl:hidden leading-tight">
+                                        <div>{{ $loginAt->format('M d, Y') }}</div>
+                                        <div class="text-[11px] text-slate-400">{{ $loginAt->format('h:i A') }}</div>
+                                    </div>
+                                    <div class="hidden xl:block">{{ $loginAt->format('M d, Y h:i A') }}</div>
                                     @if($staff->last_login_ip)
-                                        <div class="text-[11px] font-mono text-slate-500">{{ $staff->last_login_ip }}</div>
+                                        <div class="text-[11px] font-mono text-slate-500 mt-0.5">{{ $staff->last_login_ip }}</div>
                                     @endif
                                 @else
                                     <span class="text-slate-500">Never</span>
                                 @endif
                             </td>
 
-                            <td class="py-4 px-5 text-right">
-                                <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                            <td class="py-4 px-3 xl:px-5 text-right">
+                                @php
+                                    $actionBtnBase = 'w-full h-8 px-2 rounded-lg text-xs font-bold inline-flex items-center justify-center whitespace-nowrap cursor-pointer transition-colors';
+                                @endphp
+                                <div class="grid grid-cols-2 md:inline-grid md:grid-cols-[118px_118px] xl:grid-cols-[124px_124px] gap-2 w-full md:w-[244px] xl:w-[256px] shrink-0">
                                     <button type="button"
-                                            class="btn-open-email-staff px-3 py-1.5 rounded-lg bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-xs font-bold text-slate-200 hover:text-amber-400 cursor-pointer transition-colors"
+                                            class="btn-open-email-staff {{ $actionBtnBase }} bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-slate-200 hover:text-amber-400"
                                             data-staff-id="{{ $staff->id }}"
                                             data-staff-name="{{ $staff->name }}"
                                             data-staff-email="{{ $staff->email }}"
@@ -98,7 +106,7 @@
                                     </button>
 
                                     <button type="button"
-                                            class="btn-open-reset-staff px-3 py-1.5 rounded-lg bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-xs font-bold text-slate-200 hover:text-amber-400 cursor-pointer transition-colors"
+                                            class="btn-open-reset-staff {{ $actionBtnBase }} bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-slate-200 hover:text-amber-400"
                                             data-staff-id="{{ $staff->id }}"
                                             data-staff-name="{{ $staff->name }}"
                                             data-staff-email="{{ $staff->email }}">
@@ -107,14 +115,29 @@
 
                                     @if(!$isSelf)
                                         <form action="{{ route('owner.settings.staff.toggle-status', $staff->id) }}" method="POST"
+                                              class="m-0 w-full"
                                               data-confirm="{{ $staff->is_active ? 'Disabling this account immediately logs them out and blocks both password and Fingerprint logins.' : 'Re-enable portal sign-in for this account?' }}"
                                               data-confirm-title="{{ $staff->is_active ? 'Disable Account' : 'Enable Account' }}"
                                               data-confirm-item="{{ $staff->name }} ({{ $staff->email }})">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit"
-                                                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors {{ $staff->is_active ? 'bg-rose-950/30 border border-rose-900/50 hover:bg-rose-900 text-rose-300 hover:text-white' : 'bg-emerald-950/30 border border-emerald-500/40 hover:bg-emerald-800 text-emerald-300 hover:text-white' }}">
+                                                    class="{{ $actionBtnBase }} {{ $staff->is_active ? 'bg-rose-950/30 border border-rose-900/50 hover:bg-rose-900 text-rose-300 hover:text-white' : 'bg-emerald-950/30 border border-emerald-500/40 hover:bg-emerald-800 text-emerald-300 hover:text-white' }}">
                                                 {{ $staff->is_active ? 'Disable' : 'Enable' }}
+                                            </button>
+                                        </form>
+
+                                        <form action="{{ route('owner.settings.staff.destroy', $staff->id) }}" method="POST"
+                                              class="m-0 w-full"
+                                              data-confirm="Permanently remove this account? Their active sessions and fingerprint devices will be removed while Audit Log history stays intact."
+                                              data-confirm-title="Remove Account"
+                                              data-confirm-item="{{ $staff->name }} ({{ $staff->email }})"
+                                              data-confirm-btn="Remove Account">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="{{ $actionBtnBase }} bg-rose-950/30 border border-rose-500/40 hover:bg-rose-900/60 text-rose-300 hover:text-white">
+                                                Remove
                                             </button>
                                         </form>
                                     @endif

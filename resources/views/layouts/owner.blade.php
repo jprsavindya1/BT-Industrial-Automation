@@ -185,7 +185,7 @@
     <!-- Main Wrapper (lg:pl-64 offsets content from the fixed sidebar on large displays) -->
     <div class="lg:pl-64 min-h-screen flex flex-col min-w-0">
         <!-- Main Content Area -->
-        <main class="flex-grow p-4 sm:p-6 md:p-8 lg:p-10 bg-slate-950 min-h-0 min-w-0">
+        <main class="flex-grow p-4 sm:p-6 lg:p-6 xl:p-8 bg-slate-950 min-h-0 min-w-0">
             <!-- Breadcrumbs / Top header info -->
             <div class="mb-6 sm:mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-brand-blue-light/10 pb-5 sm:pb-6">
                 <div class="min-w-0">

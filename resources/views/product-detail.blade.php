@@ -3,7 +3,7 @@
 @section('title', $product->name . ' | BT Industrial Automation')
 @section('meta_title', $product->name . ' | BT Industrial Automation')
 @section('meta_description', Str::limit(strip_tags($product->introduction ?: $product->description), 150) ?: ($product->name . ' industrial automation component available at BT Industrial Automation Sri Lanka.'))
-@section('og_image', $initialImage ?? asset('logo-monogram.png'))
+@section('og_image', asset('images/og-preview.jpg'))
 @section('og_type', 'product')
 
 @php

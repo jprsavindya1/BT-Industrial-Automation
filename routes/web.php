@@ -138,6 +138,7 @@ Route::prefix($adminPrefix)->middleware(['auth', 'user.active'])->group(function
             Route::patch('/settings/staff/{id}/toggle-status', [StaffManagementController::class, 'toggleStatus'])->name('settings.staff.toggle-status');
             Route::patch('/settings/staff/{id}/role', [StaffManagementController::class, 'updateRole'])->name('settings.staff.role');
             Route::post('/settings/staff/{id}/reset-password', [StaffManagementController::class, 'resetPassword'])->name('settings.staff.reset-password');
+            Route::delete('/settings/staff/{id}', [StaffManagementController::class, 'destroy'])->name('settings.staff.destroy');
 
             Route::get('/settings/audit-logs', [AuditLogController::class, 'index'])->name('settings.audit-logs');
             Route::get('/settings/backup', [SecuritySettingsController::class, 'downloadBackup'])->name('settings.backup');

@@ -6,6 +6,25 @@
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>Admin Login | BT Industrial Automation</title>
 
+    @php
+        $adminOgImage = asset('images/admin-og-preview.jpg');
+    @endphp
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BT Industrial Automation">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="Admin Login | BT Industrial Automation">
+    <meta property="og:description" content="BT Industrial Automation Sri Lanka — Owner & Staff Admin Portal">
+    <meta property="og:image" content="{{ $adminOgImage }}">
+    @if(str_starts_with($adminOgImage, 'https://'))
+    <meta property="og:image:secure_url" content="{{ $adminOgImage }}">
+    @endif
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="BT Industrial Automation Admin Portal">
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:image" content="{{ $adminOgImage }}">
+
     <link rel="icon" type="image/png" href="{{ asset('logo-monogram.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('logo-monogram.png') }}">
 

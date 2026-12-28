@@ -5,10 +5,10 @@
 @section('header_subtitle', 'Group products by category for easier navigation')
 
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
     
     <!-- Left column: Categories List -->
-    <div class="lg:col-span-2 space-y-6">
+    <div class="xl:col-span-2 space-y-6 min-w-0">
         <div class="bg-brand-blue-dark/20 border border-brand-blue-light/20 rounded-2xl overflow-hidden">
             <div class="p-4 sm:p-6 border-b border-brand-blue-light/25">
                 <h4 class="font-serif font-bold text-lg text-white">Categories List</h4>
@@ -64,18 +64,18 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-900/60 border-b border-brand-blue-light/20 text-slate-400 text-xs uppercase font-semibold">
-                                <th class="py-4 px-6">Icon</th>
-                                <th class="py-4 px-6">Name</th>
-                                <th class="py-4 px-6">Description</th>
-                                <th class="py-4 px-6">Products</th>
-                                <th class="py-4 px-6 text-right">Actions</th>
+                                <th class="py-4 px-3 xl:px-4">Icon</th>
+                                <th class="py-4 px-3 xl:px-4">Name</th>
+                                <th class="py-4 px-3 xl:px-4">Description</th>
+                                <th class="py-4 px-3 xl:px-4 whitespace-nowrap">Products</th>
+                                <th class="py-4 px-3 xl:px-4 text-right whitespace-nowrap">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-brand-blue-light/10 text-sm">
                             @foreach($categories as $cat)
                                 <tr class="hover:bg-brand-blue-light/5 transition-colors">
-                                    <td class="py-4 px-6">
-                                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-brand-blue-light/60 flex items-center justify-center text-brand-gold">
+                                    <td class="py-4 px-3 xl:px-4">
+                                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-brand-blue-light/60 flex items-center justify-center text-brand-gold shrink-0">
                                             @include('partials.category-icon', [
                                                 'icon' => $cat->icon,
                                                 'class' => 'w-4 h-4',
@@ -83,10 +83,10 @@
                                             ])
                                         </div>
                                     </td>
-                                    <td class="py-4 px-6 font-semibold text-white">{{ $cat->name }}</td>
-                                    <td class="py-4 px-6 text-slate-400 max-w-xs truncate">{{ $cat->description }}</td>
-                                    <td class="py-4 px-6 font-mono text-slate-300">{{ $cat->products_count }}</td>
-                                    <td class="py-4 px-6 text-right">
+                                    <td class="py-4 px-3 xl:px-4 font-semibold text-white">{{ $cat->name }}</td>
+                                    <td class="py-4 px-3 xl:px-4 text-slate-400 max-w-[130px] 2xl:max-w-[220px] truncate" title="{{ $cat->description }}">{{ $cat->description }}</td>
+                                    <td class="py-4 px-3 xl:px-4 font-mono text-slate-300 whitespace-nowrap">{{ $cat->products_count }}</td>
+                                    <td class="py-4 px-3 xl:px-4 text-right whitespace-nowrap">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('owner.categories.index', ['edit_id' => $cat->id]) }}" class="inline-flex items-center gap-1 text-xs bg-slate-900 border border-brand-blue-light hover:border-brand-gold text-slate-300 hover:text-brand-gold font-bold px-2.5 py-1.5 rounded-lg transition-all duration-300">
                                                 Edit

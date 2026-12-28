@@ -32,16 +32,43 @@
             </div>
 
             <!-- Search Status / Filters Clear + Sort Dropdown -->
+            @php
+                $currentSort = request('sort', 'latest');
+                $sortLabels = [
+                    'latest' => 'Latest First',
+                    'price_low' => 'Price: Low to High',
+                    'price_high' => 'Price: High to Low',
+                ];
+                if (!array_key_exists($currentSort, $sortLabels)) {
+                    $currentSort = 'latest';
+                }
+            @endphp
             <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                <div class="flex items-center gap-2">
-                    <label for="catalog-sort-select" class="text-xs text-slate-400 font-semibold whitespace-nowrap">Sort by:</label>
-                    <select id="catalog-sort-select"
-                            onchange="applyCatalogSort(this.value)"
-                            class="bg-[#111827] border border-brand-blue-light/50 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-brand-gold cursor-pointer">
-                        <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Latest First</option>
-                        <option value="price_low" {{ request('sort') === 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
-                        <option value="price_high" {{ request('sort') === 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
-                    </select>
+                <div class="flex items-center gap-2.5">
+                    <label for="catalog_sort_ui_trigger" class="text-xs text-slate-400 font-semibold whitespace-nowrap">Sort by:</label>
+                    <div id="catalog-sort-dropdown-wrapper" class="relative min-w-[180px] sm:min-w-[196px]">
+                        <select id="catalog-sort-select"
+                                onchange="applyCatalogSort(this.value)"
+                                tabindex="-1" aria-hidden="true"
+                                class="opacity-0 pointer-events-none absolute inset-0 w-full h-full">
+                            @foreach($sortLabels as $sortVal => $sortText)
+                                <option value="{{ $sortVal }}" {{ $currentSort === $sortVal ? 'selected' : '' }}>{{ $sortText }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" id="catalog_sort_ui_trigger"
+                                aria-haspopup="listbox" aria-expanded="false"
+                                class="w-full flex items-center justify-between gap-2.5 bg-[#0f172a]/90 hover:bg-[#111827] border border-brand-blue-light/50 hover:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-100 text-left shadow-sm focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold/40 transition-all duration-200 cursor-pointer">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <svg class="w-3.5 h-3.5 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path>
+                                </svg>
+                                <span id="catalog_sort_ui_label" class="truncate">{{ $sortLabels[$currentSort] }}</span>
+                            </span>
+                            <svg id="catalog_sort_ui_chevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 @if(request('search') || request('category') || request('min_price') || request('max_price') || request('featured') || request('in_stock') || request('pre_order') || (request('sort') && request('sort') !== 'latest'))
@@ -207,6 +234,133 @@
                                     chevronEl.classList.toggle('rotate-180', isHidden);
                                 }
                             });
+                        }
+
+                        // Custom Dark Navy + Amber-Gold Sort Dropdown
+                        const sortSelect = document.getElementById('catalog-sort-select');
+                        const sortTrigger = document.getElementById('catalog_sort_ui_trigger');
+                        const sortLabel = document.getElementById('catalog_sort_ui_label');
+                        const sortChevron = document.getElementById('catalog_sort_ui_chevron');
+                        if (sortSelect && sortTrigger && sortLabel && sortChevron) {
+                            const sortMenu = document.createElement('div');
+                            sortMenu.id = 'catalog_sort_ui_menu';
+                            sortMenu.setAttribute('role', 'listbox');
+                            sortMenu.className = 'hidden fixed z-[9999] bg-[#0f172a]/95 border border-[#1e293b] rounded-xl shadow-2xl shadow-black/80 p-1.5 backdrop-blur-md admin-dropdown-menu';
+                            document.body.appendChild(sortMenu);
+                            let sortOpen = false;
+
+                            function closeSortMenu() {
+                                if (!sortOpen) return;
+                                sortMenu.classList.add('hidden');
+                                sortTrigger.setAttribute('aria-expanded', 'false');
+                                sortTrigger.classList.remove('border-brand-gold', 'ring-1', 'ring-brand-gold/40');
+                                sortChevron.classList.remove('rotate-180', 'text-amber-400');
+                                sortOpen = false;
+                            }
+
+                            function renderSortMenu() {
+                                const currentOpt = sortSelect.options[sortSelect.selectedIndex];
+                                sortLabel.textContent = currentOpt ? currentOpt.textContent.trim() : 'Latest First';
+                                sortMenu.innerHTML = '';
+
+                                Array.from(sortSelect.options).forEach((opt) => {
+                                    const isSelected = opt.value === sortSelect.value;
+                                    const item = document.createElement('button');
+                                    item.type = 'button';
+                                    item.setAttribute('role', 'option');
+                                    item.setAttribute('data-value', opt.value);
+                                    item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                                    item.className = isSelected
+                                        ? 'w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs bg-amber-500/15 text-amber-400 border border-amber-500/25 font-semibold text-left cursor-pointer transition-colors'
+                                        : 'w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-slate-800/90 hover:text-amber-300 border border-transparent text-left cursor-pointer transition-colors';
+
+                                    const textSpan = document.createElement('span');
+                                    textSpan.className = 'truncate';
+                                    textSpan.textContent = opt.textContent.trim();
+                                    item.appendChild(textSpan);
+
+                                    if (isSelected) {
+                                        const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                                        check.setAttribute('class', 'w-3.5 h-3.5 text-amber-400 shrink-0');
+                                        check.setAttribute('fill', 'none');
+                                        check.setAttribute('stroke', 'currentColor');
+                                        check.setAttribute('viewBox', '0 0 24 24');
+                                        check.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+                                        item.appendChild(check);
+                                    }
+
+                                    item.addEventListener('click', function (e) {
+                                        e.stopPropagation();
+                                        const changed = sortSelect.value !== opt.value;
+                                        sortSelect.value = opt.value;
+                                        renderSortMenu();
+                                        closeSortMenu();
+                                        if (changed) {
+                                            applyCatalogSort(opt.value);
+                                        }
+                                    });
+
+                                    sortMenu.appendChild(item);
+                                });
+                            }
+
+                            function openSortMenu() {
+                                renderSortMenu();
+                                const rect = sortTrigger.getBoundingClientRect();
+                                const viewportW = window.innerWidth;
+                                const menuWidth = Math.min(Math.max(rect.width, 196), viewportW - 16);
+                                const alignedLeft = Math.min(Math.max(8, rect.right - menuWidth), viewportW - menuWidth - 8);
+
+                                sortMenu.style.width = menuWidth + 'px';
+                                sortMenu.style.left = alignedLeft + 'px';
+                                sortMenu.classList.remove('hidden');
+
+                                const menuHeight = sortMenu.scrollHeight || 132;
+                                const spaceBelow = window.innerHeight - rect.bottom;
+                                if (spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12) {
+                                    sortMenu.style.top = (rect.top - menuHeight - 6) + 'px';
+                                } else {
+                                    sortMenu.style.top = (rect.bottom + 6) + 'px';
+                                }
+
+                                sortTrigger.setAttribute('aria-expanded', 'true');
+                                sortTrigger.classList.add('border-brand-gold', 'ring-1', 'ring-brand-gold/40');
+                                sortChevron.classList.add('rotate-180', 'text-amber-400');
+                                sortOpen = true;
+                            }
+
+                            sortTrigger.addEventListener('click', function (e) {
+                                e.stopPropagation();
+                                if (sortOpen) {
+                                    closeSortMenu();
+                                } else {
+                                    openSortMenu();
+                                }
+                            });
+
+                            sortTrigger.addEventListener('keydown', function (e) {
+                                if (e.key === 'Escape') {
+                                    closeSortMenu();
+                                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    const opts = Array.from(sortSelect.options);
+                                    if (!opts.length) return;
+                                    const curIdx = opts.findIndex(o => o.value === sortSelect.value);
+                                    const nextIdx = e.key === 'ArrowDown'
+                                        ? (curIdx + 1) % opts.length
+                                        : (curIdx - 1 + opts.length) % opts.length;
+                                    sortSelect.value = opts[nextIdx].value;
+                                    applyCatalogSort(opts[nextIdx].value);
+                                }
+                            });
+
+                            document.addEventListener('click', function (e) {
+                                if (sortOpen && !sortMenu.contains(e.target) && !sortTrigger.contains(e.target)) {
+                                    closeSortMenu();
+                                }
+                            });
+                            window.addEventListener('resize', closeSortMenu);
+                            window.addEventListener('scroll', closeSortMenu, { passive: true });
                         }
                     });
                 </script>

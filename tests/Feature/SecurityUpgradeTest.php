@@ -43,6 +43,8 @@ class SecurityUpgradeTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         $response->assertSee('noindex, nofollow, noarchive');
         $response->assertSee('Sign in with Fingerprint');
+        $response->assertSee('<meta property="og:image" content="' . asset('images/admin-og-preview.jpg') . '">', false);
+        $response->assertSee('<meta property="twitter:image" content="' . asset('images/admin-og-preview.jpg') . '">', false);
 
         $this->assertTrue((bool) config('session.http_only'));
         $this->assertSame('lax', config('session.same_site'));
@@ -577,5 +579,71 @@ class SecurityUpgradeTest extends TestCase
             'password' => 'OwnerPass@2026',
         ])->assertRedirect(route('owner.dashboard'));
         $this->assertAuthenticatedAs($owner);
+    }
+
+    public function test_owner_can_permanently_remove_staff_account_while_preserving_audit_logs(): void
+    {
+        $owner = $this->createOwner('owner@btautomation.lk');
+        $staff = User::create([
+            'name' => 'Former Staff',
+            'email' => 'former@btautomation.lk',
+            'password' => Hash::make('StaffPass@2026'),
+            'role' => User::ROLE_STAFF,
+            'is_active' => false,
+        ]);
+
+        // Seed session, webauthn device, and audit history for this staff member
+        DB::table('sessions')->insert([
+            'id' => 'former_staff_sess',
+            'user_id' => $staff->id,
+            'ip_address' => '10.0.0.9',
+            'user_agent' => 'Chrome',
+            'payload' => 'dGVzdA==',
+            'last_activity' => time(),
+        ]);
+        AuditLog::create([
+            'user_id' => $staff->id,
+            'user_name' => $staff->name,
+            'user_role' => $staff->role,
+            'action' => 'login_password',
+            'module' => 'Auth',
+            'description' => 'Previous login before removal',
+            'created_at' => now(),
+        ]);
+
+        // Staff cannot call delete endpoint (403)
+        $otherStaff = User::create([
+            'name' => 'Active Staff',
+            'email' => 'active@btautomation.lk',
+            'password' => Hash::make('StaffPass@2026'),
+            'role' => User::ROLE_STAFF,
+            'is_active' => true,
+        ]);
+        $this->actingAs($otherStaff)->delete(route('owner.settings.staff.destroy', $staff->id))->assertStatus(403);
+
+        // Owner cannot delete own account
+        $this->actingAs($owner)->delete(route('owner.settings.staff.destroy', $owner->id))
+            ->assertRedirect(route('owner.settings.staff'))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $owner->id]);
+
+        // Owner permanently removes target staff account
+        $delRes = $this->actingAs($owner)->delete(route('owner.settings.staff.destroy', $staff->id));
+        $delRes->assertRedirect(route('owner.settings.staff'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $staff->id]);
+        $this->assertDatabaseMissing('sessions', ['id' => 'former_staff_sess']);
+        // Previous audit log remains intact (null user_id, name/role preserved) and new staff_deleted log recorded
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => null,
+            'user_name' => 'Former Staff',
+            'action' => 'login_password',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'staff_deleted',
+            'module' => 'Staff',
+            'user_id' => $owner->id,
+        ]);
     }
 }

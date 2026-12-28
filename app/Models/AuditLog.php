@@ -57,7 +57,7 @@ class AuditLog extends Model
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-sky-500/15 border-sky-500/35 text-sky-400',
             ],
-            'staff_disabled', 'product_deleted', 'category_deleted', 'download_deleted', 'inquiry_deleted', 'testimonial_deleted', 'repair_deleted' => [
+            'staff_disabled', 'staff_deleted', 'product_deleted', 'category_deleted', 'download_deleted', 'inquiry_deleted', 'testimonial_deleted', 'repair_deleted' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-red-500/15 border-red-500/35 text-red-400',
             ],
