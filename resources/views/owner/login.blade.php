@@ -1,10 +1,22 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>Admin Login | BT Industrial Automation</title>
 
-@section('title', 'Admin Login | BT Industrial Automation')
-@section('meta_robots', 'noindex, nofollow, noarchive')
+    <link rel="icon" type="image/png" href="{{ asset('logo-monogram.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo-monogram.png') }}">
 
-@section('content')
-<div class="min-h-[75vh] flex items-center justify-center bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased">
+<main class="min-h-screen flex flex-col items-center justify-center bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
     <!-- Grid backdrop -->
     <div class="absolute inset-0 bg-dot-grid-lg"></div>
     <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -107,7 +119,16 @@
             </p>
         </div>
     </div>
-</div>
+
+    <div class="mt-6 text-center relative z-10">
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-amber-400 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            <span>Back to Public Website</span>
+        </a>
+    </div>
+</main>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -272,4 +293,5 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-@endsection
+</body>
+</html>
