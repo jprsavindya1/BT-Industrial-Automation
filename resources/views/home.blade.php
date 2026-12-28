@@ -5,20 +5,14 @@
 @section('content')
 <!-- Hero Section -->
 <section class="relative bg-slate-950 pt-20 pb-24 overflow-hidden border-b border-brand-blue-light/20">
-    <!-- Background Slideshow -->
+    <!-- Static Hero Background -->
     <div class="absolute inset-0 z-0">
-        <!-- Slide 1: Robotic Arm Automation -->
-        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-100 hero-slide" 
-             style="background-image: url('https://images.unsplash.com/photo-1616401784845-180882ba9ba8?q=80&w=1600');"></div>
-        <!-- Slide 2: Solar Panels -->
-        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-0 hero-slide" 
-             style="background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=1600');"></div>
-        <!-- Slide 3: Engineering Control Panel -->
-        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-0 hero-slide" 
-             style="background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1600');"></div>
+        <div class="absolute inset-0 bg-cover bg-center"
+             style="background-image: url('{{ asset('images/hero-automation.jpg') }}');"></div>
         
-        <!-- Dynamic Overlay Gradient -->
-        <div class="absolute inset-0 bg-hero-overlay"></div>
+        <!-- Balanced Overlay Gradient for crisp image visibility and text contrast -->
+        <div class="absolute inset-0"
+             style="background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.52) 0%, rgba(2, 6, 23, 0.18) 65%, rgba(2, 6, 23, 0.35) 100%), linear-gradient(to bottom, rgba(14, 26, 53, 0.52) 0%, rgba(2, 6, 23, 0.36) 50%, rgba(2, 6, 23, 0.90) 100%);"></div>
     </div>
 
     <!-- Decorative background elements -->
@@ -38,7 +32,7 @@
             <span class="hero-title-gradient">Automation and Power</span>
         </h2>
         
-        <p class="hero-subtitle text-slate-400 text-base sm:text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
+        <p class="hero-subtitle text-slate-200 text-base sm:text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
             Providing high-quality PLCs, industrial sensors, solar panel configurations, and custom robotic solutions to empower Sri Lankan industries.
         </p>
 
@@ -459,19 +453,6 @@
                 closeTestimonialModal();
             }
         });
-        // Hero Background Slideshow
-        const heroSlides = document.querySelectorAll('.hero-slide');
-        let currentHeroSlide = 0;
-        if (heroSlides.length > 0) {
-            setInterval(function () {
-                heroSlides[currentHeroSlide].classList.remove('opacity-100');
-                heroSlides[currentHeroSlide].classList.add('opacity-0');
-                currentHeroSlide = (currentHeroSlide + 1) % heroSlides.length;
-                heroSlides[currentHeroSlide].classList.remove('opacity-0');
-                heroSlides[currentHeroSlide].classList.add('opacity-100');
-            }, 4000);
-        }
-
         const toggleBtn = document.getElementById('btn-toggle-review');
         const formContainer = document.getElementById('review-form-container');
         

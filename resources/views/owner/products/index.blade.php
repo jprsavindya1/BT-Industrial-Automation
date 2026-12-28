@@ -184,7 +184,7 @@
                                             </span>
                                             <button type="button"
                                                     onclick="toggleVariantDrawer({{ $prod->id }}, this)"
-                                                    class="text-[11px] font-semibold text-amber-400 hover:underline cursor-pointer">
+                                                    class="px-2.5 py-1.5 min-h-[30px] rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-400 hover:bg-amber-500/20 cursor-pointer transition-colors">
                                                 Adjust Variants &darr;
                                             </button>
                                         </div>
@@ -201,13 +201,13 @@
                                              data-status="{{ $prodStatus }}">
                                             <div class="inline-flex items-center bg-[#0a101d] border border-[#1e293b] rounded-lg overflow-hidden">
                                                 <button type="button" onclick="stepStock(this, -1)" aria-label="Decrease stock"
-                                                        class="w-7 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">&minus;</button>
+                                                        class="w-8 h-8 shrink-0 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">&minus;</button>
                                                 <input type="number" min="0" value="{{ $qty }}"
                                                        onchange="commitStepperInput(this)"
                                                        onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                                                       class="stepper-input w-12 h-8 bg-transparent text-center text-xs font-mono font-bold text-white focus:outline-none border-x border-[#1e293b] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                                       class="stepper-input w-11 h-8 bg-transparent text-center text-xs font-mono font-bold text-white focus:outline-none border-x border-[#1e293b] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                                                 <button type="button" onclick="stepStock(this, 1)" aria-label="Increase stock"
-                                                        class="w-7 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">+</button>
+                                                        class="w-8 h-8 shrink-0 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">+</button>
                                             </div>
                                             <span class="stepper-state-badge">
                                                 @if($qty === 0 && $prodStatus !== 'Pre-Order')
@@ -310,13 +310,13 @@
                                                  data-status="{{ $vStatus }}">
                                                 <div class="inline-flex items-center bg-[#0d1526] border border-[#1e293b] rounded-lg overflow-hidden">
                                                     <button type="button" onclick="stepStock(this, -1)" aria-label="Decrease variant stock"
-                                                            class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">&minus;</button>
+                                                            class="w-8 h-8 shrink-0 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">&minus;</button>
                                                     <input type="number" min="0" value="{{ $vQty }}"
                                                            onchange="commitStepperInput(this)"
                                                            onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                                                           class="stepper-input w-12 h-7 bg-transparent text-center text-xs font-mono font-bold text-white focus:outline-none border-x border-[#1e293b] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                                           class="stepper-input w-11 h-8 bg-transparent text-center text-xs font-mono font-bold text-white focus:outline-none border-x border-[#1e293b] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                                                     <button type="button" onclick="stepStock(this, 1)" aria-label="Increase variant stock"
-                                                            class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">+</button>
+                                                            class="w-8 h-8 shrink-0 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors font-bold cursor-pointer">+</button>
                                                 </div>
                                                 <span class="stepper-state-badge">
                                                     @if($vQty === 0 && $vStatus !== 'Pre-Order')

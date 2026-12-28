@@ -325,11 +325,11 @@
             <div class="bg-[#0a101d] border border-[#1e293b] rounded-xl overflow-hidden">
                 <!-- Rich Text Formatting Toolbar -->
                 <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900/70 border-b border-[#1e293b]">
-                    <button type="button" onclick="formatIntro('bold')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bold">B</button>
-                    <button type="button" onclick="formatIntro('italic')" class="px-2.5 py-1 rounded text-xs italic font-serif text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Italic">I</button>
-                    <button type="button" onclick="formatIntro('formatBlock', 'h3')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Heading">H2</button>
-                    <button type="button" onclick="formatIntro('insertUnorderedList')" class="px-2.5 py-1 rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bullet List">• List</button>
-                    <button type="button" onclick="insertIntroLink()" class="px-2.5 py-1 rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Insert Link">Link</button>
+                    <button type="button" onclick="formatIntro('bold')" class="px-2.5 py-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bold">B</button>
+                    <button type="button" onclick="formatIntro('italic')" class="px-2.5 py-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded text-xs italic font-serif text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Italic">I</button>
+                    <button type="button" onclick="formatIntro('formatBlock', 'h3')" class="px-2.5 py-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Heading">H2</button>
+                    <button type="button" onclick="formatIntro('insertUnorderedList')" class="px-2.5 py-1.5 min-h-[32px] inline-flex items-center justify-center rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Bullet List">&bull; List</button>
+                    <button type="button" onclick="insertIntroLink()" class="px-2.5 py-1.5 min-h-[32px] inline-flex items-center justify-center rounded text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 cursor-pointer" title="Insert Link">Link</button>
                 </div>
                 <div id="intro-editor" contenteditable="true"
                      class="min-h-[140px] p-4 text-sm text-slate-200 focus:outline-none prose prose-invert max-w-none leading-relaxed">{!! old('introduction', $isEdit ? $product->introduction : '') !!}</div>

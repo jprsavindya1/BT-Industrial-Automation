@@ -26,8 +26,8 @@
         <form action="{{ route('owner.downloads.index') }}" method="GET" class="flex flex-wrap items-center gap-3 w-full md:w-auto flex-1">
             <div class="relative w-full max-w-md">
                 <input type="text" name="search" placeholder="Search software title or description..." value="{{ request('search') }}"
-                       class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl py-2.5 pl-4 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-gold">
-                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-gold">
+                       class="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl py-2.5 pl-4 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-gold">
+                <button type="submit" aria-label="Search software" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-400 hover:text-brand-gold cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </button>
             </div>
@@ -61,7 +61,7 @@
                             </div>
                             <form action="{{ route('owner.downloads.toggle-active', $item->id) }}" method="POST" class="shrink-0">
                                 @csrf
-                                <button type="submit" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-300 {{ $item->is_active ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40' }}">
+                                <button type="submit" class="px-3 py-1.5 min-h-[30px] rounded-full text-[11px] font-bold transition-all duration-300 {{ $item->is_active ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40' }}">
                                     {{ $item->is_active ? 'Active' : 'Disabled' }}
                                 </button>
                             </form>

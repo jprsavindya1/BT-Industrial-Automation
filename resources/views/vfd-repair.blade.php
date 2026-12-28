@@ -517,14 +517,24 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="device_type" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Device Type *</label>
-                            <select id="device_type" name="device_type" required
-                                    class="w-full bg-slate-900 border border-brand-blue-light/50 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition-colors duration-300">
-                                @foreach($deviceTypes as $dt)
-                                    <option value="{{ $dt->name }}">{{ $dt->name }}</option>
-                                @endforeach
-                                <option value="Other">Other</option>
-                            </select>
+                            <label for="device_type_ui_trigger" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Device Type *</label>
+                            <div id="device-type-dropdown-wrapper" class="relative w-full">
+                                <select id="device_type" name="device_type" required tabindex="-1" aria-hidden="true"
+                                        class="opacity-0 pointer-events-none absolute inset-0 w-full h-full">
+                                    @foreach($deviceTypes as $dt)
+                                        <option value="{{ $dt->name }}">{{ $dt->name }}</option>
+                                    @endforeach
+                                    <option value="Other">Other</option>
+                                </select>
+                                <button type="button" id="device_type_ui_trigger"
+                                        aria-haspopup="listbox" aria-expanded="false"
+                                        class="w-full flex items-center justify-between gap-2 bg-slate-900 hover:bg-slate-900/90 border border-brand-blue-light/50 hover:border-amber-500/60 rounded-lg px-4 py-2.5 text-sm text-slate-100 text-left focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition-all duration-300 cursor-pointer">
+                                    <span id="device_type_ui_label" class="truncate font-medium">{{ $deviceTypes->first()?->name ?? 'Other' }}</span>
+                                    <svg id="device_type_ui_chevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label for="brand_model" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Brand and Model *</label>
@@ -677,10 +687,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Custom Device Type Reveal when 'Other' is selected
+    // Custom Device Type Reveal & Dark UI Dropdown when 'Other' is selected
     const deviceTypeSelect = document.getElementById('device_type');
     const customTypeWrapper = document.getElementById('custom-device-type-wrapper');
     const customTypeInput = document.getElementById('custom_device_type');
+    const dtTrigger = document.getElementById('device_type_ui_trigger');
+    const dtLabel = document.getElementById('device_type_ui_label');
+    const dtChevron = document.getElementById('device_type_ui_chevron');
+    let dtMenu = null;
+    let dtIsOpen = false;
 
     function syncCustomDeviceInput() {
         if (!deviceTypeSelect || !customTypeWrapper) return;
@@ -692,8 +707,155 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function closeDeviceTypeMenu() {
+        if (!dtIsOpen || !dtMenu || !dtTrigger || !dtChevron) return;
+        dtMenu.classList.add('hidden');
+        dtTrigger.setAttribute('aria-expanded', 'false');
+        dtTrigger.classList.remove('border-brand-gold', 'ring-1', 'ring-brand-gold');
+        dtChevron.classList.remove('rotate-180', 'text-amber-400');
+        dtIsOpen = false;
+    }
+
+    function renderDeviceTypeMenu() {
+        if (!deviceTypeSelect || !dtLabel) return;
+        const selectedOpt = deviceTypeSelect.options[deviceTypeSelect.selectedIndex];
+        dtLabel.textContent = selectedOpt ? selectedOpt.textContent.trim() : 'Select device type';
+
+        if (!dtMenu) return;
+        dtMenu.innerHTML = '';
+
+        Array.from(deviceTypeSelect.options).forEach((opt) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.setAttribute('role', 'option');
+            item.setAttribute('data-value', opt.value);
+            const isSelected = opt.value === deviceTypeSelect.value && !opt.disabled;
+            item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+            if (isSelected) {
+                item.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm bg-amber-500/15 text-amber-400 font-semibold text-left cursor-pointer transition-colors';
+            } else {
+                item.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800/90 hover:text-amber-300 text-left cursor-pointer transition-colors';
+            }
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'truncate';
+            textSpan.textContent = opt.textContent.trim();
+            item.appendChild(textSpan);
+
+            if (isSelected) {
+                const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                check.setAttribute('class', 'w-4 h-4 text-amber-400 shrink-0');
+                check.setAttribute('fill', 'none');
+                check.setAttribute('stroke', 'currentColor');
+                check.setAttribute('viewBox', '0 0 24 24');
+                check.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+                item.appendChild(check);
+            }
+
+            item.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const changed = deviceTypeSelect.value !== opt.value;
+                deviceTypeSelect.value = opt.value;
+                renderDeviceTypeMenu();
+                closeDeviceTypeMenu();
+                if (changed) {
+                    deviceTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            dtMenu.appendChild(item);
+        });
+    }
+
+    function openDeviceTypeMenu() {
+        if (!dtTrigger || !dtMenu || !dtChevron) return;
+        renderDeviceTypeMenu();
+        const rect = dtTrigger.getBoundingClientRect();
+        const viewportW = window.innerWidth;
+        const menuWidth = Math.min(Math.max(rect.width, 180), viewportW - 16);
+        const clampedLeft = Math.min(Math.max(8, rect.left), viewportW - menuWidth - 8);
+
+        dtMenu.style.width = menuWidth + 'px';
+        dtMenu.style.left = clampedLeft + 'px';
+        dtMenu.classList.remove('hidden');
+
+        const menuHeight = Math.min(dtMenu.scrollHeight, 240);
+        const spaceBelow = window.innerHeight - rect.bottom;
+        if (spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12) {
+            dtMenu.style.top = (rect.top - menuHeight - 6) + 'px';
+        } else {
+            dtMenu.style.top = (rect.bottom + 6) + 'px';
+        }
+
+        dtTrigger.setAttribute('aria-expanded', 'true');
+        dtTrigger.classList.add('border-brand-gold', 'ring-1', 'ring-brand-gold');
+        dtChevron.classList.add('rotate-180', 'text-amber-400');
+        dtIsOpen = true;
+    }
+
     if (deviceTypeSelect) {
-        deviceTypeSelect.addEventListener('change', syncCustomDeviceInput);
+        if (dtTrigger) {
+            dtMenu = document.createElement('div');
+            dtMenu.id = 'device_type_ui_menu';
+            dtMenu.setAttribute('role', 'listbox');
+            dtMenu.className = 'hidden fixed z-[9999] bg-[#0f172a] border border-[#1e293b] rounded-xl shadow-2xl shadow-black/70 p-1.5 max-h-60 overflow-y-auto backdrop-blur-md';
+            document.body.appendChild(dtMenu);
+
+            const nativeDtDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            Object.defineProperty(deviceTypeSelect, 'value', {
+                get() {
+                    return nativeDtDescriptor.get.call(this);
+                },
+                set(val) {
+                    nativeDtDescriptor.set.call(this, val);
+                    renderDeviceTypeMenu();
+                }
+            });
+
+            dtTrigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (dtIsOpen) {
+                    closeDeviceTypeMenu();
+                } else {
+                    openDeviceTypeMenu();
+                }
+            });
+
+            dtTrigger.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeDeviceTypeMenu();
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const opts = Array.from(deviceTypeSelect.options);
+                    if (!opts.length) return;
+                    const curIdx = opts.findIndex(o => o.value === deviceTypeSelect.value);
+                    const nextIdx = e.key === 'ArrowDown'
+                        ? (curIdx + 1) % opts.length
+                        : (curIdx - 1 + opts.length) % opts.length;
+                    deviceTypeSelect.value = opts[nextIdx].value;
+                    deviceTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (dtIsOpen && dtMenu && !dtMenu.contains(e.target) && !dtTrigger.contains(e.target)) {
+                    closeDeviceTypeMenu();
+                }
+            });
+            window.addEventListener('resize', closeDeviceTypeMenu);
+            window.addEventListener('scroll', function (e) {
+                if (dtIsOpen && (!dtMenu || !dtMenu.contains(e.target))) {
+                    closeDeviceTypeMenu();
+                }
+            }, { passive: true });
+        }
+
+        deviceTypeSelect.addEventListener('change', function () {
+            renderDeviceTypeMenu();
+            syncCustomDeviceInput();
+        });
+        renderDeviceTypeMenu();
         syncCustomDeviceInput();
     }
 
@@ -734,6 +896,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     generatedIdEl.textContent = data.jobId;
                     successBox.classList.remove('hidden');
                     repairForm.reset();
+                    renderDeviceTypeMenu();
                     syncCustomDeviceInput();
                 }
             } catch (err) {

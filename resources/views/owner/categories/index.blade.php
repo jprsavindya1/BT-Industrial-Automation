@@ -165,7 +165,7 @@
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <label for="icon" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Category Icon</label>
                         <button type="button" id="btn-open-add-icon"
-                                class="text-xs font-semibold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1 cursor-pointer transition-colors">
+                                class="px-2.5 py-1.5 min-h-[30px] rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs font-semibold text-amber-400 hover:bg-amber-500/20 inline-flex items-center gap-1 cursor-pointer transition-colors">
                             <span>+ Add Icon</span>
                         </button>
                     </div>
