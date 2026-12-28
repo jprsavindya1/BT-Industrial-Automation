@@ -1,6 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Products Catalog | BT Industrial Automation')
+@php
+    $activeCat = request('category') ? $categories->firstWhere('slug', request('category')) : null;
+    $catalogSeoTitle = ($activeCat ? $activeCat->name . ' | ' : '') . 'Products Catalog | BT Industrial Automation';
+    $catalogSeoDesc = $activeCat
+        ? "Explore {$activeCat->name} at BT Industrial Automation Sri Lanka. Request live quotations on industrial components, PLCs, VFDs, HMIs, sensors, and spare parts."
+        : 'Browse industrial PLCs, VFDs, HMIs, servo drives, proximity sensors, and solar automation hardware across Sri Lanka with transparent pricing and expert engineering support.';
+@endphp
+@section('title', $catalogSeoTitle)
+@section('meta_title', $catalogSeoTitle)
+@section('meta_description', $catalogSeoDesc)
+@section('canonical', $activeCat ? route('products.index', ['category' => $activeCat->slug]) : route('products.index'))
 
 @section('content')
 <div class="py-12 bg-slate-950">

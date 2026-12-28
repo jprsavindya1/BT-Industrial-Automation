@@ -308,4 +308,24 @@ class ProductController extends Controller
             ->view('sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
+
+    public function robots()
+    {
+        $content = implode("\n", [
+            'User-agent: *',
+            'Disallow: /owner',
+            'Disallow: /owner/',
+            'Disallow: /admin',
+            'Disallow: /admin/',
+            'Disallow: /login',
+            'Disallow: /api/',
+            '',
+            'Sitemap: ' . route('sitemap'),
+            '',
+        ]);
+
+        return response($content, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
 }

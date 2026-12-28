@@ -37,6 +37,7 @@ Route::get('/contact', [ProductController::class, 'contact'])->name('contact');
 Route::post('/contact', [ProductController::class, 'storeInquiry'])->name('contact.store')->middleware('throttle:5,1');
 Route::get('/warranty-and-policies', [ProductController::class, 'policies'])->name('policies');
 Route::get('/sitemap.xml', [ProductController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [ProductController::class, 'robots'])->name('robots');
 
 // Review Submission
 Route::post('/testimonials', [TestimonialController::class, 'store'])->name('testimonials.store')->middleware('throttle:3,1');

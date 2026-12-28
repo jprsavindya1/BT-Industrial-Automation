@@ -63,8 +63,11 @@ class SecurityUpgradeTest extends TestCase
         $this->assertNotEmpty($adminPath);
         $this->assertStringEndsWith('/' . $adminPath . '/login', route('login'));
 
-        $robots = file_get_contents(public_path('robots.txt')) ?: '';
+        $robotsRes = $this->get('/robots.txt');
+        $robotsRes->assertStatus(200);
+        $robots = $robotsRes->getContent();
         $this->assertStringNotContainsString($adminPath, $robots);
+        $this->assertStringContainsString('Sitemap: ' . route('sitemap'), $robots);
 
         $owner = $this->createOwner();
         $dashRes = $this->actingAs($owner)->get(route('owner.dashboard'));

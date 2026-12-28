@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Contact Us | BT Industrial Automation')
+@section('meta_title', 'Contact BT Industrial Automation | Horana, Sri Lanka')
+@section('meta_description', 'Contact BT Industrial Automation in Horana, Sri Lanka for industrial PLC, VFD, sensor quotations, engineering support, and VFD or solar inverter repairs.')
 
 @section('content')
 <div class="py-12 bg-slate-950">

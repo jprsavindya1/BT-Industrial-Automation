@@ -1,10 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Admin Login | BT Industrial Automation')
-
-@push('head')
-<meta name="robots" content="noindex, nofollow, noarchive">
-@endpush
+@section('meta_robots', 'noindex, nofollow, noarchive')
 
 @section('content')
 <div class="min-h-[75vh] flex items-center justify-center bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

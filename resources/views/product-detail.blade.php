@@ -2,7 +2,7 @@
 
 @section('title', $product->name . ' | BT Industrial Automation')
 @section('meta_title', $product->name . ' | BT Industrial Automation')
-@section('meta_description', Str::limit(strip_tags($product->introduction ?: $product->description), 150))
+@section('meta_description', Str::limit(strip_tags($product->introduction ?: $product->description), 150) ?: ($product->name . ' industrial automation component available at BT Industrial Automation Sri Lanka.'))
 @section('og_image', $initialImage ?? asset('logo-monogram.png'))
 @section('og_type', 'product')
 
@@ -83,10 +83,41 @@
             'url' => route('products.show', $product->slug),
         ],
     ];
+    $breadcrumbLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => array_values(array_filter([
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => route('home'),
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Products',
+                'item' => route('products.index'),
+            ],
+            $product->category ? [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $product->category->name,
+                'item' => route('products.index', ['category' => $product->category->slug]),
+            ] : null,
+            [
+                '@type' => 'ListItem',
+                'position' => $product->category ? 4 : 3,
+                'name' => $product->name,
+                'item' => route('products.show', $product->slug),
+            ],
+        ])),
+    ];
 @endphp
 
 @push('head')
 <script type="application/ld+json">{!! json_encode($productJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @section('content')

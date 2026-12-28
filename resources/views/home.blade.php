@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'BT Industrial Automation | Sri Lanka')
+@section('title', 'BT Industrial Automation | Industrial Automation and VFD Solutions Sri Lanka')
+@section('meta_title', 'BT Industrial Automation | PLC, VFD, HMI, Sensors and Solar Solutions Sri Lanka')
+@section('meta_description', 'Trusted industrial automation supplier in Sri Lanka for PLCs, VFDs, HMIs, servo drives, industrial sensors, solar inverters, and certified VFD repair services.')
+@section('og_image', asset('images/hero-automation.jpg'))
 
 @section('content')
 <!-- Hero Section -->
@@ -27,10 +30,10 @@
             <span>Industrial Automation and Energy Solutions</span>
         </div>
         
-        <h2 class="hero-title-main text-3xl sm:text-4xl md:text-6xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
+        <h1 class="hero-title-main text-3xl sm:text-4xl md:text-6xl font-serif font-bold text-white leading-tight tracking-wide mb-6">
             Engineering the Future of <br class="hidden sm:inline">
             <span class="hero-title-gradient">Automation and Power</span>
-        </h2>
+        </h1>
         
         <p class="hero-subtitle text-slate-200 text-base sm:text-lg md:text-xl leading-relaxed mb-8 max-w-2xl mx-auto drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
             Providing high-quality PLCs, industrial sensors, solar panel configurations, and custom robotic solutions to empower Sri Lankan industries.

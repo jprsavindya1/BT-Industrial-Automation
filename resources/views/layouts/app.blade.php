@@ -8,7 +8,9 @@
     <!-- Primary Meta Tags -->
     <meta name="title" content="@yield('meta_title', 'BT Industrial Automation | Sri Lanka')">
     <meta name="description" content="@yield('meta_description', 'Your trusted partner in industrial automation. Supplying PLCs, Sensors, Inverters, and Solar Solutions across Sri Lanka.')">
-    <meta name="keywords" content="Industrial Automation, PLC, Siemens, Omron, Sensors, VFD, Inverters, Solar Panels, Sri Lanka">
+    <meta name="keywords" content="@yield('meta_keywords', 'Industrial Automation Sri Lanka, PLC, VFD, HMI, Sensors, VFD Repair Horana, Solar Inverter Repair, Siemens, Omron, Delta, Coolmay')">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
+    <link rel="canonical" href="@yield('canonical', request()->url())">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="@yield('og_type', 'website')">
@@ -71,7 +73,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
                     <img src="{{ asset('logo-monogram.png') }}" alt="BT Logo" class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0">
                     <div class="flex flex-col min-w-0">
-                        <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-white leading-tight truncate">BT INDUSTRIAL</h1>
+                        <span class="font-serif font-bold text-base sm:text-lg tracking-wide text-white leading-tight truncate block">BT INDUSTRIAL</span>
                         <p class="text-[9px] sm:text-[10px] font-sans tracking-[0.18em] sm:tracking-[0.2em] text-slate-400 font-semibold uppercase leading-none truncate">Automation Sri Lanka</p>
                     </div>
                 </a>

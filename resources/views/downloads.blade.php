@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@section('title', 'PLC, HMI and VFD Software Downloads | BT Industrial Automation')
+@section('meta_title', 'PLC, HMI and VFD Software Downloads | BT Industrial Automation Sri Lanka')
+@section('meta_description', 'Download official PLC programming software, HMI configuration tools, USB communication drivers, and automation manuals tested by BT Industrial Automation.')
+
 @section('content')
 <!-- Downloads Hub Hero Section -->
 <section class="relative bg-slate-950 py-16 overflow-hidden border-b border-brand-blue-light/20">

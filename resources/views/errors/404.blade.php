@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Page Not Found | BT Industrial Automation')
+@section('meta_robots', 'noindex, nofollow, noarchive')
 
 @section('content')
 <div class="min-h-[70vh] bg-slate-950 flex flex-col items-center justify-center py-20 px-4">

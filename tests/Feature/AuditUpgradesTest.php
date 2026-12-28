@@ -68,6 +68,19 @@ class AuditUpgradesTest extends TestCase
         $detail->assertStatus(200);
         $detail->assertSee('Add to Quote List');
         $detail->assertSee('"@type":"Product"', false);
+        $detail->assertSee('"@type":"BreadcrumbList"', false);
+        $detail->assertSee('<link rel="canonical" href="' . route('products.show', $product->slug) . '">', false);
+
+        // Verify Homepage & Catalog single H1 + canonical tags
+        $home = $this->get(route('home'));
+        $home->assertStatus(200);
+        $this->assertSame(1, preg_match_all('/<h1\b/i', $home->getContent()));
+        $home->assertSee('<link rel="canonical" href="' . route('home') . '">', false);
+
+        $catalogSorted = $this->get('/products?sort=price_low');
+        $catalogSorted->assertStatus(200);
+        $this->assertSame(1, preg_match_all('/<h1\b/i', $catalogSorted->getContent()));
+        $catalogSorted->assertSee('<link rel="canonical" href="' . route('products.index') . '">', false);
 
         $policies = $this->get('/warranty-and-policies');
         $policies->assertStatus(200);
