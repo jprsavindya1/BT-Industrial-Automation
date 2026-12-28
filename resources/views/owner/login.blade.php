@@ -58,9 +58,12 @@
                 </div>
                 <div>
                     <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" required
-                           class="appearance-none rounded-xl relative block w-full px-4 py-3 bg-[#0a101d] border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 sm:text-sm transition-all duration-300"
-                           placeholder="••••••••">
+                    <div class="relative">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                               class="appearance-none rounded-xl relative block w-full pl-4 pr-11 py-3 bg-[#0a101d] border border-[#1e293b] placeholder-slate-500 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 sm:text-sm transition-all duration-300"
+                               placeholder="••••••••">
+                        @include('partials.password-toggle-btn', ['target' => 'password'])
+                    </div>
                 </div>
             </div>
 

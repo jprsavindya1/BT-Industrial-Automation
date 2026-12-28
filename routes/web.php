@@ -131,8 +131,10 @@ Route::prefix($adminPrefix)->middleware(['auth', 'user.active'])->group(function
 
         // Owner-Only RBAC Routes (Staff Management & Read-Only Audit Logs)
         Route::middleware('owner.only')->group(function () {
+            Route::put('/settings/email', [SecuritySettingsController::class, 'updateEmail'])->name('settings.email');
             Route::get('/settings/staff', [StaffManagementController::class, 'index'])->name('settings.staff');
             Route::post('/settings/staff', [StaffManagementController::class, 'store'])->name('settings.staff.store');
+            Route::patch('/settings/staff/{id}/email', [StaffManagementController::class, 'updateEmail'])->name('settings.staff.email');
             Route::patch('/settings/staff/{id}/toggle-status', [StaffManagementController::class, 'toggleStatus'])->name('settings.staff.toggle-status');
             Route::patch('/settings/staff/{id}/role', [StaffManagementController::class, 'updateRole'])->name('settings.staff.role');
             Route::post('/settings/staff/{id}/reset-password', [StaffManagementController::class, 'resetPassword'])->name('settings.staff.reset-password');

@@ -53,7 +53,7 @@ class AuditLog extends Model
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-slate-700/60 border-slate-600 text-slate-300',
             ],
-            'password_changed', 'fingerprint_added', 'staff_created', 'staff_enabled', 'staff_password_reset', 'database_backup_downloaded', 'catalog_exported' => [
+            'password_changed', 'email_changed', 'fingerprint_added', 'staff_created', 'staff_enabled', 'staff_password_reset', 'database_backup_downloaded', 'catalog_exported' => [
                 'label' => strtoupper(str_replace('_', ' ', $this->action)),
                 'classes' => 'bg-sky-500/15 border-sky-500/35 text-sky-400',
             ],

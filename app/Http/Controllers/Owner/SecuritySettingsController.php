@@ -11,8 +11,11 @@ use App\Services\WebAuthnService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class SecuritySettingsController extends Controller
 {
@@ -65,6 +68,91 @@ class SecuritySettingsController extends Controller
         return redirect()
             ->route('owner.settings', ['tab' => 'my-security'])
             ->with('success', 'Password updated successfully.');
+    }
+
+    public function updateEmail(Request $request)
+    {
+        /** @var User $user */
+        $user = $request->user();
+        if (!$user->isOwner()) {
+            abort(403, 'Forbidden. Only Owner accounts can change login email.');
+        }
+
+        $result = $this->processEmailUpdate($request, $user, 'Security');
+
+        return redirect()
+            ->route('owner.settings', ['tab' => 'my-security'])
+            ->with($result['status'], $result['message']);
+    }
+
+    /**
+     * Shared validation, normalization, session invalidation, and audit logging for login email updates.
+     *
+     * @return array{changed: bool, status: 'success'|'error', message: string}
+     */
+    public function processEmailUpdate(Request $request, User $target, string $module = 'Security'): array
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'current_password' => ['required', 'current_password'],
+        ]);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $newEmail = strtolower(trim((string) $validated['email']));
+        $oldEmail = strtolower(trim((string) $target->email));
+
+        if ($newEmail === $oldEmail) {
+            return [
+                'changed' => false,
+                'status' => 'error',
+                'message' => 'The new email address is the same as the current email address.',
+            ];
+        }
+
+        $exists = User::query()
+            ->whereRaw('LOWER(email) = ?', [$newEmail])
+            ->where('id', '!=', $target->id)
+            ->exists();
+
+        if ($exists) {
+            throw ValidationException::withMessages([
+                'email' => 'This email address is already registered to another account.',
+            ]);
+        }
+
+        $target->forceFill([
+            'email' => $newEmail,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        RateLimiter::clear(AuthController::throttleKey($oldEmail, $request->ip()));
+
+        $isSelf = (int) $target->id === (int) $actor->id;
+        if ($isSelf) {
+            $request->session()->regenerate();
+            $revokedCount = $this->sessionDeviceService->revokeOtherSessions($target, $request->session()->getId());
+            $sessionNote = $revokedCount > 0 ? " {$revokedCount} other active session(s) signed out." : '';
+        } else {
+            $this->sessionDeviceService->invalidateAllUserSessions($target);
+            $sessionNote = ' Their active sessions have been signed out.';
+        }
+
+        AuditLogger::log(
+            'email_changed',
+            $module,
+            "Changed login email for {$target->name} from {$oldEmail} to {$newEmail}",
+            $actor,
+            $request
+        );
+
+        return [
+            'changed' => true,
+            'status' => 'success',
+            'message' => $isSelf
+                ? "Your login email has been updated to {$newEmail}.{$sessionNote}"
+                : "Updated login email for {$target->name} to {$newEmail}.{$sessionNote}",
+        ];
     }
 
     public function revokeSession(Request $request, string $sessionId)

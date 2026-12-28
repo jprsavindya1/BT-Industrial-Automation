@@ -474,4 +474,108 @@ class SecurityUpgradeTest extends TestCase
         $this->assertGuest();
         $this->assertDatabaseHas('audit_logs', ['action' => 'login_failed', 'user_id' => $owner->id]);
     }
+
+    public function test_owner_can_change_own_and_staff_email_with_rbac_and_audit_log(): void
+    {
+        $owner = $this->createOwner('owner@btautomation.lk');
+        $staff = User::create([
+            'name' => 'Gihan Staff',
+            'email' => 'gihan@btautomation.lk',
+            'password' => Hash::make('StaffPass@2026'),
+            'role' => User::ROLE_STAFF,
+            'is_active' => true,
+        ]);
+
+        // Staff is strictly forbidden from Owner email routes & UI
+        $this->actingAs($staff)->get(route('owner.settings'))
+            ->assertStatus(200)
+            ->assertDontSee('Owner Login Email');
+
+        $this->actingAs($staff)->put(route('owner.settings.email'), [
+            'email' => 'hacked@btautomation.lk',
+            'current_password' => 'StaffPass@2026',
+        ])->assertStatus(403);
+
+        $this->actingAs($staff)->patch(route('owner.settings.staff.email', $owner->id), [
+            'email' => 'hacked@btautomation.lk',
+            'current_password' => 'StaffPass@2026',
+        ])->assertStatus(403);
+
+        // Wrong current password rejected for Owner
+        $this->actingAs($owner)->put(route('owner.settings.email'), [
+            'email' => 'new-owner@btautomation.lk',
+            'current_password' => 'WrongPassword1',
+        ])->assertSessionHasErrors('current_password');
+        $this->assertSame('owner@btautomation.lk', $owner->fresh()->email);
+
+        // Duplicate email (case-insensitive) rejected
+        $this->actingAs($owner)->put(route('owner.settings.email'), [
+            'email' => 'GIHAN@btautomation.lk',
+            'current_password' => 'OwnerPass@2026',
+        ])->assertSessionHasErrors('email');
+        $this->assertSame('owner@btautomation.lk', $owner->fresh()->email);
+
+        // Seed another active session for Owner that must be revoked on email change
+        DB::table('sessions')->insert([
+            'id' => 'owner_other_device_sess',
+            'user_id' => $owner->id,
+            'ip_address' => '10.0.0.2',
+            'user_agent' => 'Other Browser',
+            'payload' => 'dGVzdA==',
+            'last_activity' => time(),
+        ]);
+
+        // Owner changes own email from My Security tab (normalized lowercase)
+        $ownRes = $this->actingAs($owner)->put(route('owner.settings.email'), [
+            'email' => '  Director@BTAutomation.lk ',
+            'current_password' => 'OwnerPass@2026',
+        ]);
+        $ownRes->assertRedirect(route('owner.settings', ['tab' => 'my-security']));
+        $ownRes->assertSessionHas('success');
+
+        $this->assertSame('director@btautomation.lk', $owner->fresh()->email);
+        $this->assertDatabaseMissing('sessions', ['id' => 'owner_other_device_sess']);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'email_changed',
+            'user_id' => $owner->id,
+            'module' => 'Security',
+        ]);
+
+        // Owner updates email via Staff Accounts endpoint cleanly + logs out target's sessions
+        DB::table('sessions')->insert([
+            'id' => 'staff_other_sess',
+            'user_id' => $staff->id,
+            'ip_address' => '10.0.0.3',
+            'user_agent' => 'Staff Browser',
+            'payload' => 'dGVzdA==',
+            'last_activity' => time(),
+        ]);
+
+        $staffEmailRes = $this->actingAs($owner)->patch(route('owner.settings.staff.email', $staff->id), [
+            'email' => 'gihan.new@btautomation.lk',
+            'current_password' => 'OwnerPass@2026',
+        ]);
+        $staffEmailRes->assertRedirect(route('owner.settings.staff'));
+        $staffEmailRes->assertSessionHas('success');
+
+        $this->assertSame('gihan.new@btautomation.lk', $staff->fresh()->email);
+        $this->assertDatabaseMissing('sessions', ['id' => 'staff_other_sess']);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'email_changed',
+            'module' => 'Staff',
+        ]);
+
+        // Verify Owner can log out and sign back in with the NEW email, while OLD email no longer works
+        $this->post(route('logout'));
+        $this->post(route('login'), [
+            'email' => 'owner@btautomation.lk',
+            'password' => 'OwnerPass@2026',
+        ])->assertSessionHasErrors('email');
+
+        $this->post(route('login'), [
+            'email' => 'director@btautomation.lk',
+            'password' => 'OwnerPass@2026',
+        ])->assertRedirect(route('owner.dashboard'));
+        $this->assertAuthenticatedAs($owner);
+    }
 }

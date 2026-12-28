@@ -15,21 +15,42 @@
 
                 <div>
                     <label for="current_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Current Password *</label>
-                    <input id="current_password" name="current_password" type="password" required
-                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    <div class="relative">
+                        <input id="current_password" name="current_password" type="password" required
+                               autocomplete="current-password"
+                               class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        @include('partials.password-toggle-btn', ['target' => 'current_password'])
+                    </div>
                 </div>
 
                 <div>
                     <label for="new_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Password *</label>
-                    <input id="new_password" name="password" type="password" required
-                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                    <span class="text-[11px] text-slate-500 mt-1 block">At least 10 chars, mixing uppercase, lowercase, and digits.</span>
+                    <div class="relative">
+                        <input id="new_password" name="password" type="password" required
+                               autocomplete="new-password"
+                               data-pw-strength-input
+                               class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        @include('partials.password-toggle-btn', ['target' => 'new_password'])
+                    </div>
                 </div>
+
+                @include('owner.settings.partials.password-strength-meter', [
+                    'targetId' => 'new_password',
+                ])
 
                 <div>
                     <label for="new_password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm New Password *</label>
-                    <input id="new_password_confirmation" name="password_confirmation" type="password" required
-                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    <div class="relative">
+                        <input id="new_password_confirmation" name="password_confirmation" type="password" required
+                               autocomplete="new-password"
+                               data-pw-confirm-for="new_password"
+                               class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        @include('partials.password-toggle-btn', ['target' => 'new_password_confirmation'])
+                    </div>
+                    <div data-pw-match-for="new_password" class="hidden items-center gap-1.5 mt-1.5 text-[11px] font-semibold">
+                        <span data-pw-match-icon></span>
+                        <span data-pw-match-text></span>
+                    </div>
                 </div>
 
                 <div class="pt-2">
@@ -41,9 +62,10 @@
             </form>
         </div>
 
-        <!-- Right Column: Fingerprint Login (WebAuthn Platform Passkeys) -->
-        <div class="lg:col-span-7 bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden shadow-xl">
-            <div class="p-5 sm:p-6 border-b border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Right Column: Fingerprint Login + Owner Email -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden shadow-xl">
+                <div class="p-5 sm:p-6 border-b border-[#1e293b] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <h3 class="text-lg font-serif font-bold text-white">Fingerprint Login</h3>
@@ -139,6 +161,62 @@
             </div>
         </div>
 
+        @if($currentUser->isOwner())
+            <!-- Owner Login Email Update Card -->
+            <div class="bg-[#111827] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="border-b border-[#1e293b] pb-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="text-lg font-serif font-bold text-white">Owner Login Email</h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/35 text-amber-400">
+                                Owner Only
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Change the email address used to sign in as Owner (does not alter public contact email).</p>
+                    </div>
+                    <span class="text-xs font-mono text-amber-300 bg-[#0a101d] border border-[#1e293b] px-3 py-1 rounded-lg self-start sm:self-center shrink-0 max-w-full truncate">
+                        {{ $currentUser->email }}
+                    </span>
+                </div>
+
+                <form action="{{ route('owner.settings.email') }}" method="POST" autocomplete="off" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="owner_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Email Address *</label>
+                            <input id="owner_email" name="email" type="email" value="{{ old('email', $currentUser->email) }}" required
+                                   autocomplete="off" data-lpignore="true"
+                                   placeholder="owner@btautomation.lk"
+                                   class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div>
+                            <label for="owner_email_current_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Current Password *</label>
+                            <div class="relative">
+                                <input id="owner_email_current_password" name="current_password" type="password" required
+                                       autocomplete="current-password"
+                                       class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                                @include('partials.password-toggle-btn', ['target' => 'owner_email_current_password'])
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <p class="text-[11px] text-slate-500">
+                            Changing your email regenerates this session and signs out other active devices.
+                        </p>
+                        <button type="submit"
+                                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/15 cursor-pointer shrink-0">
+                            Update Login Email
+                        </button>
+                    </div>
+                </form>
+            </div>
+        @endif
+
+        </div>
     </div>
 
     <!-- Active Sessions Panel -->
@@ -251,8 +329,12 @@
             @csrf
             <div>
                 <label for="revoke_confirm_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Current Password *</label>
-                <input type="password" id="revoke_confirm_password" name="current_password" required
-                       class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                <div class="relative">
+                    <input type="password" id="revoke_confirm_password" name="current_password" required
+                           autocomplete="current-password"
+                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    @include('partials.password-toggle-btn', ['target' => 'revoke_confirm_password'])
+                </div>
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2">

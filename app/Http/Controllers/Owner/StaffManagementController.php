@@ -200,4 +200,14 @@ class StaffManagementController extends Controller
             ->route('owner.settings.staff')
             ->with('success', "Password reset successfully for {$target->name}. Their active sessions have been signed out.");
     }
+
+    public function updateEmail(Request $request, string $id)
+    {
+        $target = User::findOrFail($id);
+        $result = $this->securitySettingsController->processEmailUpdate($request, $target, 'Staff');
+
+        return redirect()
+            ->route('owner.settings.staff')
+            ->with($result['status'], $result['message']);
+    }
 }

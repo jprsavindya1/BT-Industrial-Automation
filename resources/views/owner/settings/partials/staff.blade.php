@@ -89,6 +89,15 @@
                             <td class="py-4 px-5 text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
                                     <button type="button"
+                                            class="btn-open-email-staff px-3 py-1.5 rounded-lg bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-xs font-bold text-slate-200 hover:text-amber-400 cursor-pointer transition-colors"
+                                            data-staff-id="{{ $staff->id }}"
+                                            data-staff-name="{{ $staff->name }}"
+                                            data-staff-email="{{ $staff->email }}"
+                                            data-is-self="{{ $isSelf ? '1' : '0' }}">
+                                        {{ $isSelf ? 'Change Email' : 'Edit Email' }}
+                                    </button>
+
+                                    <button type="button"
                                             class="btn-open-reset-staff px-3 py-1.5 rounded-lg bg-[#0a101d] border border-[#1e293b] hover:border-amber-500 text-xs font-bold text-slate-200 hover:text-amber-400 cursor-pointer transition-colors"
                                             data-staff-id="{{ $staff->id }}"
                                             data-staff-name="{{ $staff->name }}"
@@ -133,12 +142,13 @@
             </button>
         </div>
 
-        <form action="{{ route('owner.settings.staff.store') }}" method="POST" class="space-y-4">
+        <form id="add-staff-form" action="{{ route('owner.settings.staff.store') }}" method="POST" autocomplete="off" class="space-y-4">
             @csrf
 
             <div>
                 <label for="staff_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Full Name *</label>
                 <input type="text" id="staff_name" name="name" value="{{ old('name') }}" required
+                       autocomplete="off"
                        placeholder="e.g. Kasun Perera"
                        class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
             </div>
@@ -146,6 +156,7 @@
             <div>
                 <label for="staff_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Email Address *</label>
                 <input type="email" id="staff_email" name="email" value="{{ old('email') }}" required
+                       autocomplete="off" data-lpignore="true"
                        placeholder="staff@btautomation.lk"
                        class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
             </div>
@@ -162,16 +173,30 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="staff_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Temporary Password *</label>
-                    <input type="password" id="staff_password" name="password" required
-                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    <div class="relative">
+                        <input type="password" id="staff_password" name="password" required
+                               autocomplete="new-password"
+                               data-pw-strength-input
+                               class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        @include('partials.password-toggle-btn', ['target' => 'staff_password'])
+                    </div>
                 </div>
                 <div>
                     <label for="staff_password_confirm" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm Password *</label>
-                    <input type="password" id="staff_password_confirm" name="password_confirmation" required
-                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    <div class="relative">
+                        <input type="password" id="staff_password_confirm" name="password_confirmation" required
+                               autocomplete="new-password"
+                               data-pw-confirm-for="staff_password"
+                               class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        @include('partials.password-toggle-btn', ['target' => 'staff_password_confirm'])
+                    </div>
                 </div>
             </div>
-            <p class="text-[11px] text-slate-500">Password must be at least 10 characters with uppercase, lowercase letters, and numbers.</p>
+
+            @include('owner.settings.partials.password-strength-meter', [
+                'targetId' => 'staff_password',
+                'confirmId' => 'staff_password_confirm',
+            ])
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-[#1e293b]">
                 <button type="button" id="btn-cancel-add-staff"
@@ -189,7 +214,7 @@
 
 <!-- Reset Staff Password Modal -->
 <div id="reset-staff-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="bg-[#111827] border border-[#1e293b] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+    <div class="bg-[#111827] border border-[#1e293b] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-[#1e293b] pb-4 mb-4">
             <div>
                 <h3 class="text-lg font-serif font-bold text-white">Reset Password</h3>
@@ -200,19 +225,37 @@
             </button>
         </div>
 
-        <form id="reset-staff-form" action="#" method="POST" class="space-y-4">
+        <form id="reset-staff-form" action="#" method="POST" autocomplete="off" class="space-y-4">
             @csrf
 
             <div>
                 <label for="reset_staff_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Password *</label>
-                <input type="password" id="reset_staff_password" name="password" required
-                       class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                <div class="relative">
+                    <input type="password" id="reset_staff_password" name="password" required
+                           autocomplete="new-password"
+                           data-pw-strength-input
+                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    @include('partials.password-toggle-btn', ['target' => 'reset_staff_password'])
+                </div>
             </div>
+
+            @include('owner.settings.partials.password-strength-meter', [
+                'targetId' => 'reset_staff_password',
+            ])
 
             <div>
                 <label for="reset_staff_password_confirm" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm New Password *</label>
-                <input type="password" id="reset_staff_password_confirm" name="password_confirmation" required
-                       class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                <div class="relative">
+                    <input type="password" id="reset_staff_password_confirm" name="password_confirmation" required
+                           autocomplete="new-password"
+                           data-pw-confirm-for="reset_staff_password"
+                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    @include('partials.password-toggle-btn', ['target' => 'reset_staff_password_confirm'])
+                </div>
+                <div data-pw-match-for="reset_staff_password" class="hidden items-center gap-1.5 mt-1.5 text-[11px] font-semibold">
+                    <span data-pw-match-icon></span>
+                    <span data-pw-match-text></span>
+                </div>
             </div>
 
             <p class="text-[11px] text-slate-400">
@@ -233,38 +276,120 @@
     </div>
 </div>
 
+<!-- Change Account Email Modal -->
+<div id="edit-email-staff-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#111827] border border-[#1e293b] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-[#1e293b] pb-4 mb-4">
+            <div>
+                <h3 class="text-lg font-serif font-bold text-white">Change Login Email</h3>
+                <p id="edit-email-target-label" class="text-xs text-amber-400 font-mono mt-0.5"></p>
+            </div>
+            <button type="button" id="btn-close-edit-email" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <form id="edit-email-staff-form" action="#" method="POST" autocomplete="off" class="space-y-4">
+            @csrf
+            @method('PATCH')
+
+            <div>
+                <label for="edit_staff_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">New Email Address *</label>
+                <input type="email" id="edit_staff_email" name="email" required
+                       autocomplete="off" data-lpignore="true"
+                       placeholder="owner@btautomation.lk"
+                       class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            </div>
+
+            <div>
+                <label for="edit_email_current_password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Your Current Password *</label>
+                <div class="relative">
+                    <input type="password" id="edit_email_current_password" name="current_password" required
+                           autocomplete="current-password"
+                           class="w-full bg-[#0a101d] border border-[#1e293b] rounded-xl pl-4 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                    @include('partials.password-toggle-btn', ['target' => 'edit_email_current_password'])
+                </div>
+            </div>
+
+            <p id="edit-email-session-note" class="text-[11px] text-slate-400 leading-relaxed">
+                For security, changing login email signs out other active sessions.
+            </p>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-[#1e293b]">
+                <button type="button" id="btn-cancel-edit-email"
+                        class="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="w-full sm:w-auto px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">
+                    Save Email
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const addModal = document.getElementById('add-staff-modal');
-    const openAdd = document.getElementById('btn-open-add-staff');
-    const closeAdd = () => { addModal.classList.add('hidden'); addModal.classList.remove('flex'); };
+    const staffUrlBase = @json(route('owner.settings.staff'));
 
-    openAdd?.addEventListener('click', () => { addModal.classList.remove('hidden'); addModal.classList.add('flex'); });
-    document.getElementById('btn-close-add-staff')?.addEventListener('click', closeAdd);
-    document.getElementById('btn-cancel-add-staff')?.addEventListener('click', closeAdd);
-    addModal?.addEventListener('click', (e) => { if (e.target === addModal) closeAdd(); });
+    function bindModal(modalId, closeIds) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return { modal: null, open: () => {}, close: () => {} };
+        const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+        const open = () => {
+            if (window.resetPasswordUx) window.resetPasswordUx(modal);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        closeIds.forEach((id) => document.getElementById(id)?.addEventListener('click', close));
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        return { modal, open, close };
+    }
 
-    const resetModal = document.getElementById('reset-staff-modal');
+    const addCtl = bindModal('add-staff-modal', ['btn-close-add-staff', 'btn-cancel-add-staff']);
+    document.getElementById('btn-open-add-staff')?.addEventListener('click', addCtl.open);
+
+    const resetCtl = bindModal('reset-staff-modal', ['btn-close-reset-staff', 'btn-cancel-reset-staff']);
     const resetForm = document.getElementById('reset-staff-form');
     const resetLabel = document.getElementById('reset-staff-target-label');
-    const resetUrlBase = @json(route('owner.settings.staff'));
-    const closeReset = () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); };
 
-    document.querySelectorAll('.btn-open-reset-staff').forEach(btn => {
+    document.querySelectorAll('.btn-open-reset-staff').forEach((btn) => {
         btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-staff-id');
             const name = btn.getAttribute('data-staff-name');
             const email = btn.getAttribute('data-staff-email');
-            resetForm.action = `${resetUrlBase}/${id}/reset-password`;
+            resetForm.action = `${staffUrlBase}/${id}/reset-password`;
             resetLabel.textContent = `${name} (${email})`;
             resetForm.reset();
-            resetModal.classList.remove('hidden');
-            resetModal.classList.add('flex');
+            resetCtl.open();
         });
     });
 
-    document.getElementById('btn-close-reset-staff')?.addEventListener('click', closeReset);
-    document.getElementById('btn-cancel-reset-staff')?.addEventListener('click', closeReset);
-    resetModal?.addEventListener('click', (e) => { if (e.target === resetModal) closeReset(); });
+    const emailCtl = bindModal('edit-email-staff-modal', ['btn-close-edit-email', 'btn-cancel-edit-email']);
+    const emailForm = document.getElementById('edit-email-staff-form');
+    const emailLabel = document.getElementById('edit-email-target-label');
+    const emailInput = document.getElementById('edit_staff_email');
+    const emailNote = document.getElementById('edit-email-session-note');
+
+    document.querySelectorAll('.btn-open-email-staff').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-staff-id');
+            const name = btn.getAttribute('data-staff-name');
+            const email = btn.getAttribute('data-staff-email');
+            const isSelf = btn.getAttribute('data-is-self') === '1';
+
+            emailForm.action = `${staffUrlBase}/${id}/email`;
+            emailLabel.textContent = `${name} (${email})`;
+            emailForm.reset();
+            if (emailInput) emailInput.value = email || '';
+            if (emailNote) {
+                emailNote.textContent = isSelf
+                    ? 'For security, changing your login email regenerates this session and signs out other active devices.'
+                    : 'For security, updating this email signs out active sessions for this user.';
+            }
+            emailCtl.open();
+        });
+    });
 });
 </script>
