@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\SiteSetting;
 use App\Services\InventoryService;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -18,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (app()->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         Password::defaults(function () {
             return Password::min(10)->mixedCase()->numbers();
         });

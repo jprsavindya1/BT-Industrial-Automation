@@ -2,6 +2,10 @@
 
 @section('title', 'Admin Login | BT Industrial Automation')
 
+@push('head')
+<meta name="robots" content="noindex, nofollow, noarchive">
+@endpush
+
 @section('content')
 <div class="min-h-[75vh] flex items-center justify-center bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
     <!-- Grid backdrop -->
@@ -255,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             showFpFeedback('Fingerprint verified! Redirecting...', 'success');
-            window.location.href = verifyData.redirect || '/owner';
+            window.location.href = verifyData.redirect || @json(route('owner.dashboard'));
         } catch (err) {
             const msg = err && err.name === 'NotAllowedError'
                 ? 'Fingerprint prompt timed out or was cancelled.'

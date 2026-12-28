@@ -41,8 +41,10 @@ Route::get('/sitemap.xml', [ProductController::class, 'sitemap'])->name('sitemap
 // Review Submission
 Route::post('/testimonials', [TestimonialController::class, 'store'])->name('testimonials.store')->middleware('throttle:3,1');
 
-// Guest Auth Routes
-Route::middleware('guest')->group(function () {
+$adminPrefix = trim((string) config('app.admin_path', 'bt-portal-9x4k'), '/') ?: 'bt-portal-9x4k';
+
+// Guest Admin Auth Routes (Served exclusively under secret admin prefix)
+Route::prefix($adminPrefix)->middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
 
@@ -52,14 +54,14 @@ Route::middleware('guest')->group(function () {
 });
 
 // Authenticated Admin Routes (Strict active-account check on every request)
-Route::middleware(['auth', 'user.active'])->group(function () {
+Route::prefix($adminPrefix)->middleware(['auth', 'user.active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Direct Admin API aliases for fast inline stock adjustments
     Route::patch('/api/admin/products/{id}/stock', [OwnerProductController::class, 'updateStock'])->name('api.admin.products.stock');
     Route::patch('/api/admin/variants/{id}/stock', [OwnerProductController::class, 'updateVariantStock'])->name('api.admin.variants.stock');
 
-    Route::prefix('owner')->name('owner.')->group(function () {
+    Route::name('owner.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         // Products Management

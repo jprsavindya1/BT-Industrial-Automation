@@ -417,9 +417,11 @@
         submitBtn.textContent = 'Saving...';
         errBox.classList.add('hidden');
 
+        const variantStockTpl = @json(route('owner.variants.stock.update', ['id' => '__ID__']));
+        const productStockTpl = @json(route('owner.products.stock.update', ['id' => '__ID__']));
         const url = activeStockItem.type === 'variant'
-            ? `/owner/api/variants/${activeStockItem.id}/stock`
-            : `/owner/api/products/${activeStockItem.id}/stock`;
+            ? variantStockTpl.replace('__ID__', activeStockItem.id)
+            : productStockTpl.replace('__ID__', activeStockItem.id);
 
         try {
             const res = await fetch(url, {

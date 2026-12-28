@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Panel URL Prefix
+    |--------------------------------------------------------------------------
+    |
+    | Secret, non-predictable URL segment used for admin authentication and
+    | dashboard routes instead of easily guessed paths like /login or /owner.
+    |
+    */
+
+    'admin_path' => trim((string) env('ADMIN_URL_PREFIX', 'bt-portal-9x4k'), '/') ?: 'bt-portal-9x4k',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

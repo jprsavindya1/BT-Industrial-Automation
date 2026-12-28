@@ -650,7 +650,8 @@
         const csrfToken = document.querySelector('input[name="_token"]').value;
         const container = document.getElementById(`gallery-image-${id}`);
 
-        fetch(`/owner/products/gallery-image/${id}`, {
+        const galleryDeleteUrl = @json(route('owner.products.gallery-image.destroy', ['id' => '__ID__'])).replace('__ID__', id);
+        fetch(galleryDeleteUrl, {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': csrfToken,

@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const customIconsList = document.getElementById('custom-icons-list');
 
     const iconStoreUrl = @json(route('owner.category-icons.store'));
-    const iconBaseUrl = @json(url('/owner/category-icons'));
+    const iconBaseUrl = @json(route('owner.category-icons.store'));
 
     let iconsData = @json($iconsPayload);
 

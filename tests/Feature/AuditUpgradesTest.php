@@ -191,7 +191,7 @@ class AuditUpgradesTest extends TestCase
         $owner = $this->createOwner();
 
         $this->actingAs($owner)
-            ->put('/owner/business-hours/contact', [
+            ->put(route('owner.business-hours.contact'), [
                 'company_phone' => '+94 77 999 8877',
                 'company_whatsapp' => '+94 77 999 8877',
                 'company_email' => 'sales@btindustrial.lk',
@@ -279,7 +279,7 @@ class AuditUpgradesTest extends TestCase
         $staff = $this->createStaff();
 
         // Repair lifecycle logs and printable receipt
-        $this->actingAs($staff)->post('/owner/repairs', [
+        $this->actingAs($staff)->post(route('owner.repairs.store'), [
             'client_name' => 'Sunil Fernando',
             'phone' => '0712345678',
             'device_type' => 'Other',

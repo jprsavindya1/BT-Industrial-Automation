@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const resetModal = document.getElementById('reset-staff-modal');
     const resetForm = document.getElementById('reset-staff-form');
     const resetLabel = document.getElementById('reset-staff-target-label');
-    const resetUrlBase = @json(url('/owner/settings/staff'));
+    const resetUrlBase = @json(route('owner.settings.staff'));
     const closeReset = () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); };
 
     document.querySelectorAll('.btn-open-reset-staff').forEach(btn => {

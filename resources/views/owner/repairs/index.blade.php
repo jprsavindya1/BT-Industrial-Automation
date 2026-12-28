@@ -469,12 +469,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const customInput = document.getElementById('m_custom_device_type');
 
     const storeUrl = @json(route('owner.repairs.store'));
-    const updateUrlBase = @json(url('/owner/repairs'));
+    const updateUrlBase = @json(route('owner.repairs.index'));
 
     // Device Types State
     const dtIndexUrl = @json(route('owner.repair-device-types.index'));
     const dtStoreUrl = @json(route('owner.repair-device-types.store'));
-    const dtBaseUrl = @json(url('/owner/repair-device-types'));
+    const dtBaseUrl = @json(route('owner.repair-device-types.index'));
 
     let allDeviceTypes = @json($deviceTypes->values());
 

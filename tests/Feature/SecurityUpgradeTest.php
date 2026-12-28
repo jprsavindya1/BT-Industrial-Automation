@@ -34,15 +34,43 @@ class SecurityUpgradeTest extends TestCase
 
     public function test_security_headers_and_session_hardening_defaults(): void
     {
-        $response = $this->get('/login');
+        $response = $this->get(route('login'));
         $response->assertStatus(200);
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $response->assertSee('noindex, nofollow, noarchive');
         $response->assertSee('Sign in with Fingerprint');
 
         $this->assertTrue((bool) config('session.http_only'));
         $this->assertSame('lax', config('session.same_site'));
+    }
+
+    public function test_predictable_admin_urls_return_404_and_secret_admin_url_works(): void
+    {
+        // Old/predictable admin & login paths must return 404 (no redirect leakage)
+        $this->get('/login')->assertStatus(404);
+        $this->post('/login', [])->assertStatus(404);
+        $this->get('/owner')->assertStatus(404);
+        $this->get('/owner/products')->assertStatus(404);
+        $this->get('/admin')->assertStatus(404);
+        $this->patchJson('/api/admin/products/1/stock', ['stock_qty' => 5])->assertStatus(404);
+
+        // Secret admin URL serves login & authenticated owner routes cleanly
+        $adminPath = config('app.admin_path');
+        $this->assertNotEmpty($adminPath);
+        $this->assertStringEndsWith('/' . $adminPath . '/login', route('login'));
+
+        $robots = file_get_contents(public_path('robots.txt')) ?: '';
+        $this->assertStringNotContainsString($adminPath, $robots);
+
+        $owner = $this->createOwner();
+        $dashRes = $this->actingAs($owner)->get(route('owner.dashboard'));
+        $dashRes->assertStatus(200);
+        $dashRes->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+        $this->assertStringContainsString('no-store', (string) $dashRes->headers->get('Cache-Control'));
     }
 
     public function test_owner_sees_all_security_tabs_and_can_manage_staff_and_enforce_rbac(): void
@@ -83,8 +111,8 @@ class SecurityUpgradeTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'staff_created', 'module' => 'Staff']);
 
         // Staff logs in via password -> audit logged + dashboard works
-        $this->post('/logout');
-        $loginRes = $this->post('/login', [
+        $this->post(route('logout'));
+        $loginRes = $this->post(route('login'), [
             'email' => 'staff@btautomation.lk',
             'password' => 'StaffPass@2026',
         ]);
@@ -151,7 +179,7 @@ class SecurityUpgradeTest extends TestCase
         $this->assertGuest();
 
         // Future password login blocked
-        $blockedPw = $this->post('/login', [
+        $blockedPw = $this->post(route('login'), [
             'email' => 'kasun@btautomation.lk',
             'password' => 'KasunPass@2026',
         ]);
@@ -219,7 +247,7 @@ class SecurityUpgradeTest extends TestCase
         RateLimiter::clear($key);
 
         for ($i = 1; $i <= 5; $i++) {
-            $res = $this->post('/login', [
+            $res = $this->post(route('login'), [
                 'email' => 'locktest@btautomation.lk',
                 'password' => 'WrongPassword123',
             ]);
@@ -231,7 +259,7 @@ class SecurityUpgradeTest extends TestCase
         $this->assertSame(1, AuditLog::where('action', 'login_locked_out')->count());
 
         // Even correct password is blocked while locked out
-        $lockedAttempt = $this->post('/login', [
+        $lockedAttempt = $this->post(route('login'), [
             'email' => 'locktest@btautomation.lk',
             'password' => 'OwnerPass@2026',
         ]);
@@ -298,8 +326,8 @@ class SecurityUpgradeTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'product_deleted', 'module' => 'Catalog']);
 
         // Ensure no update/delete route exists for audit logs
-        $this->actingAs($owner)->delete('/owner/settings/audit-logs/1')->assertStatus(404);
-        $this->actingAs($owner)->put('/owner/settings/audit-logs/1', [])->assertStatus(404);
+        $this->actingAs($owner)->delete(route('owner.settings.audit-logs') . '/1')->assertStatus(404);
+        $this->actingAs($owner)->put(route('owner.settings.audit-logs') . '/1', [])->assertStatus(404);
     }
 
     public function test_webauthn_registration_options_enforce_platform_and_user_verification(): void
@@ -404,13 +432,15 @@ class SecurityUpgradeTest extends TestCase
             return [$clientDataJson, $authDataBin, $sigBin];
         };
 
+        $adminPath = config('app.admin_path');
+
         // Valid assertion with incremented signCount = 6
-        $optRes = $this->postJson('http://localhost/login/webauthn/options', ['email' => 'fp@btautomation.lk']);
+        $optRes = $this->postJson("http://localhost/{$adminPath}/login/webauthn/options", ['email' => 'fp@btautomation.lk']);
         $optRes->assertStatus(200);
         $challenge = $optRes->json('publicKey.challenge');
 
         [$clientDataJson, $authDataBin, $sigBin] = $buildSignedPayload($challenge, 6);
-        $verifyRes = $this->postJson('http://localhost/login/webauthn/verify', [
+        $verifyRes = $this->postJson("http://localhost/{$adminPath}/login/webauthn/verify", [
             'id' => $credIdB64Url,
             'clientDataJSON' => $service->base64UrlEncode($clientDataJson),
             'authenticatorData' => $service->base64UrlEncode($authDataBin),
@@ -424,13 +454,13 @@ class SecurityUpgradeTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'login_fingerprint', 'user_id' => $owner->id]);
 
         // Log out and simulate replay attack using stale signCount = 6 (<= stored 6)
-        $this->post('/logout');
-        $optRes2 = $this->postJson('http://localhost/login/webauthn/options', ['email' => 'fp@btautomation.lk']);
+        $this->post(route('logout'));
+        $optRes2 = $this->postJson("http://localhost/{$adminPath}/login/webauthn/options", ['email' => 'fp@btautomation.lk']);
         $optRes2->assertStatus(200);
         $challenge2 = $optRes2->json('publicKey.challenge');
 
         [$clientDataJson2, $authDataBin2, $sigBin2] = $buildSignedPayload($challenge2, 6);
-        $replayRes = $this->postJson('http://localhost/login/webauthn/verify', [
+        $replayRes = $this->postJson("http://localhost/{$adminPath}/login/webauthn/verify", [
             'id' => $credIdB64Url,
             'clientDataJSON' => $service->base64UrlEncode($clientDataJson2),
             'authenticatorData' => $service->base64UrlEncode($authDataBin2),

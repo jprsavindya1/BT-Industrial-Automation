@@ -436,9 +436,11 @@
         // Optimistic state indicator
         renderStepperBadge(badgeEl, qty, thresh, curStatus);
 
+        const variantStockTpl = @json(route('owner.variants.stock.update', ['id' => '__ID__']));
+        const productStockTpl = @json(route('owner.products.stock.update', ['id' => '__ID__']));
         const url = type === 'variant'
-            ? `/owner/api/variants/${id}/stock`
-            : `/owner/api/products/${id}/stock`;
+            ? variantStockTpl.replace('__ID__', id)
+            : productStockTpl.replace('__ID__', id);
 
         try {
             const res = await fetch(url, {
